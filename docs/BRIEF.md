@@ -247,3 +247,5 @@ Mark assumptions the user accepted as `(default accepted)`.
 - The web images of the user's draft are not used; the site mentions were a copy-paste mistake and were removed.
 - Large scope and no hints are the main risks: clueing must be checked (notebook objectives, a solver proving the
   game can always be finished), as in Mini Mansion.
+- 2026-12-19, at PRD approval: the hero is called Nico (not Alex). The first school (chapter 2) is Les 4 Saisons,
+  Les Bruyères comes in chapter 4. The tower symbol is the bell tower of the church.
