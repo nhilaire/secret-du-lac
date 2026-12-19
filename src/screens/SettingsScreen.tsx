@@ -72,6 +72,7 @@ export function SettingsScreen({ telemetryEnabled, onToggleTelemetry, soundOn, o
           </View>
           <Switch value={telemetryEnabled} onValueChange={onToggleTelemetry} accessibilityLabel={t.settings.stats} testID="settings-telemetry" trackColor={{ true: colors.accent, false: colors.background }} />
         </View>
+        <View testID={telemetryEnabled ? 'stats-on' : 'stats-off'} collapsable={false} pointerEvents="none" style={{ width: 2, height: 2 }} />
         {hasSave && <Button label={t.settings.restart} onPress={() => setAsking(true)} variant="secondary" testID="settings-restart" />}
         <Button label={t.settings.back} onPress={onBack} variant="secondary" testID="settings-back" />
       </ScrollView>

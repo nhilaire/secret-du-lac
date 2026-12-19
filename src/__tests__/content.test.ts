@@ -12,6 +12,17 @@ function uiTexts(value: unknown): string[] {
   return [];
 }
 
+describe('bell ropes (AC-42)', () => {
+  it('the look line of each rope names its bell, in both languages', () => {
+    const fr = { l: 'grosse cloche', s: 'petite cloche', m: 'cloche moyenne' };
+    const en = { l: 'large bell', s: 'small bell', m: 'medium bell' };
+    for (const r of ['l', 's', 'm'] as const) {
+      expect(storyText('fr', `rope.${r}.look`)).toContain(fr[r]);
+      expect(storyText('en', `rope.${r}.look`)).toContain(en[r]);
+    }
+  });
+});
+
 describe('story content (AC-07)', () => {
   const required = requiredKeys();
   it.each(LANGUAGES)('%s has exactly the keys the story data asks for', (language) => {

@@ -47,10 +47,26 @@ tags:
 - assertNotVisible:
     id: "settings-restart"
 - takeScreenshot: 03-settings
+- assertVisible:
+    id: "stats-off"
 - tapOn:
     id: "settings-telemetry"
+- assertVisible:
+    id: "stats-on"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 30000
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "stats-on"
 - tapOn:
     id: "settings-telemetry"
+- assertVisible:
+    id: "stats-off"
 - tapOn:
     id: "settings-sound"
 - scrollUntilVisible:

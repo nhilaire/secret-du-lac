@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { logEvent } from '@react-native-firebase/analytics';
+import { logEvent, setAnalyticsCollectionEnabled } from '@react-native-firebase/analytics';
+import { setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from '../App';
@@ -69,8 +70,15 @@ describe('App', () => {
     await fireEvent(screen.getByTestId('settings-telemetry'), 'valueChange', true);
     expect(await screen.findByTestId('settings-screen')).toBeTruthy();
     expect(await AsyncStorage.getItem('telemetry.consent.v1')).toBe('granted');
+    // Applied at once, without restarting.
+    expect(jest.mocked(setAnalyticsCollectionEnabled).mock.calls.at(-1)?.[1]).toBe(true);
+    expect(jest.mocked(setCrashlyticsCollectionEnabled).mock.calls.at(-1)?.[1]).toBe(true);
+    expect(screen.getByTestId('stats-on')).toBeTruthy();
     await fireEvent(screen.getByTestId('settings-telemetry'), 'valueChange', false);
     expect(await AsyncStorage.getItem('telemetry.consent.v1')).toBe('denied');
+    expect(jest.mocked(setAnalyticsCollectionEnabled).mock.calls.at(-1)?.[1]).toBe(false);
+    expect(jest.mocked(setCrashlyticsCollectionEnabled).mock.calls.at(-1)?.[1]).toBe(false);
+    expect(screen.getByTestId('stats-off')).toBeTruthy();
   });
 
   it('keeps the sound choice made in the settings', async () => {

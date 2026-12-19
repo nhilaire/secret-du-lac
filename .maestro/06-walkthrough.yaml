@@ -873,3 +873,26 @@ tags:
     timeout: 20000
 - assertVisible:
     id: "home-continue"
+- tapOn:
+    id: "home-continue"
+- extendedWaitUntil:
+    visible:
+      id: "game-screen"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- assertVisible:
+    id: "pin-street"
+- assertVisible:
+    id: "pin-centre"
+- assertVisible:
+    id: "pin-lavoir"
+- assertVisible:
+    id: "pin-mediaOut"
+- assertVisible:
+    id: "pin-music"
+- assertVisible:
+    id: "pin-school"
+- assertVisible:
+    id: "pin-church"
+- takeScreenshot: walk-after-end-map

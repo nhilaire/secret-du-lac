@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { storyText } from '../content';
 import { apply, hasFlag, newGame } from '../game/core';
@@ -7,6 +8,7 @@ import { EventId, GameState } from '../game/types';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { sceneTransform, toScreen } from '../render/transform';
 import { documentOf, GameScreen, itemNameKey } from '../screens/GameScreen';
+import { RopesView } from '../screens/game/overlays';
 
 const fr = (key: string) => storyText('fr', key);
 
@@ -150,6 +152,10 @@ describe('game screen', () => {
     await fireEvent.press(screen.getByTestId('game-map'));
     expect(screen.getByTestId('map')).toBeTruthy();
     expect(screen.queryByTestId('pin-lavoir')).toBeNull();
+    // AC-20: a pin is at least 44x44 dp.
+    const pin = StyleSheet.flatten(screen.getByTestId('pin-centre').props.style);
+    expect(pin.width).toBeGreaterThanOrEqual(44);
+    expect(pin.height).toBeGreaterThanOrEqual(44);
     await fireEvent.press(screen.getByTestId('pin-centre'));
     expect(screen.getByText(/Centre-ville/)).toBeTruthy();
     expect(screen.getByTestId('map')).toBeTruthy();
@@ -175,6 +181,8 @@ describe('game screen', () => {
     }
     expect(screen.getByTestId('dialogue')).toBeTruthy();
     expect(screen.getByTestId('topic-bye')).toBeTruthy();
+    // AC-20: a dialogue choice is at least 44 dp high and as wide as the dialogue box.
+    for (const id of ['topic-palace', 'topic-bye']) expect(StyleSheet.flatten(screen.getByTestId(id).props.style).minHeight).toBeGreaterThanOrEqual(44);
     await fireEvent.press(screen.getByTestId('topic-palace'));
     expect(screen.queryByTestId('dialogue')).toBeNull();
     while (screen.queryByTestId('line-banner')) {
@@ -262,5 +270,22 @@ describe('game screen', () => {
     expect(documentOf('cabinet', newGame(), fr)).toBeNull();
     expect(itemNameKey(until('e16'), 'brush')).toBe('item.brush.wet.name');
     expect(itemNameKey(newGame(), 'brush')).toBe('item.brush.name');
+  });
+});
+
+describe('bell ropes (AC-42)', () => {
+  it('each rope has a handle sized like its bell, a pull and a look', async () => {
+    const pulled: string[] = [];
+    const looked: string[] = [];
+    await render(<RopesView title="t" names={{ l: 'L', s: 'S', m: 'M' }} closeLabel="x" onPull={(r) => pulled.push(r)} onLook={(r) => looked.push(r)} onClose={() => undefined} />);
+    const size = (r: string) => StyleSheet.flatten(screen.getByTestId(`rope-handle-${r}`).props.style).height as number;
+    expect(size('l')).toBeGreaterThan(size('m'));
+    expect(size('m')).toBeGreaterThan(size('s'));
+    for (const r of ['l', 's', 'm']) {
+      await fireEvent.press(screen.getByTestId(`rope-${r}`));
+      await fireEvent(screen.getByTestId(`rope-${r}`), 'longPress');
+    }
+    expect(pulled).toEqual(['l', 's', 'm']);
+    expect(looked).toEqual(['l', 's', 'm']);
   });
 });

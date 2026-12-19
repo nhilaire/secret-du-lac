@@ -120,7 +120,23 @@ describe('chapter 1', () => {
     s = play(s, [{ type: 'exit', hotspot: 'street.door' }, { type: 'verb', verb: 'take', hotspot: 'home.coatRack' }]).state;
     // The hanger alone does not reach the key.
     expect(lines(apply(s, { type: 'use', item: 'hanger', hotspot: 'home.wardrobe' }).out)).toEqual(['line.hangerAlone']);
-    s = play(s, [{ type: 'verb', verb: 'take', hotspot: 'home.magnet' }, { type: 'combine', a: 'magnet', b: 'hanger' }]).state;
+    s = apply(s, { type: 'verb', verb: 'take', hotspot: 'home.magnet' }).state;
+    // Each step without its needs: a generic line, nothing changes (the wrong counter aside).
+    const refused = (a: Action) => {
+      const r = apply(s, a);
+      expect(lines(r.out)).toEqual([`wrong.${s.wrong}`]);
+      expect({ ...r.state, wrong: 0 }).toEqual({ ...s, wrong: 0 });
+      s = r.state;
+    };
+    refused({ type: 'combine', a: 'magnet', b: 'photo' });
+    refused({ type: 'combine', a: 'hanger', b: 'letter' });
+    // The magnet alone under the wardrobe has its own refusal, like the hanger: nothing changes either.
+    const alone = apply(s, { type: 'use', item: 'magnet', hotspot: 'home.wardrobe' });
+    expect(lines(alone.out)).toEqual(['line.magnetAlone']);
+    expect(alone.state).toEqual(s);
+    refused({ type: 'use', item: 'hanger', hotspot: 'home.chest' });
+    s = apply(s, { type: 'combine', a: 'magnet', b: 'hanger' }).state;
+    refused({ type: 'use', item: 'hook', hotspot: 'home.chest' });
     expect(s.inventory).toContain('hook');
     expect(hasItem(s, 'hanger') || hasItem(s, 'magnet')).toBe(false);
     s = apply(s, { type: 'use', item: 'hook', hotspot: 'home.wardrobe' }).state;
@@ -358,6 +374,34 @@ describe('dialogues (AC-22, AC-23)', () => {
     expect(topicsOf(until('e06'), 'bernard').map((t) => t.id)).toEqual(['ladder', 'boss']);
     expect(apply(s, { type: 'topic', who: 'baker', topic: 'pognon' }).state).toBe(s);
     expect(apply(s, { type: 'topic', who: 'bernard', topic: 'ladder' }).state).toBe(s);
+  });
+  it('with every character, in every state of the solution: no choice loses a flag, an item or a clue, and every topic stays available (AC-23)', () => {
+    const met = new Set<string>();
+    let walk = newGame();
+    for (const a of SOLUTION) {
+      walk = apply(walk, a).state;
+      for (const d of DIALOGUES) {
+        const h = visibleHotspots(walk).find((x) => x.who === d.who);
+        // Only a character who accepts to talk here and now.
+        if (!h || !apply(walk, { type: 'verb', verb: 'talk', hotspot: h.id }).out.some((o) => o.t === 'dialogue')) continue;
+        const offered = topicsOf(walk, d.who).map((t) => t.id);
+        if (offered.length === 0) continue;
+        met.add(d.who);
+        let s = walk;
+        // Every topic, then every topic again in the other order.
+        for (const id of [...offered, ...[...offered].reverse()]) {
+          const r = apply(s, { type: 'topic', who: d.who, topic: id });
+          expect(lines(r.out).length).toBeGreaterThan(0);
+          expect(r.state.flags).toEqual(expect.arrayContaining(s.flags));
+          expect(r.state.inventory).toEqual(s.inventory);
+          expect(r.state.clues).toEqual(expect.arrayContaining(s.clues));
+          expect(r.state.unlocked).toEqual(expect.arrayContaining(s.unlocked));
+          s = r.state;
+          expect(topicsOf(s, d.who).map((t) => t.id)).toEqual(offered);
+        }
+      }
+    }
+    expect([...met].sort()).toEqual(DIALOGUES.map((d) => d.who).sort());
   });
   it('no dialogue choice ever removes a flag, an item or a clue', () => {
     let s = inCentre();

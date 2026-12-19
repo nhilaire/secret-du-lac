@@ -3,7 +3,7 @@
 // rewrites the file). The flow plays like a player: taps on hotspots, verbs, inventory items, map pins and the
 // small mechanisms; it taps the line banner until nothing is being said.
 import { apply, hasFlag, newGame } from '../game/core';
-import { hotspotOf } from '../game/data/places';
+import { hotspotOf, PLACES } from '../game/data/places';
 import { CUTSCENES } from '../game/data/story';
 import { inventoryPage } from '../game/layout';
 import { SOLUTION } from '../game/solution';
@@ -148,6 +148,12 @@ export function walkthroughYaml(): string {
     waitFor('home-screen'),
     '- assertVisible:',
     '    id: "home-continue"',
+    // After the end, Continue returns to the game with every place still open.
+    tap('home-continue'),
+    waitFor('game-screen'),
+    tap('game-map'),
+    ...PLACES.filter((p) => p.pin).map((p) => `- assertVisible:\n    id: "pin-${p.id}"`),
+    shot('walk-after-end-map'),
     '',
   ].join('\n');
 }

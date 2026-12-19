@@ -66,6 +66,13 @@ tags:
           id: "line-banner"
           optional: true
 - tapOn:
+    id: "game-notebook"
+- assertVisible: "Goals"
+- assertVisible: "Clues"
+- takeScreenshot: language-en-notebook
+- tapOn:
+    id: "view-close"
+- tapOn:
     id: "game-pause"
 - assertVisible: "Resume"
 - tapOn:

@@ -401,7 +401,7 @@ export function RopesView({ title, names, closeLabel, onPull, onLook, onClose }:
         {ROPE_DISPLAY.map((r) => (
           <Pressable key={r} testID={`rope-${r}`} accessibilityRole="button" accessibilityLabel={names[r]} onPress={() => onPull(r)} onLongPress={() => onLook(r)} style={({ pressed }) => [styles.rope, pressed && styles.ropePulled]}>
             <View style={[styles.ropeCord, { width: ROPE_WIDTH[r] }]} />
-            <View style={[styles.ropeHandle, { width: ROPE_WIDTH[r] * 2 + 10, height: ROPE_WIDTH[r] * 2 + 8 }]} />
+            <View testID={`rope-handle-${r}`} style={[styles.ropeHandle, { width: ROPE_WIDTH[r] * 2 + 10, height: ROPE_WIDTH[r] * 2 + 8 }]} />
             <Text style={styles.ropeName}>{names[r]}</Text>
           </Pressable>
         ))}
