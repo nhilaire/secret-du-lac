@@ -2,7 +2,7 @@
   "slug": "secret-du-lac",
   "displayName": "Secret du Lac",
   "package": "io.github.nhilaire.secretdulac",
-  "stack": null,
+  "stack": "expo",
   "description": "Humorous retro point-and-click adventure across today's Bruguieres: save the lake park from Mr Pognon's casino project",
   "languages": [
     "fr",

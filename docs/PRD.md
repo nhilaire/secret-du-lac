@@ -349,12 +349,12 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 | Tutorial completion | business | >= 85% of `game_start` | `tutorial_complete` |
 | D1 / D7 retention | business | D1 >= 30%, D7 >= 10% | Analytics > Retention |
 | Crash-free users | technical | >= 99% | Crashlytics |
-| Cold start, APK size | technical | < 3 s, < 45 MB | evidence reports |
+| Cold start, APK size | technical | < 3 s, < 55 MB | evidence reports |
 
 ## Non-functional requirements
 
 - Performance: smooth on a mid-range Android phone (no visible jank while walking or changing place), cold start < 3 s.
-- APK size (arm64): target < 45 MB.
+- APK size (arm64): target < 55 MB (Skia, see ADR 0001).
 - Works fully offline. No account. No ads. No location permission.
 - Android: minSdk from the stack defaults; landscape only.
 - Privacy: opt-in telemetry, no personal data, AD_ID permission removed. The user's photos are never committed.

@@ -1,0 +1,77 @@
+# ADR 0001: Expo (CNG) or bare React Native
+
+Status: accepted
+Date: 2026-12-19
+Decision: expo
+
+> `Decision:` is `expo` or `bare`. `Status:` becomes `accepted` only after the user agrees.
+
+## Context
+
+Secret du Lac is a pixel-art point-and-click adventure (PRD v0.1.0, approved 2026-12-19) built on the engine of
+Mini Mansion (`mini-mansion`, Expo SDK 57 + Skia, v0.4.x accepted on the user's phone and published). The needs
+that matter:
+
+- **Rendering:** 13 scenes of 320x180 logical px scaled to the screen height with **nearest-neighbour** sampling, a
+  walking hero (4 frames at 8 fps, 60 px/s along a path), 8 characters with idle and talk frames, about 25 items.
+  As in Mini Mansion: **`@shopify/react-native-skia`** turns pixel arrays into `SkImage`s once and draws them in one
+  `<Canvas>` with `FilterMode.Nearest`; a JS loop drives the walk (Reanimated is present because Skia needs it at
+  runtime). Scenes redrawn later after the user's photos stay pixel arrays drawn through the same path.
+- **UI over the canvas:** action menu, dialogue overlay with 2 to 4 choices, inventory bar, notebook, town map with
+  pins, archive cabinet (24 drawers), piano (7 keys), 4-digit padlock, bell ropes and document close views are
+  plain React Native Views/Text; hotspots, exits and pins are transparent `Pressable`s with `testID`s, so Maestro
+  plays the walkthroughs by IDs.
+- **Engine:** pure TypeScript driven by data tables (places, hotspots, items, events, dialogues, notebook, save),
+  tested with Jest, including the exhaustive solver; no library.
+- **Sound:** effects only (steps, items, doors, 7 piano pitches, 3 bell pitches, jingle), synthesized by a Node
+  script into bundled WAV files, played with `expo-audio` + `expo-asset`. No music.
+- **Languages:** French + English, phone language through `expo-localization`, launcher name per language (factory
+  overlay; the same name in both).
+- **Display:** landscape lock, immersive fullscreen (config plugin reused from Mini Mansion).
+- **Storage:** AsyncStorage (versioned autosave, settings, language, consent).
+- **Telemetry:** opt-in Firebase Analytics + Crashlytics (React Native Firebase, config plugins).
+- **No haptics, no sensors, no location, no network, no custom native module.**
+- **Build:** local Gradle on Windows, signed arm64 APK, sideloaded; no EAS, no cloud.
+
+## Criteria
+
+| Criterion | Weight | Expo (CNG + prebuild) | Bare React Native | Notes |
+|---|---|---|---|---|
+| All required libraries work with Expo prebuild / config plugins | high | yes | yes | Skia, Reanimated, expo-audio, expo-localization, AsyncStorage, RN Firebase: the exact set of Mini Mansion, proven on device |
+| Need to hand-edit native Android code continuously | high | no | no | landscape, immersive mode and AD_ID removal are existing config plugins |
+| Custom native module (Kotlin/C++) needed | medium | no | no | |
+| Reuse of the Mini Mansion engine and build setup | high | direct (same stack) | native config ported by hand | Mini Mansion is Expo SDK 57 |
+| Upgrade effort over time | medium | low (bump SDK, `expo install --fix`) | high (Upgrade Helper merges) | every factory game is on Expo |
+| Build simplicity on this machine (local Gradle) | medium | `build-apk.mjs` prebuild + gradlew, proven on the factory's games | gradlew, proven by no game here | |
+| Firebase setup effort | low | config plugins | manual Gradle setup | |
+
+## Decision
+
+**Expo (CNG, local prebuild, the factory's pinned SDK)** with **Skia** for the scene and React Native Views for the
+UI, reusing the engine and the rendering approach of Mini Mansion. Accepted by the user on 2026-12-19.
+
+1. It is exactly the stack of Mini Mansion, already proven on the user's phone: the Skia pixel pipeline, the audio
+   synthesis, the save and the config plugins carry over without porting.
+2. Every library the PRD needs works with Expo prebuild; none of the "choose bare" criteria applies.
+3. Upgrades stay a version bump and the local build path is proven on the factory's games.
+
+## Consequences
+
+- Easy: one canvas per scene, sprites decoded once from code; dialogues, map, piano, padlock and drawers stay
+  ordinary React Native components with `testID`s; the whole game logic is pure TypeScript tested with Jest.
+- Harder: Skia does not run in Jest; drawing stays thin, pixel-to-image conversion is a pure tested function and
+  visual checks rely on Maestro screenshots. The art data grows with each chapter: keep it in per-place modules and
+  decode per place if startup nears the 3 s cold-start budget.
+- **APK size:** Skia's native libraries weigh about 11 MB; Mini Mansion with the same stack is 50.6 MB. The PRD
+  target of < 45 MB is therefore raised to **< 55 MB** (PRD amended with this ADR).
+- The Mini Mansion engine has no dialogue system and no town map: both are new code, written as data-driven
+  modules so that later chapters only add data.
+- Expo: `android/` is generated by `npx expo prebuild` and git-ignored; native changes go through config plugins.
+
+## Alternatives considered
+
+- **Bare React Native:** same libraries, more upgrade work, Mini Mansion's config would have to be ported by hand;
+  no benefit for this game.
+- **Views + Reanimated only (no Skia):** Android bilinear image scaling blurs pixel art and scenes cannot be drawn
+  from pixel arrays with Views; it would save about 11 MB but lose the proven pixel pipeline.
+- **expo-gl + three.js:** 3D-oriented and heavier; overkill for 2D sprites.
