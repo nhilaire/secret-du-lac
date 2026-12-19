@@ -2,8 +2,14 @@
 // Params are numbers or short lowercase enums. Never identifiers, names, free text or locations.
 
 export type TelemetryEvents = {
-  game_start: { level: number };
-  game_over: { level: number; score: number; duration_s: number };
+  // A new game starts.
+  game_start: Record<string, never>;
+  // E05: the tutorial is over.
+  tutorial_complete: { play_s: number };
+  // Each event E01 to E20, once.
+  puzzle_solved: { puzzle: string; chapter: number; play_s: number; since_prev_s: number };
+  // E10 and E20.
+  chapter_complete: { chapter: number; play_s: number };
 };
 
 export type EventName = keyof TelemetryEvents;

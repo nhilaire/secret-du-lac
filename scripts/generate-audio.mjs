@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Synthesises the game's 8-bit sound effects into assets/audio/*.wav (mono, 16-bit PCM). No samples, no third-party
+// Synthesises the game's sound effects into assets/audio/*.wav (mono, 16-bit PCM). No samples, no third-party
 // audio: every sound is computed here, so the files carry no external licence.
 // Deterministic (seeded noise): re-running it produces identical files. Usage: node scripts/generate-audio.mjs
-// The synthesis toolkit is taken over from Mini Mansion; the sound list (SOUNDS) is filled by the sound task.
+// The synthesis toolkit is taken over from Mini Mansion; SOUNDS holds one entry per SoundId of src/game/types.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,23 +114,163 @@ export function toWav(samples, rate) {
 export const SFX_RATE = 22050;
 
 // name -> { make: () => samples, rate?: Hz (default SFX_RATE), peak?: 0..1 (default 0.9) }; one <name>.wav each.
-// Example: take: { make: () => render(SFX_RATE, 0.18, (t, p) => square(p < 0.5 ? 784 : 1175, t, 0.25) * (1 - p)) },
-const SOUNDS = {};
+// Tonal sounds (piano, bells) use TONE_RATE: their partials stay under 8 kHz and the files are a quarter smaller.
+export const TONE_RATE = 16000;
 
-function main() {
-  const names = Object.keys(SOUNDS);
-  if (names.length === 0) {
-    console.log('No sound defined yet: nothing written.');
-    return;
-  }
-  fs.mkdirSync(OUT, { recursive: true });
-  for (const name of names) {
-    const { make, rate = SFX_RATE, peak = 0.9 } = SOUNDS[name];
-    seed = SEED;
-    const file = path.join(OUT, `${name}.wav`);
-    fs.writeFileSync(file, toWav(normalize(make(), peak), rate));
-    console.log(`${name}.wav ${fs.statSync(file).size} bytes`);
-  }
+// The seven white keys of the piano puzzle (piano0 = do ... piano6 = si) and the prime of the three church bells.
+export const PIANO_NOTES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'];
+export const BELL_NOTES = { bellL: 'C4', bellM: 'G4', bellS: 'D5' };
+
+const expDecay = (t, perSecond) => Math.exp(-t * perSecond);
+// Fades the last `tail` (fraction of the sound) to zero so that no file ends on a click.
+const fadeOut = (p, tail = 0.15) => (p > 1 - tail ? (1 - p) / tail : 1);
+// Noise with the rumble removed: clicks and hisses.
+const hiss = (samples, k) => {
+  const low = lowpass(samples, k);
+  return samples.map((x, i) => x - low[i]);
+};
+
+// A struck string: a fundamental that dominates, slightly stretched harmonics that die faster the higher they are.
+function pianoNote(f) {
+  const partials = [1, 0.42, 0.22, 0.11, 0.06, 0.03];
+  return render(TONE_RATE, 0.7, (t, p) => {
+    let s = 0;
+    partials.forEach((a, i) => {
+      const n = i + 1;
+      s += a * sine(f * n * Math.sqrt(1 + 0.0004 * n * n), t) * expDecay(t, 3.2 + 2.4 * i);
+    });
+    const hammer = sine(f * 7.1, t) * 0.08 * expDecay(t, 90);
+    return (s + hammer) * Math.min(1, t / 0.004) * fadeOut(p, 0.2);
+  });
 }
 
-main();
+// A church bell: inharmonic partials around the prime (hum, prime, tierce, quint, nominal...), each with its own
+// decay; the prime is doubled a hair apart so that the bell beats. `size` > 1 rings longer (bigger bell).
+function bell(f, size) {
+  // [ratio to the prime, gain, decay per second]
+  const partials = [
+    [0.5, 0.35, 1.3],
+    [1, 1, 2.0],
+    [1.19, 0.45, 2.6],
+    [1.5, 0.22, 3.2],
+    [2, 0.5, 3.4],
+    [2.51, 0.24, 4.6],
+    [3.01, 0.16, 5.8],
+    [4.17, 0.1, 7.5],
+  ];
+  return render(TONE_RATE, 1.5, (t, p) => {
+    let s = 0;
+    for (const [ratio, gain, decay] of partials) s += gain * sine(f * ratio, t) * expDecay(t, decay / size);
+    s += 0.35 * sine(f + 1.3, t) * expDecay(t, 2.0 / size);
+    const clapper = sine(f * 5.43, t) * 0.25 * expDecay(t, 45);
+    return (s + clapper) * Math.min(1, t / 0.002) * fadeOut(p, 0.25);
+  });
+}
+
+// A dull knock: a low sine that drops plus a muffled noise burst (footstep, door, drawer hitting its stop).
+function thud(rate, seconds, f, noiseGain) {
+  const body = render(rate, seconds, (t) => sine(f * (1 - 0.25 * Math.min(1, t / seconds)), t) * expDecay(t, 28));
+  const burst = lowpass(render(rate, seconds, (t) => noise() * expDecay(t, 40)), 0.18);
+  return body.map((v, i) => v + burst[i] * noiseGain);
+}
+
+// A small metallic tick: high inharmonic partials and a hiss, a few milliseconds long.
+function metalClick(rate, seconds, base) {
+  const ring = render(rate, seconds, (t) => (sine(base, t) + 0.7 * sine(base * 1.58, t) + 0.5 * sine(base * 2.27, t)) * expDecay(t, 55));
+  const tick = hiss(render(rate, seconds, (t) => noise() * expDecay(t, 160)), 0.5);
+  return ring.map((v, i) => v * 0.5 + tick[i] * 0.8);
+}
+
+export const SOUNDS = {
+  // A soft footstep on a path: one short muffled knock.
+  step: { make: () => thud(SFX_RATE, 0.11, 95, 1.6), peak: 0.8 },
+  // Item picked up: a two-note rising blip.
+  take: { make: () => render(SFX_RATE, 0.18, (t, p) => (square(p < 0.45 ? 784 : 1175, t, 0.25) + 0.5 * triangle(p < 0.45 ? 784 : 1175, t)) * (1 - p)), peak: 0.7 },
+  // A door: the latch, a short creak of the hinges, then the leaf closing.
+  door: {
+    make: () =>
+      mix(
+        SFX_RATE,
+        [0, metalClick(SFX_RATE, 0.05, 1500).map((v) => v * 0.5)],
+        [0.04, render(SFX_RATE, 0.26, (t, p) => square(150 + 90 * p + 8 * sine(31, t), t, 0.3) * 0.35 * Math.sin(Math.PI * p) * (0.6 + 0.4 * sine(23, t)))],
+        [0.31, thud(SFX_RATE, 0.2, 72, 1.2).map((v) => v * 1.3)],
+      ),
+  },
+  // A wooden drawer: wood sliding on wood (rumbling noise that swells), then the knock at the end of the run.
+  drawer: {
+    make: () => {
+      const slide = lowpass(render(SFX_RATE, 0.34, (t, p) => noise() * Math.sin(Math.PI * Math.min(1, p * 1.15)) ** 0.7 * (0.65 + 0.35 * sine(38, t))), 0.22);
+      return mix(SFX_RATE, [0, slide.map((v) => v * 1.4)], [0.33, thud(SFX_RATE, 0.13, 135, 0.9)]);
+    },
+  },
+  // A padlock: two metal clicks, the shackle then the body.
+  padlock: {
+    make: () => mix(SFX_RATE, [0, metalClick(SFX_RATE, 0.07, 2350)], [0.09, metalClick(SFX_RATE, 0.12, 1760).map((v) => v * 0.8)]),
+  },
+  // Water poured: a hiss whose colour wobbles, with a string of small rising bubbles.
+  water: {
+    make: () => {
+      const seconds = 0.7;
+      let y = 0;
+      const pour = render(SFX_RATE, seconds, (t, p) => {
+        const k = 0.2 + 0.12 * sine(6, t) + 0.06 * sine(17, t);
+        y += k * (noise() - y);
+        return y * Math.sin(Math.PI * p) ** 0.6;
+      });
+      const parts = [[0, pour]];
+      for (let i = 0; i < 9; i++) {
+        const at = 0.04 + i * 0.065 + (noise() + 1) * 0.012;
+        const f = 520 + (noise() + 1) * 420;
+        parts.push([at, render(SFX_RATE, 0.06, (t, p) => sine(f * (1 + 0.9 * p), t) * Math.sin(Math.PI * p) * 0.55)]);
+      }
+      return mix(SFX_RATE, ...parts);
+    },
+    peak: 0.8,
+  },
+  // Puzzle solved: a happy rising arpeggio, the last note held.
+  success: {
+    make: () => {
+      const note = (name, seconds) => render(SFX_RATE, seconds, (t, p) => (triangle(NOTE(name), t) + 0.25 * square(NOTE(name), t, 0.5)) * Math.min(1, t / 0.005) * expDecay(t, 4) * fadeOut(p, 0.3));
+      return mix(SFX_RATE, [0, note('C5', 0.16)], [0.11, note('E5', 0.16)], [0.22, note('G5', 0.16)], [0.33, note('C6', 0.45)]);
+    },
+    peak: 0.75,
+  },
+  // Not that: two soft low notes going down (no buzzer).
+  wrong: {
+    make: () => {
+      const note = (f, seconds) => render(SFX_RATE, seconds, (t, p) => (triangle(f, t) + 0.3 * sine(f * 2, t)) * Math.min(1, t / 0.008) * Math.sin(Math.PI * Math.min(1, p + 0.35)) ** 0.8);
+      return mix(SFX_RATE, [0, note(NOTE('G3'), 0.15)], [0.14, note(NOTE('D3'), 0.22)]);
+    },
+    peak: 0.75,
+  },
+  bellL: { make: () => bell(NOTE(BELL_NOTES.bellL), 1.5), rate: TONE_RATE },
+  bellS: { make: () => bell(NOTE(BELL_NOTES.bellS), 0.8), rate: TONE_RATE },
+  bellM: { make: () => bell(NOTE(BELL_NOTES.bellM), 1.1), rate: TONE_RATE },
+  ...Object.fromEntries(PIANO_NOTES.map((name, i) => [`piano${i}`, { make: () => pianoNote(NOTE(name)), rate: TONE_RATE, peak: 0.85 }])),
+};
+
+// The bytes of one sound's WAV file (the noise generator restarts for each sound: same bytes on every call).
+export function synthesize(name) {
+  const { make, rate = SFX_RATE, peak = 0.9 } = SOUNDS[name];
+  seed = SEED;
+  return toWav(normalize(make(), peak), rate);
+}
+
+// node scripts/generate-audio.mjs [--out <folder>]: writes every sound (default folder: assets/audio).
+function main(argv) {
+  const at = argv.indexOf('--out');
+  const out = at >= 0 && argv[at + 1] ? path.resolve(argv[at + 1]) : OUT;
+  fs.mkdirSync(out, { recursive: true });
+  let total = 0;
+  for (const name of Object.keys(SOUNDS)) {
+    const file = path.join(out, `${name}.wav`);
+    fs.writeFileSync(file, synthesize(name));
+    const size = fs.statSync(file).size;
+    total += size;
+    console.log(`${name}.wav ${size} bytes`);
+  }
+  console.log(`${Object.keys(SOUNDS).length} files, ${total} bytes`);
+}
+
+// Only when run as a script: importing this module synthesises nothing.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

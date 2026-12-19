@@ -1,0 +1,63 @@
+appId: io.github.nhilaire.secretdulac
+name: Consent and home - first launch, refuse statistics, home without a save, About and Settings
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "consent-screen"
+    timeout: 30000
+- assertVisible:
+    id: "consent-accept"
+- assertVisible:
+    id: "consent-refuse"
+- takeScreenshot: 01-consent
+- tapOn:
+    id: "consent-refuse"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 20000
+- assertVisible:
+    id: "home-new"
+- assertNotVisible:
+    id: "home-continue"
+- takeScreenshot: readme-1-home
+- tapOn:
+    id: "home-about"
+- assertVisible:
+    id: "about-screen"
+- takeScreenshot: 02-about
+- scrollUntilVisible:
+    element:
+      id: "about-back"
+    direction: DOWN
+- tapOn:
+    id: "about-back"
+- tapOn:
+    id: "home-settings"
+- assertVisible:
+    id: "settings-screen"
+- assertVisible:
+    id: "settings-sound"
+- assertVisible:
+    id: "settings-telemetry"
+- assertNotVisible:
+    id: "settings-restart"
+- takeScreenshot: 03-settings
+- tapOn:
+    id: "settings-telemetry"
+- tapOn:
+    id: "settings-telemetry"
+- tapOn:
+    id: "settings-sound"
+- scrollUntilVisible:
+    element:
+      id: "settings-back"
+    direction: DOWN
+- tapOn:
+    id: "settings-back"
+- assertVisible:
+    id: "home-screen"

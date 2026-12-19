@@ -21,9 +21,13 @@ tags:
     id: "settings-language-en"
 - assertVisible: "Settings"
 - takeScreenshot: language-en-settings
+- scrollUntilVisible:
+    element:
+      id: "settings-back"
+    direction: DOWN
 - tapOn:
     id: "settings-back"
-- assertVisible: "Play"
+- assertVisible: "New game"
 - takeScreenshot: language-en-home
 - stopApp
 - launchApp:
@@ -32,13 +36,41 @@ tags:
     visible:
       id: "home-screen"
     timeout: 30000
-- assertVisible: "Play"
+- assertVisible: "New game"
+- tapOn:
+    id: "home-new"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-screen"
+    timeout: 20000
+- tapOn:
+    id: "hs-home.sofa"
+- assertVisible: "Look"
+- tapOn:
+    id: "verb-look"
+- takeScreenshot: language-en-game
+- tapOn:
+    id: "game-pause"
+- assertVisible: "Resume"
+- tapOn:
+    id: "pause-quit"
 - tapOn:
     id: "home-settings"
 - tapOn:
-    id: "settings-language-auto"
-- tapOn:
     id: "settings-language-fr"
+- scrollUntilVisible:
+    element:
+      id: "settings-back"
+    direction: DOWN
 - tapOn:
     id: "settings-back"
-- assertVisible: "Jouer"
+- assertVisible: "Nouvelle partie"
+- assertVisible: "Continuer"

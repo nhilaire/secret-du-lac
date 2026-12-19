@@ -19,7 +19,7 @@ export const PLACES: readonly Place[] = [
   { id: 'bakery', walk: floor(124), entry: { map: { x: 60, y: 136 }, centre: { x: 40, y: 130 } } },
   { id: 'mairie', walk: floor(124), entry: { map: { x: 60, y: 136 }, centre: { x: 40, y: 130 }, archives: { x: 290, y: 130 } } },
   { id: 'archives', walk: floor(124), entry: { map: { x: 60, y: 136 }, mairie: { x: 40, y: 130 } } },
-  { id: 'lavoir', pin: { x: 92, y: 52 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
+  { id: 'lavoir', pin: { x: 40, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
   { id: 'mediaOut', pin: { x: 214, y: 132 }, walk: floor(122), entry: { map: { x: 30, y: 140 }, mediaIn: { x: 160, y: 126 } } },
   { id: 'mediaIn', walk: floor(124), entry: { map: { x: 60, y: 136 }, mediaOut: { x: 40, y: 130 } } },
   { id: 'music', pin: { x: 262, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },

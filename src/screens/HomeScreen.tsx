@@ -1,32 +1,68 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { appName } from '../config/app';
 import { useI18n } from '../i18n/I18nProvider';
+import { Picture } from '../render/Scene';
 import { Button } from '../ui/Button';
+import { Confirm } from '../ui/Confirm';
 import { Screen } from '../ui/Screen';
-import { colors, font, spacing } from '../ui/theme';
+import { font, spacing } from '../ui/theme';
 
-type Props = { bestScore: number; onPlay: () => void; onSettings: () => void; onAbout: () => void };
+type Props = { hasSave: boolean; onNew: () => void; onContinue: () => void; onSettings: () => void; onAbout: () => void };
 
-export function HomeScreen({ bestScore, onPlay, onSettings, onAbout }: Props) {
-  const { t, language } = useI18n();
+// Home: the full title over the lake, « Continuer » only when a game is saved, and a confirmation before a new
+// game replaces it.
+export function HomeScreen({ hasSave, onNew, onContinue, onSettings, onAbout }: Props) {
+  const { t } = useI18n();
+  const { width, height } = useWindowDimensions();
+  const [asking, setAsking] = useState(false);
   return (
     <Screen testID="home-screen">
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Picture name="title" width={width} height={height} />
+      </View>
       <View style={styles.hero}>
         <Text style={styles.title} accessibilityRole="header">
-          {appName(language)}
+          {t.home.title}
         </Text>
-        {bestScore > 0 && <Text style={styles.best}>{t.home.bestScore(bestScore)}</Text>}
       </View>
-      <Button label={t.home.play} onPress={onPlay} testID="home-play" />
-      <Button label={t.home.settings} onPress={onSettings} variant="secondary" testID="home-settings" />
-      <Button label={t.home.about} onPress={onAbout} variant="secondary" testID="home-about" />
+      <View style={styles.row}>
+        {hasSave && (
+          <View style={styles.cell}>
+            <Button label={t.home.continue} onPress={onContinue} testID="home-continue" />
+          </View>
+        )}
+        <View style={styles.cell}>
+          <Button label={t.home.new} onPress={() => (hasSave ? setAsking(true) : onNew())} variant={hasSave ? 'secondary' : 'primary'} testID="home-new" />
+        </View>
+      </View>
+      <View style={styles.row}>
+        <View style={styles.cell}>
+          <Button label={t.home.settings} onPress={onSettings} variant="secondary" testID="home-settings" />
+        </View>
+        <View style={styles.cell}>
+          <Button label={t.home.about} onPress={onAbout} variant="secondary" testID="home-about" />
+        </View>
+      </View>
+      {asking && (
+        <Confirm
+          question={t.home.confirmNew}
+          yes={t.common.yes}
+          no={t.common.no}
+          onNo={() => setAsking(false)}
+          onYes={() => {
+            setAsking(false);
+            onNew();
+          }}
+        />
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  title: { color: colors.text, fontSize: font.title, fontWeight: '800', textAlign: 'center' },
-  best: { color: colors.accent, fontSize: font.body },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  title: { color: '#ffffff', fontSize: font.title, fontWeight: '800', textAlign: 'center', textShadowColor: '#000000', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
+  row: { flexDirection: 'row', gap: spacing.md, alignSelf: 'center', width: '80%', maxWidth: 620 },
+  cell: { flex: 1 },
 });

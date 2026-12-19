@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { appName, APP_VERSION } from '../config/app';
+import { APP_VERSION } from '../config/app';
 import { useI18n } from '../i18n/I18nProvider';
 import { Button } from '../ui/Button';
 import { Screen } from '../ui/Screen';
@@ -23,14 +23,14 @@ function Section({ title, paragraphs }: { title: string; paragraphs: readonly st
 }
 
 export function AboutScreen({ onBack }: { onBack: () => void }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   // Android back returns to Home (registered last, so it runs before any app-level handler).
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onBack();
       return true;
     });
-    return () => sub.remove();
+    return () => sub?.remove();
   }, [onBack]);
 
   return (
@@ -39,7 +39,7 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
         {t.about.title}
       </Text>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.name}>{appName(language)}</Text>
+        <Text style={styles.name}>{t.home.title}</Text>
         <Section title={t.about.storyTitle} paragraphs={t.about.story} />
         <Section title={t.about.authorTitle} paragraphs={t.about.author} />
         <Section title={t.about.dataTitle} paragraphs={t.about.data} />

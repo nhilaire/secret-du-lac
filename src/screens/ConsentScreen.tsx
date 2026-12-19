@@ -5,7 +5,8 @@ import { Button } from '../ui/Button';
 import { Screen } from '../ui/Screen';
 import { colors, font, spacing } from '../ui/theme';
 
-// First-launch consent (GDPR/CNIL): both choices are equally easy, nothing is sent before a choice.
+// First-launch consent (GDPR/CNIL): both choices have the same size, colour weight and style, and nothing is sent
+// before a choice.
 export function ConsentScreen({ onDecision }: { onDecision: (granted: boolean) => void }) {
   const { t } = useI18n();
   return (
@@ -15,17 +16,23 @@ export function ConsentScreen({ onDecision }: { onDecision: (granted: boolean) =
           {t.consent.title}
         </Text>
         <Text style={styles.body}>{t.consent.body}</Text>
-        <Text style={styles.footnote}>{t.consent.footnote}</Text>
       </View>
-      <Button label={t.consent.accept} onPress={() => onDecision(true)} testID="consent-accept" />
-      <Button label={t.consent.refuse} onPress={() => onDecision(false)} testID="consent-refuse" />
+      <View style={styles.row}>
+        <View style={styles.cell}>
+          <Button label={t.consent.refuse} onPress={() => onDecision(false)} variant="secondary" testID="consent-refuse" />
+        </View>
+        <View style={styles.cell}>
+          <Button label={t.consent.accept} onPress={() => onDecision(true)} variant="secondary" testID="consent-accept" />
+        </View>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   content: { flex: 1, justifyContent: 'center', gap: spacing.md },
-  title: { color: colors.text, fontSize: font.title, fontWeight: '800' },
+  title: { color: colors.text, fontSize: font.heading, fontWeight: '800' },
   body: { color: colors.text, fontSize: font.body, lineHeight: 24 },
-  footnote: { color: colors.muted, fontSize: font.small },
+  row: { flexDirection: 'row', gap: spacing.md },
+  cell: { flex: 1 },
 });

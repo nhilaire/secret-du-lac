@@ -1,0 +1,108 @@
+appId: io.github.nhilaire.secretdulac
+name: New game and tutorial - the banners follow the gestures - walk, look, take, examine, combine
+tags:
+  - game
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "consent-screen"
+    timeout: 30000
+- tapOn:
+    id: "consent-refuse"
+- tapOn:
+    id: "home-new"
+- extendedWaitUntil:
+    visible:
+      id: "intro-card-1"
+    timeout: 20000
+- takeScreenshot: 10-intro
+- tapOn:
+    id: "intro-next"
+- assertVisible:
+    id: "intro-card-2"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-walk"
+    timeout: 20000
+- assertNotVisible:
+    id: "game-map"
+- takeScreenshot: 11-tutorial-walk
+- tapOn:
+    point: "35%,76%"
+- extendedWaitUntil:
+    visible:
+      id: "tutorial-look"
+    timeout: 20000
+- tapOn:
+    id: "hs-home.sofa"
+- assertVisible:
+    id: "action-menu"
+- takeScreenshot: 12-action-menu
+- tapOn:
+    id: "verb-look"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- assertVisible:
+    id: "tutorial-take"
+- tapOn:
+    id: "exit-home.door"
+- extendedWaitUntil:
+    visible:
+      id: "place-street"
+    timeout: 20000
+- tapOn:
+    id: "hs-street.envelope"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- assertVisible:
+    id: "tutorial-open"
+- assertVisible:
+    id: "inv-envelope"
+- takeScreenshot: 13-tutorial-open
+- longPressOn:
+    id: "inv-envelope"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- assertVisible:
+    id: "done-e01"
+- assertVisible:
+    id: "tutorial-combine"
+- assertVisible:
+    id: "inv-photo"
+- assertVisible:
+    id: "inv-letter"
+- tapOn:
+    id: "game-notebook"
+- assertVisible:
+    id: "notebook"
+- takeScreenshot: 14-notebook
+- tapOn:
+    id: "view-close"

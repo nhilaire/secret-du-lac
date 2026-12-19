@@ -1,38 +1,50 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { sounds } from './audio/sound';
+import { newGame } from './game/core';
+import { GameState } from './game/types';
 import { LanguageSetting } from './i18n';
 import { I18nProvider } from './i18n/I18nProvider';
 import { AboutScreen } from './screens/AboutScreen';
 import { ConsentScreen } from './screens/ConsentScreen';
 import { GameScreen } from './screens/GameScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { IntroScreen } from './screens/IntroScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { loadBestScore, saveBestScore } from './storage/bestScore';
 import { loadLanguageSetting, saveLanguageSetting } from './storage/languageSetting';
+import { clearGame, loadGame, saveGame } from './storage/saveGame';
+import { loadSoundSetting, saveSoundSetting } from './storage/soundSetting';
 import { Consent, loadConsent, saveConsent } from './telemetry/consentStore';
-import { applyConsent, reportError } from './telemetry/telemetry';
+import { applyConsent, reportError, track } from './telemetry/telemetry';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { colors } from './ui/theme';
 
-type Route = 'home' | 'game' | 'settings' | 'about';
+type Route = 'home' | 'intro' | 'game' | 'settings' | 'about';
 
 export default function App() {
   const [consent, setConsentState] = useState<Consent | 'loading'>('loading');
   const [route, setRoute] = useState<Route>('home');
-  const [bestScore, setBestScore] = useState(0);
   const [languageSetting, setLanguageSetting] = useState<LanguageSetting>('auto');
+  const [soundOn, setSoundOn] = useState(true);
+  // The saved game: what « Continuer » resumes. `run` changes with every new game so that the game screen restarts.
+  const [save, setSave] = useState<GameState | null>(null);
+  const saveRef = useRef<GameState | null>(null);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [storedConsent, storedBest, storedLanguage] = await Promise.all([loadConsent(), loadBestScore(), loadLanguageSetting()]);
+      const [storedConsent, storedLanguage, storedGame, storedSound] = await Promise.all([loadConsent(), loadLanguageSetting(), loadGame(), loadSoundSetting()]);
       // Not awaited: the first screen must not wait for Firebase (the choice applies at once inside applyConsent).
       if (storedConsent !== 'unknown') void applyConsent(storedConsent === 'granted');
+      sounds.setEnabled(storedSound);
       if (alive) {
+        saveRef.current = storedGame;
+        setSave(storedGame);
+        setSoundOn(storedSound);
         setLanguageSetting(storedLanguage);
         setConsentState(storedConsent);
-        setBestScore(storedBest);
       }
     })();
     return () => {
@@ -57,10 +69,38 @@ export default function App() {
     await saveLanguageSetting(value);
   }, []);
 
-  const onGameOver = useCallback(async (score: number) => {
-    setBestScore((current) => Math.max(current, score));
-    await saveBestScore(score);
+  const toggleSound = useCallback((on: boolean) => {
+    sounds.setEnabled(on);
+    setSoundOn(on);
+    void saveSoundSetting(on);
   }, []);
+
+  // Every change of the game is written at once (PRD "Persistence").
+  const keep = useCallback((state: GameState) => {
+    saveRef.current = state;
+    void saveGame(state);
+  }, []);
+
+  const startNew = useCallback(async () => {
+    const state = newGame();
+    await clearGame();
+    keep(state);
+    setSave(state);
+    setRun((n) => n + 1);
+    track('game_start', {});
+    setRoute('intro');
+  }, [keep]);
+
+  const toHome = useCallback(
+    (state: GameState) => {
+      keep(state);
+      setSave(state);
+      setRoute('home');
+    },
+    [keep],
+  );
+
+  const back = useCallback(() => setRoute('home'), []);
 
   let content: React.ReactNode;
   if (consent === 'loading') {
@@ -71,14 +111,18 @@ export default function App() {
     );
   } else if (consent === 'unknown') {
     content = <ConsentScreen onDecision={decide} />;
-  } else if (route === 'game') {
-    content = <GameScreen onExit={() => setRoute('home')} onGameOver={onGameOver} />;
+  } else if (route === 'intro') {
+    content = <IntroScreen onDone={() => setRoute('game')} />;
+  } else if (route === 'game' && save) {
+    content = <GameScreen key={run} initialState={save} onChange={keep} onHome={toHome} />;
   } else if (route === 'about') {
-    content = <AboutScreen onBack={() => setRoute('home')} />;
+    content = <AboutScreen onBack={back} />;
   } else if (route === 'settings') {
-    content = <SettingsScreen telemetryEnabled={consent === 'granted'} onToggleTelemetry={decide} onBack={() => setRoute('home')} />;
+    content = (
+      <SettingsScreen telemetryEnabled={consent === 'granted'} onToggleTelemetry={decide} soundOn={soundOn} onToggleSound={toggleSound} hasSave={save !== null} onRestart={startNew} onBack={back} />
+    );
   } else {
-    content = <HomeScreen bestScore={bestScore} onPlay={() => setRoute('game')} onSettings={() => setRoute('settings')} onAbout={() => setRoute('about')} />;
+    content = <HomeScreen hasSave={save !== null} onNew={startNew} onContinue={() => setRoute('game')} onSettings={() => setRoute('settings')} onAbout={() => setRoute('about')} />;
   }
 
   return (

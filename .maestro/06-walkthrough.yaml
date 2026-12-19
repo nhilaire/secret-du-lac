@@ -1,0 +1,875 @@
+appId: io.github.nhilaire.secretdulac
+name: Walkthrough - chapters 1 and 2 from a new game to the end of chapter 2 (generated from src/game/solution.ts)
+tags:
+  - walkthrough
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "consent-screen"
+    timeout: 30000
+- tapOn:
+    id: "consent-refuse"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 20000
+- tapOn:
+    id: "home-new"
+- extendedWaitUntil:
+    visible:
+      id: "intro-card-1"
+    timeout: 20000
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-home.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-street.envelope"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- takeScreenshot: walk-01-envelope
+- longPressOn:
+    id: "inv-envelope"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "hs-street.stepladder"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "exit-street.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-home.coatRack"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "hs-home.magnet"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-hanger"
+- extendedWaitUntil:
+    visible:
+      id: "selected-hanger"
+    timeout: 5000
+- tapOn:
+    id: "inv-magnet"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-hook"
+- extendedWaitUntil:
+    visible:
+      id: "selected-hook"
+    timeout: 5000
+- tapOn:
+    id: "hs-home.wardrobe"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-chestKey"
+- extendedWaitUntil:
+    visible:
+      id: "selected-chestKey"
+    timeout: 5000
+- tapOn:
+    id: "hs-home.chest"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-loupe"
+- extendedWaitUntil:
+    visible:
+      id: "selected-loupe"
+    timeout: 5000
+- tapOn:
+    id: "inv-photo"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-centre"
+- tapOn:
+    id: "pin-centre"
+- extendedWaitUntil:
+    visible:
+      id: "place-centre"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-stepladder"
+- extendedWaitUntil:
+    visible:
+      id: "selected-stepladder"
+    timeout: 5000
+- tapOn:
+    id: "hs-centre.bernard"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- takeScreenshot: readme-2-centre
+- tapOn:
+    id: "exit-centre.bakeryDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-crate"
+- extendedWaitUntil:
+    visible:
+      id: "selected-crate"
+    timeout: 5000
+- tapOn:
+    id: "hs-bakery.baker"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "exit-bakery.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-centre.mairieDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-chouquettes"
+- extendedWaitUntil:
+    visible:
+      id: "selected-chouquettes"
+    timeout: 5000
+- tapOn:
+    id: "hs-mairie.tampon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "exit-mairie.archivesDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-archives.cabinet"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-cabinet"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "drawer-12"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "drawer-21"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- takeScreenshot: walk-02-cabinet
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-compass"
+- extendedWaitUntil:
+    visible:
+      id: "selected-compass"
+    timeout: 5000
+- tapOn:
+    id: "inv-plan"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-1"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- takeScreenshot: walk-chapter-1-end
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-lavoir"
+- tapOn:
+    id: "pin-lavoir"
+- extendedWaitUntil:
+    visible:
+      id: "place-lavoir"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-lavoir.brush"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "hs-lavoir.bucket"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-brush"
+- extendedWaitUntil:
+    visible:
+      id: "selected-brush"
+    timeout: 5000
+- tapOn:
+    id: "hs-lavoir.mossStone"
+- extendedWaitUntil:
+    visible:
+      id: "view-inscription"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- takeScreenshot: walk-03-inscription
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-bucket"
+- extendedWaitUntil:
+    visible:
+      id: "selected-bucket"
+    timeout: 5000
+- tapOn:
+    id: "hs-lavoir.basin"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-bucketFull"
+- extendedWaitUntil:
+    visible:
+      id: "selected-bucketFull"
+    timeout: 5000
+- tapOn:
+    id: "inv-brush"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-mediaOut"
+- tapOn:
+    id: "pin-mediaOut"
+- extendedWaitUntil:
+    visible:
+      id: "place-mediaOut"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-mediaOut.entrance"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-readerCard"
+- extendedWaitUntil:
+    visible:
+      id: "selected-readerCard"
+    timeout: 5000
+- tapOn:
+    id: "hs-mediaIn.archibald"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-music"
+- tapOn:
+    id: "pin-music"
+- extendedWaitUntil:
+    visible:
+      id: "place-music"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-music.stand"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "hs-music.piano"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-piano"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "piano-4"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-04-piano
+- tapOn:
+    id: "piano-2"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "piano-0"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "piano-5"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-music.lockers"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-padlock"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-2"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-up-3"
+- tapOn:
+    id: "padlock-open"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-lavoir"
+- tapOn:
+    id: "pin-lavoir"
+- extendedWaitUntil:
+    visible:
+      id: "place-lavoir"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-oil"
+- extendedWaitUntil:
+    visible:
+      id: "selected-oil"
+    timeout: 5000
+- tapOn:
+    id: "hs-lavoir.sluice"
+- extendedWaitUntil:
+    visible:
+      id: "view-inscription"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-lavoir.tube"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-school"
+- tapOn:
+    id: "pin-school"
+- extendedWaitUntil:
+    visible:
+      id: "place-school"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-brush"
+- extendedWaitUntil:
+    visible:
+      id: "selected-brush"
+    timeout: 5000
+- tapOn:
+    id: "hs-school.board"
+- extendedWaitUntil:
+    visible:
+      id: "view-drawing"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-church"
+- tapOn:
+    id: "pin-church"
+- extendedWaitUntil:
+    visible:
+      id: "place-church"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-oldKey"
+- extendedWaitUntil:
+    visible:
+      id: "selected-oldKey"
+    timeout: 5000
+- tapOn:
+    id: "exit-church.belfryDoor"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "exit-church.belfryDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-belfry.ropes"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-ropes"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "rope-l"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- takeScreenshot: walk-05-ropes
+- tapOn:
+    id: "rope-s"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "rope-m"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-belfry.sill"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "inv-note1"
+- extendedWaitUntil:
+    visible:
+      id: "selected-note1"
+    timeout: 5000
+- tapOn:
+    id: "inv-plan"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-mediaOut"
+- tapOn:
+    id: "pin-mediaOut"
+- extendedWaitUntil:
+    visible:
+      id: "place-mediaOut"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-mediaOut.entrance"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-planFull"
+- extendedWaitUntil:
+    visible:
+      id: "selected-planFull"
+    timeout: 5000
+- tapOn:
+    id: "hs-mediaIn.archibald"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-2"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- takeScreenshot: readme-3-chapter-end
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 20000
+- assertVisible:
+    id: "home-continue"

@@ -13,5 +13,6 @@
     "en": "Secret du Lac"
   },
   "factoryVersion": "1.0.0",
-  "firebase": "deferred"
+  "firebase": "deferred",
+  "maestroTimeoutMin": 60
 }

@@ -7,7 +7,7 @@ Format: `- [x] T-01 Title (AC-01, AC-02) - proof: unit|e2e|device`. Check the bo
 
 Engine and rules (pure TypeScript, `src/game/`)
 
-- [ ] T-01 Foundations: Skia, audio and storage dependencies, landscape and fullscreen config, pixel pipeline (pixel arrays to images) and scene transform taken over from Mini Mansion (AC-15) - proof: unit
+- [x] T-01 Foundations: Skia, audio and storage dependencies, landscape and fullscreen config, pixel pipeline (pixel arrays to images) and scene transform taken over from Mini Mansion (AC-15) - proof: unit
 - [x] T-02 Data model and state: places, exits, hotspots, items, flags, inventory; verbs offered per hotspot; use, give and combine resolution; the 6 wrong lines in rotation (AC-16, AC-18) - proof: unit
 - [x] T-03 Walkable areas and path walking at 60 logical px/s (AC-17) - proof: unit
 - [x] T-04 Line timing, captions and cutscene queue with the one-second tap guard (AC-19) - proof: unit
@@ -17,27 +17,27 @@ Engine and rules (pure TypeScript, `src/game/`)
 - [x] T-08 Chapter 2 data and events E11 to E20: brush and bucket, reader card, piano, padlock, sluice, posters, belfry ropes, notes and plan, Archibald (AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-47) - proof: unit
 - [x] T-09 Notebook: objectives per chapter, clues seen, no solution in the notebook, every clue and item reachable before its event (AC-26, AC-27, AC-28) - proof: unit
 - [x] T-10 Exhaustive solver: no dead end, every allowed order of E13 to E18 reaches E20 (AC-44, AC-45) - proof: unit
-- [ ] T-11 Save: versioned autosave after every change, corrupted save, play time paused in background, unfinished cutscene replayed on resume (AC-11, AC-12, AC-13, AC-54) - proof: unit
+- [x] T-11 Save: versioned autosave after every change, corrupted save, play time paused in background, unfinished cutscene replayed on resume (AC-11, AC-12, AC-13, AC-54) - proof: unit
 
 Content and languages
 
-- [ ] T-12 French and English content (lines, dialogues, notebook, UI dictionaries): same keys, no empty text, French no-break spaces, only the allowed names, language detection and fallback (AC-02, AC-07, AC-49, AC-55) - proof: unit
-- [ ] T-13 Telemetry catalogue replaced by the PRD events; game telemetry sends `puzzle_solved` and `chapter_complete` once, nothing without consent (AC-05, AC-50) - proof: unit
+- [x] T-12 French and English content (lines, dialogues, notebook, UI dictionaries): same keys, no empty text, French no-break spaces, only the allowed names, language detection and fallback (AC-02, AC-07, AC-49, AC-55) - proof: unit
+- [x] T-13 Telemetry catalogue replaced by the PRD events; game telemetry sends `puzzle_solved` and `chapter_complete` once, nothing without consent (AC-05, AC-50) - proof: unit
 
 Art and sound
 
-- [ ] T-14 Pixel art: palette, Nico's walk cycle, the 8 characters, the items; 13 scenes with their hotspot rectangles, exits and walkable areas, minimum hotspots and touch sizes (AC-20) - proof: unit
-- [ ] T-15 Sound effects synthesized into WAV files (steps, items, doors, 7 piano pitches, 3 bell pitches, jingle) and the sound setting (AC-52) - proof: unit
+- [x] T-14 Pixel art: palette, Nico's walk cycle, the 8 characters, the items; 13 scenes with their hotspot rectangles, exits and walkable areas, minimum hotspots and touch sizes (AC-20) - proof: unit
+- [x] T-15 Sound effects synthesized into WAV files (steps, items, doors, 7 piano pitches, 3 bell pitches, jingle) and the sound setting (AC-52) - proof: unit
 
 Screens (React Native)
 
-- [ ] T-16 Game screen: scene canvas, hotspots and exits, action menu, inventory bar with selection and long press, line banner, tutorial banners (AC-21) - proof: unit
-- [ ] T-17 Overlays: dialogue, town map, notebook, pause, document close views, archive cabinet, piano, padlock, bell ropes (AC-14, AC-25) - proof: unit
-- [ ] T-18 Consent, home with new game and continue, intro cards, chapter end, settings (language, sound, statistics, restart), about (AC-01, AC-03, AC-06, AC-09, AC-10, AC-48) - proof: unit
+- [x] T-16 Game screen: scene canvas, hotspots and exits, action menu, inventory bar with selection and long press, line banner, tutorial banners (AC-21) - proof: unit
+- [x] T-17 Overlays: dialogue, town map, notebook, pause, document close views, archive cabinet, piano, padlock, bell ropes (AC-14, AC-25) - proof: unit
+- [x] T-18 Consent, home with new game and continue, intro cards, chapter end, settings (language, sound, statistics, restart), about (AC-01, AC-03, AC-06, AC-09, AC-10, AC-48) - proof: unit
 
 End-to-end and device
 
-- [ ] T-19 Maestro flows: consent and home, language, settings and about, new game and tutorial, pause and continue, full walkthrough of chapters 1 and 2 generated from the solver's solution (AC-01, AC-03, AC-06, AC-09, AC-10, AC-14, AC-15, AC-21, AC-25, AC-35, AC-46, AC-48) - proof: e2e
+- [x] T-19 Maestro flows: consent and home, language, settings and about, new game and tutorial, pause and continue, full walkthrough of chapters 1 and 2 generated from the solver's solution (AC-01, AC-03, AC-06, AC-09, AC-10, AC-14, AC-15, AC-21, AC-25, AC-35, AC-46, AC-48) - proof: e2e
 - [ ] T-20 Device checks prepared for /verify-app and /release-apk: launcher name per language, telemetry delivery (deferred with Firebase), cold start and no crash, sound on the phone, first play by a newcomer (AC-04, AC-08, AC-51, AC-52, AC-53) - proof: device
 
 ## Notes

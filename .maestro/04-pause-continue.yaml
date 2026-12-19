@@ -1,0 +1,111 @@
+appId: io.github.nhilaire.secretdulac
+name: Pause and continue - pause menu, background, quit to home, continue, confirmation before a new game
+tags:
+  - game
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "consent-screen"
+    timeout: 30000
+- tapOn:
+    id: "consent-refuse"
+- tapOn:
+    id: "home-new"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- tapOn:
+    id: "intro-next"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-home.magnet"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
+- assertVisible:
+    id: "inv-magnet"
+- tapOn:
+    id: "game-pause"
+- assertVisible:
+    id: "pause-resume"
+- assertVisible:
+    id: "pause-quit"
+- takeScreenshot: 20-pause
+- tapOn:
+    id: "pause-resume"
+- assertNotVisible:
+    id: "pause-menu"
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "pause-menu"
+    timeout: 20000
+- takeScreenshot: 21-paused-after-background
+- tapOn:
+    id: "pause-quit"
+- extendedWaitUntil:
+    visible:
+      id: "home-continue"
+    timeout: 20000
+- takeScreenshot: 22-home-continue
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "home-continue"
+    timeout: 30000
+- tapOn:
+    id: "home-continue"
+- extendedWaitUntil:
+    visible:
+      id: "inv-magnet"
+    timeout: 20000
+- assertVisible:
+    id: "place-home"
+- tapOn:
+    id: "game-pause"
+- tapOn:
+    id: "pause-quit"
+- tapOn:
+    id: "home-new"
+- assertVisible:
+    id: "confirm"
+- takeScreenshot: 23-confirm-new-game
+- tapOn:
+    id: "confirm-no"
+- assertNotVisible:
+    id: "confirm"
+- tapOn:
+    id: "home-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-restart"
+    direction: DOWN
+- tapOn:
+    id: "settings-restart"
+- assertVisible:
+    id: "confirm"
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "intro-card-1"
+    timeout: 20000
