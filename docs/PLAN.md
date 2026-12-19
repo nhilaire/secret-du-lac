@@ -8,11 +8,11 @@ Format: `- [x] T-01 Title (AC-01, AC-02) - proof: unit|e2e|device`. Check the bo
 Engine and rules (pure TypeScript, `src/game/`)
 
 - [ ] T-01 Foundations: Skia, audio and storage dependencies, landscape and fullscreen config, pixel pipeline (pixel arrays to images) and scene transform taken over from Mini Mansion (AC-15) - proof: unit
-- [ ] T-02 Data model and state: places, exits, hotspots, items, flags, inventory; verbs offered per hotspot; use, give and combine resolution; the 6 wrong lines in rotation (AC-16, AC-18) - proof: unit
-- [ ] T-03 Walkable areas and path walking at 60 logical px/s (AC-17) - proof: unit
-- [ ] T-04 Line timing, captions and cutscene queue with the one-second tap guard (AC-19) - proof: unit
-- [ ] T-05 Dialogue engine: topics driven by flags, heard topics, closing choice, no lost clue (AC-22, AC-23) - proof: unit
-- [ ] T-06 Town map: unlock order of the pins and hidden Map button before E05 (AC-24) - proof: unit
+- [x] T-02 Data model and state: places, exits, hotspots, items, flags, inventory; verbs offered per hotspot; use, give and combine resolution; the 6 wrong lines in rotation (AC-16, AC-18) - proof: unit
+- [x] T-03 Walkable areas and path walking at 60 logical px/s (AC-17) - proof: unit
+- [x] T-04 Line timing, captions and cutscene queue with the one-second tap guard (AC-19) - proof: unit
+- [x] T-05 Dialogue engine: topics driven by flags, heard topics, closing choice, no lost clue (AC-22, AC-23) - proof: unit
+- [x] T-06 Town map: unlock order of the pins and hidden Map button before E05 (AC-24) - proof: unit
 - [ ] T-07 Chapter 1 data and events E01 to E10: envelope, magnet hook, chest, magnifying glass, exchange chain, archive drawers, compass (AC-29, AC-30, AC-31, AC-32, AC-33, AC-34) - proof: unit
 - [ ] T-08 Chapter 2 data and events E11 to E20: brush and bucket, reader card, piano, padlock, sluice, posters, belfry ropes, notes and plan, Archibald (AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-47) - proof: unit
 - [ ] T-09 Notebook: objectives per chapter, clues seen, no solution in the notebook, every clue and item reachable before its event (AC-26, AC-27, AC-28) - proof: unit
