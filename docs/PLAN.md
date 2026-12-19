@@ -13,10 +13,10 @@ Engine and rules (pure TypeScript, `src/game/`)
 - [x] T-04 Line timing, captions and cutscene queue with the one-second tap guard (AC-19) - proof: unit
 - [x] T-05 Dialogue engine: topics driven by flags, heard topics, closing choice, no lost clue (AC-22, AC-23) - proof: unit
 - [x] T-06 Town map: unlock order of the pins and hidden Map button before E05 (AC-24) - proof: unit
-- [ ] T-07 Chapter 1 data and events E01 to E10: envelope, magnet hook, chest, magnifying glass, exchange chain, archive drawers, compass (AC-29, AC-30, AC-31, AC-32, AC-33, AC-34) - proof: unit
-- [ ] T-08 Chapter 2 data and events E11 to E20: brush and bucket, reader card, piano, padlock, sluice, posters, belfry ropes, notes and plan, Archibald (AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-47) - proof: unit
-- [ ] T-09 Notebook: objectives per chapter, clues seen, no solution in the notebook, every clue and item reachable before its event (AC-26, AC-27, AC-28) - proof: unit
-- [ ] T-10 Exhaustive solver: no dead end, every allowed order of E13 to E18 reaches E20 (AC-44, AC-45) - proof: unit
+- [x] T-07 Chapter 1 data and events E01 to E10: envelope, magnet hook, chest, magnifying glass, exchange chain, archive drawers, compass (AC-29, AC-30, AC-31, AC-32, AC-33, AC-34) - proof: unit
+- [x] T-08 Chapter 2 data and events E11 to E20: brush and bucket, reader card, piano, padlock, sluice, posters, belfry ropes, notes and plan, Archibald (AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-47) - proof: unit
+- [x] T-09 Notebook: objectives per chapter, clues seen, no solution in the notebook, every clue and item reachable before its event (AC-26, AC-27, AC-28) - proof: unit
+- [x] T-10 Exhaustive solver: no dead end, every allowed order of E13 to E18 reaches E20 (AC-44, AC-45) - proof: unit
 - [ ] T-11 Save: versioned autosave after every change, corrupted save, play time paused in background, unfinished cutscene replayed on resume (AC-11, AC-12, AC-13, AC-54) - proof: unit
 
 Content and languages
