@@ -241,7 +241,7 @@ export function PauseMenu({ title, resume, quit, onResume, onQuit }: { title: st
 // A note on a five-line stave, by its index in the scale (0 = do … 6 = si). The same drawing serves the stickers
 // of the piano keys, the wall poster and the score, in every language.
 export function Stave({ note, small }: { note: number; small?: boolean }) {
-  const gap = small ? 5 : 6;
+  const gap = small ? 8 : 10;
   const top = gap * 2;
   const bottomLine = top + gap * 4;
   // mi (2) sits on the bottom line; each step is half a gap.

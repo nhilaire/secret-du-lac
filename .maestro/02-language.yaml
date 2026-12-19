@@ -57,6 +57,14 @@ tags:
 - tapOn:
     id: "verb-look"
 - takeScreenshot: language-en-game
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          id: "line-banner"
+          optional: true
 - tapOn:
     id: "game-pause"
 - assertVisible: "Resume"
