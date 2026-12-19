@@ -440,8 +440,9 @@ Chapter 1
 - AC-29 [unit] E01: taking the envelope then a long press on it in the inventory gives the photo and the letter
   and removes the envelope.
 - AC-30 [unit] E02 to E04: hanger + magnet give the magnet hook; the hook under the wardrobe gives the chest key;
-  the key opens the chest and gives the magnifying glass and the compass. Each step fails with a generic line
-  without its needs.
+  the key opens the chest and gives the magnifying glass and the compass. Each step fails without its needs and
+  changes nothing: the hanger alone or the magnet alone under the wardrobe answers its own hint line, any other
+  wrong use or combination a generic line.
 - AC-31 [unit] E05: the magnifying glass on the photo reveals the stamp B-12, shows the Map button and unlocks
   `centre`.
 - AC-32 [unit] E06 to E08: stepladder to Bernard gives the crate; crate to the baker gives the chouquettes;

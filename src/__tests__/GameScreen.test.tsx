@@ -194,13 +194,21 @@ describe('game screen', () => {
     expect(screen.queryByTestId('dialogue')).toBeNull();
   });
 
-  it('the notebook lists the goals of the chapter and the clues seen', async () => {
-    await start(watched(until('e05')));
+  it('the notebook lists the goals of the chapter, done ones struck, and exactly the clues seen (AC-26)', async () => {
+    const seen = watched(until('e05'));
+    await start(seen);
     await fireEvent.press(screen.getByTestId('game-notebook'));
+    // Goals: the done one is ticked and struck through, the open one is not.
+    expect(screen.getAllByTestId(/^goal-/).map((n) => n.props.testID)).toEqual(['goal-door-done', 'goal-mark-done', 'goal-archives']);
+    expect(StyleSheet.flatten(screen.getByTestId('goal-door-done').props.style).textDecorationLine).toBe('line-through');
+    expect(StyleSheet.flatten(screen.getByTestId('goal-archives').props.style).textDecorationLine).toBeUndefined();
     expect(screen.getByText(fr('chapter.1.title'))).toBeTruthy();
     expect(screen.getByText(new RegExp(fr('goal.archives')))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('notebook-tab-clues'));
     expect(screen.getByTestId('clue-stamp')).toBeTruthy();
+    // Exactly the clues seen so far: no more, no less.
+    expect(seen.clues.length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId(/^clue-/).map((n) => n.props.testID)).toEqual(seen.clues.map((c) => `clue-${c}`));
     await fireEvent.press(screen.getByTestId('view-close'));
     expect(screen.queryByTestId('notebook')).toBeNull();
   });

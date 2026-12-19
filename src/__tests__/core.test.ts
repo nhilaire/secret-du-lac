@@ -119,7 +119,9 @@ describe('chapter 1', () => {
     let s = until('e01');
     s = play(s, [{ type: 'exit', hotspot: 'street.door' }, { type: 'verb', verb: 'take', hotspot: 'home.coatRack' }]).state;
     // The hanger alone does not reach the key.
-    expect(lines(apply(s, { type: 'use', item: 'hanger', hotspot: 'home.wardrobe' }).out)).toEqual(['line.hangerAlone']);
+    const hangerAlone = apply(s, { type: 'use', item: 'hanger', hotspot: 'home.wardrobe' });
+    expect(lines(hangerAlone.out)).toEqual(['line.hangerAlone']);
+    expect(hangerAlone.state).toEqual(s);
     s = apply(s, { type: 'verb', verb: 'take', hotspot: 'home.magnet' }).state;
     // Each step without its needs: a generic line, nothing changes (the wrong counter aside).
     const refused = (a: Action) => {
@@ -135,6 +137,7 @@ describe('chapter 1', () => {
     expect(lines(alone.out)).toEqual(['line.magnetAlone']);
     expect(alone.state).toEqual(s);
     refused({ type: 'use', item: 'hanger', hotspot: 'home.chest' });
+    refused({ type: 'use', item: 'photo', hotspot: 'home.wardrobe' });
     s = apply(s, { type: 'combine', a: 'magnet', b: 'hanger' }).state;
     refused({ type: 'use', item: 'hook', hotspot: 'home.chest' });
     expect(s.inventory).toContain('hook');
@@ -187,6 +190,16 @@ describe('chapter 1', () => {
   });
   it('E10: the compass on the plan unlocks the lavoir, plays CUT03 and ends chapter 1 (AC-34)', () => {
     const s = until('e09');
+    // Without the plan (compass in hand) or without the compass (plan in hand): nothing happens.
+    const noPlan = until('e04');
+    expect(hasItem(noPlan, 'compass') && !hasItem(noPlan, 'plan')).toBe(true);
+    for (const st of [noPlan, { ...s, inventory: s.inventory.filter((i) => i !== 'compass') }]) {
+      for (const [a, b] of [['compass', 'plan'], ['plan', 'compass']] as const) {
+        const tried = apply(st, { type: 'combine', a, b });
+        expect(tried.state).toEqual(st);
+        expect(tried.out).toEqual([]);
+      }
+    }
     const r = apply(s, { type: 'combine', a: 'compass', b: 'plan' });
     expect(r.state.unlocked).toContain('lavoir');
     expect(r.state.scenes).toEqual(['cut03', 'end1']);
