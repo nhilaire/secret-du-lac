@@ -1,0 +1,55 @@
+# Plan: Secret du Lac v0.1.0
+
+Each task is small (one commit), references the acceptance criteria it serves, and names its proof.
+Format: `- [ ] T-01 Title (AC-01, AC-02) - proof: unit|e2e|device`. Check the box only when the proof passes.
+
+## Tasks
+
+Engine and rules (pure TypeScript, `src/game/`)
+
+- [ ] T-01 Foundations: Skia, audio and storage dependencies, landscape and fullscreen config, pixel pipeline (pixel arrays to images) and scene transform taken over from Mini Mansion (AC-15) - proof: unit
+- [ ] T-02 Data model and state: places, exits, hotspots, items, flags, inventory; verbs offered per hotspot; use, give and combine resolution; the 6 wrong lines in rotation (AC-16, AC-18) - proof: unit
+- [ ] T-03 Walkable areas and path walking at 60 logical px/s (AC-17) - proof: unit
+- [ ] T-04 Line timing, captions and cutscene queue with the one-second tap guard (AC-19) - proof: unit
+- [ ] T-05 Dialogue engine: topics driven by flags, heard topics, closing choice, no lost clue (AC-22, AC-23) - proof: unit
+- [ ] T-06 Town map: unlock order of the pins and hidden Map button before E05 (AC-24) - proof: unit
+- [ ] T-07 Chapter 1 data and events E01 to E10: envelope, magnet hook, chest, magnifying glass, exchange chain, archive drawers, compass (AC-29, AC-30, AC-31, AC-32, AC-33, AC-34) - proof: unit
+- [ ] T-08 Chapter 2 data and events E11 to E20: brush and bucket, reader card, piano, padlock, sluice, posters, belfry ropes, notes and plan, Archibald (AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-47) - proof: unit
+- [ ] T-09 Notebook: objectives per chapter, clues seen, no solution in the notebook, every clue and item reachable before its event (AC-26, AC-27, AC-28) - proof: unit
+- [ ] T-10 Exhaustive solver: no dead end, every allowed order of E13 to E18 reaches E20 (AC-44, AC-45) - proof: unit
+- [ ] T-11 Save: versioned autosave after every change, corrupted save, play time paused in background, unfinished cutscene replayed on resume (AC-11, AC-12, AC-13, AC-54) - proof: unit
+
+Content and languages
+
+- [ ] T-12 French and English content (lines, dialogues, notebook, UI dictionaries): same keys, no empty text, French no-break spaces, only the allowed names, language detection and fallback (AC-02, AC-07, AC-49, AC-55) - proof: unit
+- [ ] T-13 Telemetry catalogue replaced by the PRD events; game telemetry sends `puzzle_solved` and `chapter_complete` once, nothing without consent (AC-05, AC-50) - proof: unit
+
+Art and sound
+
+- [ ] T-14 Pixel art: palette, Nico's walk cycle, the 8 characters, the items; 13 scenes with their hotspot rectangles, exits and walkable areas, minimum hotspots and touch sizes (AC-20) - proof: unit
+- [ ] T-15 Sound effects synthesized into WAV files (steps, items, doors, 7 piano pitches, 3 bell pitches, jingle) and the sound setting (AC-52) - proof: unit
+
+Screens (React Native)
+
+- [ ] T-16 Game screen: scene canvas, hotspots and exits, action menu, inventory bar with selection and long press, line banner, tutorial banners (AC-21) - proof: unit
+- [ ] T-17 Overlays: dialogue, town map, notebook, pause, document close views, archive cabinet, piano, padlock, bell ropes (AC-14, AC-25) - proof: unit
+- [ ] T-18 Consent, home with new game and continue, intro cards, chapter end, settings (language, sound, statistics, restart), about (AC-01, AC-03, AC-06, AC-09, AC-10, AC-48) - proof: unit
+
+End-to-end and device
+
+- [ ] T-19 Maestro flows: consent and home, language, settings and about, new game and tutorial, pause and continue, full walkthrough of chapters 1 and 2 generated from the solver's solution (AC-01, AC-03, AC-06, AC-09, AC-10, AC-14, AC-15, AC-21, AC-25, AC-35, AC-46, AC-48) - proof: e2e
+- [ ] T-20 Device checks prepared for /verify-app and /release-apk: launcher name per language, telemetry delivery (deferred with Firebase), cold start and no crash, sound on the phone, first play by a newcomer (AC-04, AC-08, AC-51, AC-52, AC-53) - proof: device
+
+## Notes
+
+- Reuse from Mini Mansion (same stack, ADR 0001): pixel arrays to Skia images, scene transform, walker and
+  geometry, WAV synthesis script, fullscreen plugin, save pattern, walkthrough flow generator. The rules of Mini
+  Mansion are hard-coded for that house: the engine here is new and driven by data tables, so that chapters 3 to 5
+  only add data.
+- New compared with Mini Mansion: dialogues with choices, town map, sub-views (cabinet, piano, padlock, ropes).
+- Scenes are drawn from imagination for now; they are redrawn when the user's photos arrive (not blocking).
+- Firebase is deferred: AC-08 is marked DEFERRED at verification; the telemetry code is still tested with mocks.
+- T-20 has no code of its own: it is checked off when the Maestro flows and unit tests it relies on exist; the
+  device proofs themselves are produced by /verify-app and /release-apk.
+- Risk: the size of the art (13 scenes). Keep scenes in per-place modules and decode per place.
+- Risk: no hint system. T-09 (clue reachability) and T-10 (solver) are the guard.
