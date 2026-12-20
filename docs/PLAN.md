@@ -44,6 +44,21 @@ End-to-end and device
 - [x] T-23 Art of the new objects in the scenes, item icons, changed scene states (AC-20) - proof: unit
 - [x] T-24 Screens and flows of the open town: cabinet numbered from the bottom, single end screen, save version, generated walkthrough (AC-26, AC-35, AC-46, AC-50, AC-54) - proof: e2e
 
+Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-12-20)
+
+- [ ] T-25 Chess rules in pure TypeScript (moves, captures, check, checkmate) and the three problems with their proven properties, Gérard's extra rook included (AC-59) - proof: unit
+- [ ] T-26 Engine: chapters and chapter time, the five chapter ends, new actions (board, carved stone, belts, clock, valves, rings, hoop), save of 0.1.0 read as it is, vague line of the magnet hook (AC-30, AC-58, AC-81) - proof: unit
+- [ ] T-27 Chapter 2 data: places, hotspots, items, rules, dialogues, goals, clues, decoys, pins, scripted solution (AC-24, AC-61, AC-62, AC-63, AC-64, AC-65, AC-66, AC-77) - proof: unit
+- [ ] T-28 Chapter 3 data: places, hotspots, items, rules, dialogues, goals, clues, decoys, scripted solution (AC-67, AC-68, AC-69, AC-70, AC-71, AC-72) - proof: unit
+- [ ] T-29 Chapter 4 and epilogue data: gallery, door, chamber, hall, petition, confrontation, scripted solution (AC-73, AC-74, AC-75, AC-76) - proof: unit
+- [ ] T-30 Solver over the whole game, lead orders of each chapter, clue and item reachability of E21 to E55 (AC-45, AC-78, AC-79) - proof: unit
+- [ ] T-31 Texts in French and English of chapters 2 to 4 and the epilogue: lines, dialogues, goals, clues, documents, the seal and pail joke (AC-07, AC-49, AC-55, AC-80, AC-82) - proof: unit
+- [ ] T-32 Art: 15 new scenes, 7 new characters, item icons, documents, scene states, town map with twelve pins (AC-20) - proof: unit
+- [ ] T-33 Screens: chessboard (problems and placing), carved stone, belt rack, clock, briefcase lock, rings, chapter end with the chapter time, end of the game (AC-60) - proof: unit
+- [ ] T-34 Sound effects of chapters 2 to 4 (chess piece, shutter, whistle, ball, valve, hall) (AC-52) - proof: unit
+- [ ] T-35 Maestro walkthrough generated from the scripted solution up to the end of the game, twelve pins after the end (AC-35, AC-46) - proof: e2e
+- [ ] T-36 Phone test of chapters 2 to 4 and the epilogue by the user, prepared for /release-apk (AC-83) - proof: device
+
 ## Notes
 
 - Reuse from Mini Mansion (same stack, ADR 0001): pixel arrays to Skia images, scene transform, walker and
@@ -57,3 +72,5 @@ End-to-end and device
   device proofs themselves are produced by /verify-app and /release-apk.
 - Risk: the size of the art (13 scenes). Keep scenes in per-place modules and decode per place.
 - Risk: no hint system. T-09 (clue reachability) and T-10 (solver) are the guard.
+- 0.2.0 risks: the size of the art (15 more scenes) and the length of the generated walkthrough on the emulator
+  (more than an hour: raise `maestroTimeoutMin` in factory-app.json before /verify-app).
