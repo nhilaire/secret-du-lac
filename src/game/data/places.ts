@@ -69,9 +69,9 @@ export const HOTSPOTS: readonly Hotspot[] = [
   exit('centre', 'bakeryDoor', 'bakery', 8, 54, 36, 62, 28, 126),
   exit('centre', 'mairieDoor', 'mairie', 290, 54, 26, 62, 300, 126),
   thing('centre', 'bench', 50, 98, 36, 22, 68, 132, USE),
-  // On the rim of the fountain: listed before it, so that it wins where they overlap.
-  thing('centre', 'coin', 92, 100, 22, 22, 100, 134, take('coin')),
   thing('centre', 'fountain', 96, 84, 64, 36, 128, 134, USE),
+  // On the rim of the fountain: listed after it, so that its touch area lies on top where they overlap.
+  thing('centre', 'coin', 92, 100, 22, 22, 100, 134, take('coin')),
   person('centre', 'pognon', 172, 72, 162, 134),
   thing('centre', 'billboard', 208, 14, 74, 50, 222, 126),
   person('centre', 'bernard', 236, 70, 222, 128),

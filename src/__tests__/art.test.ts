@@ -103,6 +103,26 @@ describe('scenes and touch areas (AC-20)', () => {
     }
   });
 
+  // Touch areas are stacked in the order of the list: a later hotspot lies on top of an earlier one.
+  it('no hotspot has its centre under the touch area of another one shown with it', () => {
+    const covered: string[] = [];
+    for (const place of PLACES) {
+      const late = HOTSPOTS.filter((h) => h.take && !h.keep).map((h) => `taken.${h.id}`);
+      for (const s of [at(place.id), at(place.id, [...Object.values(VISUAL_FLAGS).flat(), ...late]), ...HOTSPOTS.filter((h) => h.place === place.id).map(seeing)]) {
+        const shown = visibleHotspots(s);
+        shown.forEach((h, i) => {
+          const cx = h.rect.x + h.rect.w / 2;
+          const cy = h.rect.y + h.rect.h / 2;
+          for (const above of shown.slice(i + 1)) {
+            const r = above.rect;
+            if (cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h) covered.push(`${h.id} under ${above.id}`);
+          }
+        });
+      }
+    }
+    expect([...new Set(covered)]).toEqual([]);
+  });
+
   it('every thing and exit has its own painter; characters are left to the renderer', () => {
     for (const h of HOTSPOTS) expect([h.id, PAINTED_HOTSPOTS.includes(h.id)]).toEqual([h.id, h.kind !== 'character']);
   });
