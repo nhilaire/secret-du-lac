@@ -584,7 +584,7 @@ French: the English version will have its own joke, written with that chapter.
 | dialogue.bye | Au revoir. | Goodbye. |
 | chapter.1.title | Chapitre 1 : L'enveloppe mystérieuse | Chapter 1: The mysterious envelope |
 | chapter.time | Temps de jeu : {time} | Play time: {time} |
-| chapter.toBeContinued | À suivre… Le chapitre 3 arrive bientôt : rendez-vous à la table d'échecs du lac. | To be continued… Chapter 3 is coming soon: see you at the chess table by the lake. |
+| chapter.toBeContinued | À suivre… Le chapitre 2 arrive bientôt : rendez-vous à la table d'échecs du lac. | To be continued… Chapter 2 is coming soon: see you at the chess table by the lake. |
 | place.street | Devant chez Nico | Outside Nico's house |
 | place.centre | Centre-ville | Town centre |
 | place.lavoir | Le lavoir | The lavoir (old wash house) |

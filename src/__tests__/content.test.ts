@@ -87,6 +87,24 @@ describe('names (AC-49)', () => {
     expect([s['who.pognon'], s['who.bernard'], s['who.tampon'], s['who.bemol'], s['who.balai']]).toEqual(['Monsieur Pognon', 'Bernard', 'Madame Tampon', 'Monsieur Bémol', 'Monsieur Balai']);
     expect(s['who.archibald']).toMatch(/Archibald$/);
   });
+  // Proper nouns are a closed list: a capitalised word inside a sentence is a character of the PRD, a real public
+  // place of its list (Bruguières, the school Les 4 Saisons), the title of the game, a note or cabinet letter, or
+  // plain English (I, days, months). Anything else (a shop sign, a trademark, a real person, another real place)
+  // fails here.
+  it.each(LANGUAGES)('%s: every proper noun is a character of the PRD, a real public place of its list or the title', (language) => {
+    const characters = ['Nico', 'Papi', 'Grandpa', 'Pognon', 'Palace', 'Bernard', 'Tampon', 'Bémol', 'Balai', 'Archibald', 'Zoé', 'Monsieur', 'Madame', 'Pr', 'Prof', 'Professor', 'Professeur'];
+    const places = ['Bruguières', 'Les', 'Saisons'];
+    const title = ['Secret', 'Lac', 'Lake', 'Sceau', 'Seal'];
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const english = language === 'en' ? ['I', 'Latin', 'Sunday', 'Tuesday', 'March'] : [];
+    const allowedWords = new Set([...characters, ...places, ...title, ...letters, ...english]);
+    const texts = [...Object.values(STORIES[language]), ...uiTexts(DICTIONARIES[language])];
+    const found = new Set(texts.flatMap((text) => [...text.matchAll(/(?<=[\p{Ll}\d,;][\u00a0\u202f ]|[’'-])(\p{Lu}[\p{L}\d]*)/gu)].map((m) => m[1])));
+    expect(found.size).toBeGreaterThan(10);
+    expect([...found].filter((word) => !allowedWords.has(word)).sort()).toEqual([]);
+    // "Les" only as the name of the school.
+    for (const text of texts) for (const m of text.matchAll(/(?<=[\p{Ll},][\u00a0 ])Les\s+(\S+\s+\S+)/gu)) expect(m[1].replace(/[.,!?»"”’']+$/, '')).toBe('4 Saisons');
+  });
   it.each(LANGUAGES)('%s names no school other than Les 4 Saisons and no shop sign', (language) => {
     for (const text of Object.values(STORIES[language])) {
       for (const m of text.matchAll(/(?:École|école|school)\s+(Les\s+\S+\s+[\wÀ-ÿ]+)/g)) expect(m[1]).toBe('Les 4 Saisons');

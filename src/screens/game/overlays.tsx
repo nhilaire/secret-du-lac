@@ -81,7 +81,7 @@ export interface Choice {
 export function DialogueChoices({ who, choices, bye, onPick, onBye }: { who: string; choices: readonly Choice[]; bye: string; onPick: (id: string) => void; onBye: () => void }) {
   return (
     <View testID="dialogue" style={[StyleSheet.absoluteFill, styles.dialogueArea]}>
-      <View style={styles.dialogue}>
+      <View testID="dialogue-box" style={styles.dialogue}>
         <Text style={styles.lineSpeaker}>{who}</Text>
         {choices.map((c) => (
           <Pressable key={c.id} testID={`topic-${c.id}`} accessibilityRole="button" accessibilityLabel={c.text} onPress={() => onPick(c.id)} style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
@@ -480,7 +480,8 @@ const styles = StyleSheet.create({
 
   mapArea: { backgroundColor: '#0b1220' },
   mapHead: { position: 'absolute', top: 6, left: 12, right: 12, flexDirection: 'row', alignItems: 'center' },
-  mapTitle: { flex: 1, color: INK, fontSize: 19, fontWeight: '800', },
+  // Light with a dark halo: the title lies partly on the dark margin of the screen, partly on the pale map.
+  mapTitle: { flex: 1, color: LIGHT, fontSize: 19, fontWeight: '800', textShadowColor: '#000', textShadowRadius: 5, textShadowOffset: { width: 0, height: 1 } },
   mapHint: { position: 'absolute', bottom: 8, alignSelf: 'center', backgroundColor: 'rgba(16,12,24,0.9)', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   pin: { position: 'absolute', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, borderWidth: 2, borderColor: 'rgba(43,33,24,0.55)' },
   pinHere: { borderColor: '#1f6fd0', borderWidth: 3 },

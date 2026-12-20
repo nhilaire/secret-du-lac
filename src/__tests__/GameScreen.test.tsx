@@ -8,7 +8,7 @@ import { EventId, GameState } from '../game/types';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { sceneTransform, toScreen } from '../render/transform';
 import { documentOf, GameScreen, itemNameKey } from '../screens/GameScreen';
-import { RopesView } from '../screens/game/overlays';
+import { PianoView, RopesView } from '../screens/game/overlays';
 
 const fr = (key: string) => storyText('fr', key);
 
@@ -154,9 +154,10 @@ describe('game screen', () => {
     // AC-24, AC-35: the whole town is open as soon as the map appears.
     expect(screen.getAllByTestId(/^pin-/).map((n) => n.props.testID)).toEqual(['pin-street', 'pin-centre', 'pin-lavoir', 'pin-mediaOut', 'pin-music', 'pin-school', 'pin-church']);
     // AC-20: a pin is at least 44x44 dp.
-    const pin = StyleSheet.flatten(screen.getByTestId('pin-centre').props.style);
-    expect(pin.width).toBeGreaterThanOrEqual(44);
-    expect(pin.height).toBeGreaterThanOrEqual(44);
+    for (const node of screen.getAllByTestId(/^pin-/)) {
+      const pin = StyleSheet.flatten(node.props.style);
+      expect([node.props.testID, pin.width >= 44, pin.height >= 44]).toEqual([node.props.testID, true, true]);
+    }
     await fireEvent.press(screen.getByTestId('pin-centre'));
     expect(screen.getByText(/Centre-ville/)).toBeTruthy();
     expect(screen.getByTestId('map')).toBeTruthy();
@@ -171,7 +172,7 @@ describe('game screen', () => {
 
   it('a dialogue offers its topics and a goodbye; a heard topic stays available', async () => {
     const s = apply(watched(apply(until('e05'), { type: 'travel', place: 'centre' }).state), { type: 'moved', pos: { x: 162, y: 134 }, facing: 'right' }).state;
-    await start(s);
+    const { last } = await start(s);
     await fireEvent.press(screen.getByTestId('hs-centre.pognon'));
     await fireEvent.press(screen.getByTestId('verb-talk'));
     await wait(200);
@@ -182,8 +183,18 @@ describe('game screen', () => {
     }
     expect(screen.getByTestId('dialogue')).toBeTruthy();
     expect(screen.getByTestId('topic-bye')).toBeTruthy();
-    // AC-20: a dialogue choice is at least 44 dp high and as wide as the dialogue box.
-    for (const id of ['topic-palace', 'topic-bye']) expect(StyleSheet.flatten(screen.getByTestId(id).props.style).minHeight).toBeGreaterThanOrEqual(44);
+    // AC-20: every dialogue choice is at least 44 dp high and as wide as the dialogue box: the box is 86 % of the
+    // screen (at least 550 dp in landscape on a 640 dp-wide phone, capped at 640), it stretches its children, and no
+    // choice sets a width or an alignment of its own.
+    const box = StyleSheet.flatten(screen.getByTestId('dialogue-box').props.style);
+    expect([box.width, box.maxWidth, box.alignItems, box.flexDirection]).toEqual(['86%', 640, undefined, undefined]);
+    const offered = screen.getAllByTestId(/^topic-/);
+    expect(offered.map((n) => n.props.testID)).toEqual(['topic-palace', 'topic-lake', 'topic-price', 'topic-bye']);
+    for (const choice of offered) {
+      const style = StyleSheet.flatten(choice.props.style);
+      expect(style.minHeight).toBeGreaterThanOrEqual(44);
+      expect([style.width, style.maxWidth, style.alignSelf]).toEqual([undefined, undefined, undefined]);
+    }
     await fireEvent.press(screen.getByTestId('topic-palace'));
     expect(screen.queryByTestId('dialogue')).toBeNull();
     while (screen.queryByTestId('line-banner')) {
@@ -191,8 +202,14 @@ describe('game screen', () => {
       await fireEvent.press(screen.getByTestId('line-tap'));
     }
     expect(screen.getByTestId('topic-palace')).toBeTruthy();
+    // AC-11: what the topic changed is handed to the save at once, and it is still the saved state once the
+    // dialogue is over.
+    expect(last().heard).toEqual(['pognon.palace']);
+    const saved = last();
     await fireEvent.press(screen.getByTestId('topic-bye'));
     expect(screen.queryByTestId('dialogue')).toBeNull();
+    expect(last().heard).toEqual(['pognon.palace']);
+    expect({ ...last(), playMs: 0, pos: saved.pos, facing: saved.facing }).toEqual({ ...saved, playMs: 0 });
   });
 
   it('the notebook lists the goals, several open at once, done ones struck, and exactly the clues seen (AC-26)', async () => {
@@ -283,6 +300,29 @@ describe('game screen', () => {
     expect(screen.getByText('Look')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('verb-look'));
     expect(screen.getByText(storyText('en', 'look.home.sofa'))).toBeTruthy();
+  });
+
+  it('the piano key stickers are the same stave drawings in French and in English, without any text (AC-47)', async () => {
+    const keys = async (language: 'fr' | 'en') => {
+      const names = [0, 1, 2, 3, 4, 5, 6].map((n) => storyText(language, `note.${n}`));
+      const view = await render(<PianoView title="piano" names={names} closeLabel="close" onKey={() => {}} onClose={() => {}} />);
+      const found = [0, 1, 2, 3, 4, 5, 6].map((i) => screen.getByTestId(`piano-${i}`));
+      // What is drawn on each key: everything but the accessibility label, which names the note in the language.
+      const drawn = JSON.stringify(view.toJSON(), (k, v) => (k === 'accessibilityLabel' ? undefined : v));
+      const labels = found.map((n) => n.props.accessibilityLabel);
+      await view.unmount();
+      // The keys come last in the panel: what follows the first key holds no title or button.
+      const texts = drawn.slice(drawn.indexOf('"testID":"piano-0"')).split('"type":"Text"').length - 1;
+      return { drawn, labels, texts };
+    };
+    const french = await keys('fr');
+    const english = await keys('en');
+    expect(french.labels).toEqual(['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si']);
+    expect(english.labels).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
+    expect(english.drawn).toBe(french.drawn);
+    expect([french.texts, english.texts]).toEqual([0, 0]);
+    // Seven different stickers.
+    expect(new Set(french.drawn.split('"testID":"piano-').slice(1)).size).toBe(7);
   });
 
   it('documents show what has been found so far', () => {
