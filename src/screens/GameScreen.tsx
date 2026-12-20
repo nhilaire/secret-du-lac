@@ -51,7 +51,7 @@ const ROPES: readonly RopeId[] = ['l', 's', 'm'];
 // The pin that stands for a place without one (indoors).
 const PIN_OF: Partial<Record<PlaceId, PlaceId>> = { home: 'street', bakery: 'centre', mairie: 'centre', archives: 'centre', mediaIn: 'mediaOut', belfry: 'church' };
 
-export const itemNameKey = (s: GameState, item: ItemId) => (item === 'brush' && hasFlag(s, 'brush_wet') ? 'item.brush.wet.name' : `item.${item}.name`);
+export const itemNameKey = (s: GameState, item: ItemId) => item === 'brush' && hasFlag(s, 'brush_soapy') ? 'item.brush.soapy.name' : item === 'brush' && hasFlag(s, 'brush_wet') ? 'item.brush.wet.name' : `item.${item}.name`;
 
 // The close view of a document, with what the player has found out so far.
 export function documentOf(view: ViewId, g: GameState, s: (key: string) => string): Doc | null {
@@ -265,7 +265,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
   const hotspots = visibleHotspots(game);
   const talking = dialogue && hotspots.some((h) => h.who === dialogue) && holds(game, dialogueOf(dialogue).if) ? dialogue : null;
   const pendingScene = game.scenes[0];
-  const ending = lines.length === 0 && view === null && !cut && (pendingScene === 'end1' || pendingScene === 'end2') ? pendingScene : null;
+  const ending = lines.length === 0 && view === null && !cut && pendingScene === 'end1' ? pendingScene : null;
   const line = lines[0] ?? null;
   const doc = view ? documentOf(view, game, s) : null;
   const blocked = line !== null || paused || overlay !== null || view !== null || talking !== null || cut !== null || pendingScene !== undefined;
@@ -338,9 +338,9 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
   };
 
   const endChapter = () => {
-    const last = ending === 'end2';
+    // The end of the act: back to the home screen, the game can still be continued.
     act({ type: 'sceneDone' });
-    if (last) onHome(gameRef.current);
+    onHome(gameRef.current);
   };
 
   const herePin = PIN_OF[game.place] ?? game.place;
@@ -517,12 +517,12 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
 
       {ending && (
         <ChapterEnd
-          chapter={ending === 'end1' ? 1 : 2}
+          chapter={1}
           heading={t.chapter.done}
-          title={s(`chapter.${ending === 'end1' ? 1 : 2}.title`)}
+          title={s('chapter.1.title')}
           time={t.chapter.time(time.h, time.min)}
-          note={ending === 'end2' ? s('chapter.toBeContinued') : undefined}
-          button={ending === 'end2' ? t.chapter.home : t.chapter.next}
+          note={s('chapter.toBeContinued')}
+          button={t.chapter.home}
           width={width}
           height={height}
           onNext={endChapter}

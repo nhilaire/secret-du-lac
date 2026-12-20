@@ -151,7 +151,8 @@ describe('game screen', () => {
     }
     await fireEvent.press(screen.getByTestId('game-map'));
     expect(screen.getByTestId('map')).toBeTruthy();
-    expect(screen.queryByTestId('pin-lavoir')).toBeNull();
+    // AC-24, AC-35: the whole town is open as soon as the map appears.
+    expect(screen.getAllByTestId(/^pin-/).map((n) => n.props.testID)).toEqual(['pin-street', 'pin-centre', 'pin-lavoir', 'pin-mediaOut', 'pin-music', 'pin-school', 'pin-church']);
     // AC-20: a pin is at least 44x44 dp.
     const pin = StyleSheet.flatten(screen.getByTestId('pin-centre').props.style);
     expect(pin.width).toBeGreaterThanOrEqual(44);
@@ -194,12 +195,12 @@ describe('game screen', () => {
     expect(screen.queryByTestId('dialogue')).toBeNull();
   });
 
-  it('the notebook lists the goals of the chapter, done ones struck, and exactly the clues seen (AC-26)', async () => {
+  it('the notebook lists the goals, several open at once, done ones struck, and exactly the clues seen (AC-26)', async () => {
     const seen = watched(until('e05'));
     await start(seen);
     await fireEvent.press(screen.getByTestId('game-notebook'));
     // Goals: the done one is ticked and struck through, the open one is not.
-    expect(screen.getAllByTestId(/^goal-/).map((n) => n.props.testID)).toEqual(['goal-door-done', 'goal-mark-done', 'goal-archives']);
+    expect(screen.getAllByTestId(/^goal-/).map((n) => n.props.testID)).toEqual(['goal-door-done', 'goal-mark-done', 'goal-archives', 'goal-plan', 'goal-stones', 'goal-posters', 'goal-belfry']);
     expect(StyleSheet.flatten(screen.getByTestId('goal-door-done').props.style).textDecorationLine).toBe('line-through');
     expect(StyleSheet.flatten(screen.getByTestId('goal-archives').props.style).textDecorationLine).toBeUndefined();
     expect(screen.getByText(fr('chapter.1.title'))).toBeTruthy();
@@ -213,36 +214,54 @@ describe('game screen', () => {
     expect(screen.queryByTestId('notebook')).toBeNull();
   });
 
-  it('a cutscene and a chapter screen left unfinished are played again on resume (AC-54)', async () => {
-    const s = until('e10');
-    expect(s.scenes).toEqual(['cut03', 'end1']);
-    const { last, onHome } = await start(s);
-    await wait(100);
-    expect(screen.getByTestId('cutscene-cut03')).toBeTruthy();
-    expect(screen.queryByTestId('game-pause')).toBeNull();
+  // Reads the lines of the cutscene on screen, to its end.
+  const readAll = async () => {
     while (screen.queryByTestId('line-banner')) {
       await wait(1100);
       await fireEvent.press(screen.getByTestId('line-tap'));
     }
     await wait(100);
-    expect(screen.getByTestId('chapter-end-1')).toBeTruthy();
-    expect(screen.getByText(fr('chapter.1.title'))).toBeTruthy();
-    expect(last().scenes).toEqual(['end1']);
-    await fireEvent.press(screen.getByTestId('chapter-next'));
-    expect(screen.queryByTestId('chapter-end-1')).toBeNull();
+  };
+
+  it('a cutscene left unfinished is played again on resume, and CUT03 ends no chapter (AC-34, AC-54)', async () => {
+    const s = until('e10');
+    expect(s.scenes).toEqual(['cut03']);
+    const { last, onHome } = await start(s);
+    await wait(100);
+    expect(screen.getByTestId('cutscene-cut03')).toBeTruthy();
+    expect(screen.queryByTestId('game-pause')).toBeNull();
+    await readAll();
     expect(last().scenes).toEqual([]);
+    expect(screen.queryByTestId('cutscene-cut03')).toBeNull();
+    expect(screen.queryByTestId('chapter-end-1')).toBeNull();
     expect(onHome).not.toHaveBeenCalled();
     expect(screen.getByTestId('game-pause')).toBeTruthy();
   });
 
-  it('the end of chapter 2 shows the play time and "to be continued", then goes home', async () => {
-    const s = { ...until('e20'), scenes: ['end2' as const], playMs: 65 * 60000 };
-    const { onHome } = await start(s);
-    expect(screen.getByTestId('chapter-end-2')).toBeTruthy();
+  it('the last cutscene and the end screen left unfinished are played again on resume (AC-54)', async () => {
+    const s = until('e20');
+    expect(s.scenes).toEqual(['cut04', 'end1']);
+    const { last, onHome } = await start(s);
+    await wait(100);
+    expect(screen.getByTestId('cutscene-cut04')).toBeTruthy();
+    await readAll();
+    expect(screen.getByTestId('chapter-end-1')).toBeTruthy();
+    expect(screen.getByText(fr('chapter.1.title'))).toBeTruthy();
+    expect(last().scenes).toEqual(['end1']);
+    expect(onHome).not.toHaveBeenCalled();
+  });
+
+  it('the end of the act shows the play time and "to be continued", then goes home (AC-46)', async () => {
+    const s = { ...until('e20'), scenes: ['end1' as const], playMs: 65 * 60000 };
+    const { last, onHome } = await start(s);
+    expect(screen.getByTestId('chapter-end-1')).toBeTruthy();
+    expect(screen.getByTestId('chapter-time')).toBeTruthy();
     expect(screen.getByText(/1 h 05 min/)).toBeTruthy();
     expect(screen.getByText(fr('chapter.toBeContinued'))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('chapter-next'));
     expect(onHome).toHaveBeenCalledTimes(1);
+    // The end screen is over in the saved game: Continue returns to the town.
+    expect(last().scenes).toEqual([]);
   });
 
   it('pause stops the play time and Quit hands the state back (AC-13, AC-14)', async () => {
@@ -276,7 +295,8 @@ describe('game screen', () => {
     expect(documentOf('poster', newGame(), fr)?.poster?.map((p) => p.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(documentOf('poster', newGame(), (k) => storyText('en', k))?.poster?.map((p) => p.name)).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
     expect(documentOf('cabinet', newGame(), fr)).toBeNull();
-    expect(itemNameKey(until('e16'), 'brush')).toBe('item.brush.wet.name');
+    expect(itemNameKey(until('e16'), 'brush')).toBe('item.brush.soapy.name');
+    expect(itemNameKey({ ...newGame(), flags: ['brush_wet'] }, 'brush')).toBe('item.brush.wet.name');
     expect(itemNameKey(newGame(), 'brush')).toBe('item.brush.name');
   });
 });

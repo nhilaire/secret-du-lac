@@ -44,15 +44,29 @@ export type ItemId =
   | 'loupe'
   | 'compass'
   | 'stepladder'
-  | 'crate'
+  | 'flowerpot'
+  | 'flyer'
+  | 'coin'
+  | 'string'
+  | 'baguette'
+  | 'inkpad'
+  | 'magnetLine'
   | 'chouquettes'
   | 'plan'
   | 'brush'
   | 'bucket'
   | 'bucketFull'
+  | 'bucketSoapy'
+  | 'soap'
+  | 'oilCan'
+  | 'oilCanFull'
+  | 'valveOil'
+  | 'pawn'
+  | 'fork'
+  | 'scoreA'
+  | 'scoreB'
   | 'readerCard'
   | 'score'
-  | 'oil'
   | 'oldKey'
   | 'note1'
   | 'note2'
@@ -87,8 +101,10 @@ export type ClueId =
   | 'photoBack'
   | 'stamp'
   | 'tamponBreak'
-  | 'bakerCrate'
-  | 'bernardLadder'
+  | 'bakerCoin'
+  | 'planOriented'
+  | 'keyLost'
+  | 'fountainKey'
   | 'archCard'
   | 'planNoNames'
   | 'inscTop'
@@ -106,7 +122,7 @@ export type Verb = 'look' | 'take' | 'use' | 'talk';
 export type ViewId = 'cabinet' | 'piano' | 'padlock' | 'ropes' | 'photo' | 'letter' | 'plan' | 'planFull' | 'inscription' | 'score' | 'poster' | 'drawing';
 
 // Blocking scenes: cutscenes and chapter end screens. Queued in the state so that an unfinished one is replayed.
-export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'end1' | 'end2';
+export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'end1';
 
 export type SoundId = 'step' | 'take' | 'door' | 'drawer' | 'padlock' | 'water' | 'success' | 'wrong' | 'bellL' | 'bellS' | 'bellM' | `piano${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
 
@@ -195,8 +211,7 @@ export interface Dialogue {
 
 export interface Goal {
   id: string;
-  chapter: 1 | 2;
-  // Shown from this event on (from the start of the chapter when absent) and struck through at `done`.
+  // Shown from this event on (from the start when absent) and struck through at `done`.
   from?: EventId;
   done: EventId;
 }
@@ -247,9 +262,9 @@ export type Out =
   | { t: 'dialogue'; who: CharacterId }
   | { t: 'scene'; id: SceneId }
   | { t: 'place'; id: PlaceId }
-  | { t: 'solved'; event: EventId; chapter: 1 | 2; playS: number; sincePrevS: number }
+  | { t: 'solved'; event: EventId; chapter: 1; playS: number; sincePrevS: number }
   | { t: 'tutorialDone'; playS: number }
-  | { t: 'chapterDone'; chapter: 1 | 2; playS: number };
+  | { t: 'chapterDone'; chapter: 1; playS: number };
 
 export interface Result {
   state: GameState;

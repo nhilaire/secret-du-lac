@@ -41,7 +41,7 @@ describe('game telemetry (AC-50)', () => {
     const solved = named('puzzle_solved');
     expect(solved.map((e) => e.params.puzzle).sort()).toEqual([...EVENTS]);
     for (const e of solved) {
-      expect(e.params.chapter).toBe(EVENTS.indexOf(e.params.puzzle as (typeof EVENTS)[number]) < 10 ? 1 : 2);
+      expect(e.params.chapter).toBe(1);
       expect(e.params.play_s).toBeGreaterThan(0);
       expect(e.params.since_prev_s).toBeGreaterThan(0);
       expect(e.params.since_prev_s).toBeLessThanOrEqual(e.params.play_s);
@@ -50,9 +50,11 @@ describe('game telemetry (AC-50)', () => {
 
   it('sends tutorial_complete once and chapter_complete once per chapter', () => {
     expect(named('tutorial_complete')).toHaveLength(1);
-    expect(named('chapter_complete').map((e) => e.params.chapter)).toEqual([1, 2]);
-    const [c1, c2] = named('chapter_complete');
-    expect(c2.params.play_s).toBeGreaterThan(c1.params.play_s);
+    // One act in this version: its end (E20) is the only chapter end.
+    expect(named('chapter_complete').map((e) => e.params.chapter)).toEqual([1]);
+    const solved = named('puzzle_solved');
+    expect(named('chapter_complete')[0].params.play_s).toBe(solved[solved.length - 1].params.play_s);
+    expect(solved[solved.length - 1].params.puzzle).toBe('e20');
   });
 
   it('sends nothing again for what is already done', () => {

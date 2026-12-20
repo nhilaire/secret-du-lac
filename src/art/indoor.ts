@@ -202,11 +202,11 @@ const bakery: Backdrop = (b, s) => {
   for (let x = SIDE + 1; x < W; x += 8) b.vline(x, 84, f - 5, C.stone4);
   for (let y = 84; y < f - 4; y += 8) b.hline(SIDE + 1, W - 1, y, C.stone4);
   b.hline(SIDE + 1, W - 1, 83, C.brick1).hline(SIDE + 1, W - 1, 82, C.outline);
-  // The brick oven behind the baker: cold and dark until the flour crate arrives (E07).
+  // The brick oven behind the baker: cold and dark until a coin pays for a batch of chouquettes (E06).
   bricks(b, 118, 22, 64, f - 22, 3, C.brick1);
   b.frame(118, 22, 64, f - 21, C.outline).rect(114, 18, 72, 5, C.stone4).frame(114, 18, 72, 5, C.outline);
   b.rect(128, 4, 44, 14, C.iron1).frame(128, 4, 44, 15, C.outline).vline(132, 5, 17, C.iron2);
-  const hot = on(s, 'e07');
+  const hot = on(s, 'e06');
   b.ellipse(150, 62, 21, 17, C.stone4).rect(129, 62, 43, 26, C.stone4);
   b.ellipse(150, 63, 18, 14, C.black).rect(132, 63, 37, 23, C.black);
   ring(b, 150, 62, 22, C.outline);
@@ -274,6 +274,32 @@ const bakeryProps: Record<string, Prop> = {
     });
     b.frame(r.x + 1, r.y + 1, r.w - 2, r.h - 2, C.outline);
   },
+  'bakery.baguette': (b, r) => {
+    stamp(b, r, (p) => {
+      // Yesterday's baguettes, fanned out in a wicker basket on the floor.
+      for (let i = 0; i < 5; i++) {
+        const x0 = 6 + i * 3;
+        const x1 = 2 + i * 5;
+        const top = 1 + (i % 2) * 2;
+        p.line(x0, 13, x1, top, C.crust2).line(x0 + 1, 13, x1 + 1, top, C.crust1).line(x0 + 2, 13, x1 + 2, top, C.crust0);
+        for (const k of [0.3, 0.6]) p.set(Math.round(x0 + (x1 - x0) * k) + 1, Math.round(13 + (top - 13) * k), C.crumb);
+      }
+      trap(p, 14, 24, 3, 22, 5, 20, C.wood5);
+      for (let y = 14; y <= 24; y++) for (let x = 3; x <= 22; x++) if (p.get(x, y) === C.wood5 && (x + (y >> 1) * 2) % 4 < 2 && y % 2 === 0) p.set(x, y, C.wood3);
+      p.rect(2, 12, 22, 2, C.wood6).hline(2, 23, 13, C.wood4).hline(5, 20, 24, C.wood2);
+    });
+    shadow(b, r.x + 5, r.x + 21, r.y + r.h - 1, 2);
+  },
+  'bakery.string': (b, r) => {
+    stamp(b, r, (p) => {
+      // A spool of white kitchen string standing on the glass case, its end hanging loose.
+      p.rect(10, 6, 2, 2, C.wood3).rect(6, 8, 10, 2, C.wood5).hline(6, 15, 8, C.wood6);
+      p.rect(7, 10, 8, 9, C.white).vline(14, 10, 18, C.paperShade);
+      for (let y = 11; y <= 17; y += 2) p.hline(7, 13, y, C.paperShade);
+      p.rect(6, 19, 10, 2, C.wood4).hline(6, 15, 20, C.wood2);
+      p.set(15, 12, C.white).set(16, 13, C.white).set(17, 14, C.white).vline(18, 15, 20, C.white);
+    });
+  },
   'bakery.counter': (b, r, s) => {
     // The glass case: croissants, strawberry tarts, eclairs... and the chouquette tray on the right.
     box(b, r.x, r.y + 15, r.w, r.h - 15, C.wood4);
@@ -291,7 +317,7 @@ const bakeryProps: Record<string, Prop> = {
     // The tray.
     const tx = r.x + r.w - 21;
     b.rect(tx, r.y + 12, 17, 2, C.iron3).hline(tx, tx + 16, r.y + 12, C.chrome).rect(tx + 1, r.y + 10, 1, 2, C.iron2).rect(tx + 15, r.y + 10, 1, 2, C.iron2);
-    if (on(s, 'e07')) {
+    if (on(s, 'e06')) {
       // Freshly baked, sprinkled with pearl sugar.
       for (let i = 0; i < 5; i++) b.rect(tx + 1 + i * 3, r.y + 10, 3, 2, i % 2 === 0 ? C.crust2 : C.crust1).set(tx + 2 + i * 3, r.y + 9, C.crust2).set(tx + 2 + i * 3, r.y + 10, C.white);
       for (let i = 0; i < 3; i++) b.rect(tx + 3 + i * 3, r.y + 7, 3, 2, C.crust2).set(tx + 4 + i * 3, r.y + 7, C.white);
@@ -372,17 +398,24 @@ const mairieProps: Record<string, Prop> = {
     });
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h - 1, 2);
   },
+  'mairie.inkpad': (b, r) => {
+    stamp(b, r, (p) => {
+      // A flat ink pad tin on the desk, its lid standing open; the purple pad has dried and cracked.
+      p.rect(4, 9, 14, 6, C.iron3).hline(4, 17, 9, C.chrome).rect(5, 11, 12, 3, C.iron2).hline(5, 16, 11, C.iron1);
+      p.rect(4, 15, 14, 6, C.iron2).hline(4, 17, 20, C.iron1).rect(5, 15, 12, 4, C.purple1).hline(5, 16, 15, C.purple0);
+      p.set(7, 17, C.purple3).set(8, 16, C.purple3).set(11, 17, C.purple3).set(12, 18, C.purple0).set(14, 16, C.purple3).set(15, 17, C.purple0);
+    });
+  },
   'mairie.desk': (b, r, s) => {
-    const away = on(s, 'e08');
+    const away = on(s, 'e07');
     box(b, r.x, r.y + 8, r.w, r.h - 8, C.wood3);
     b.rect(r.x - 1, r.y + 6, r.w + 2, 3, C.wood5).frame(r.x - 1, r.y + 5, r.w + 2, 4, C.outline);
     b.frame(r.x + 4, r.y + 12, r.w - 8, r.h - 15, C.wood1).hline(r.x + 5, r.x + r.w - 6, r.y + 13, C.wood5);
     // A marianne-blue plate on the front.
     b.rect(r.x + 20, r.y + 15, 14, 6, C.blue).hline(r.x + 22, r.x + 31, r.y + 17, C.white).hline(r.x + 23, r.x + 29, r.y + 19, C.white);
-    // The ink pad and its stamp, the bell.
-    b.rect(r.x + 3, r.y + 3, 9, 3, C.purple1).hline(r.x + 3, r.x + 11, r.y + 3, C.purple3).frame(r.x + 2, r.y + 2, 11, 4, C.outline);
-    b.rect(r.x + 15, r.y + 1, 3, 3, C.wood2).rect(r.x + 14, r.y + 4, 5, 2, C.wood1);
-    b.ellipse(r.x + 27, r.y + 4, 3, 2, C.brass).set(r.x + 27, r.y + 1, C.brassHi).hline(r.x + 24, r.x + 30, r.y + 5, C.bronze1);
+    // The rubber stamp (its ink pad, on the left, is a hotspot of its own) and the bell.
+    b.rect(r.x + 23, r.y + 1, 3, 3, C.wood2).rect(r.x + 22, r.y + 4, 5, 2, C.wood1);
+    b.ellipse(r.x + 31, r.y + 4, 3, 2, C.brass).set(r.x + 31, r.y + 1, C.brassHi).hline(r.x + 28, r.x + 34, r.y + 5, C.bronze1);
     if (away) {
       // "On a break": a tent card with a steaming cup. The mug went with her.
       trap(b, r.y - 2, r.y + 5, r.x + 38, r.x + 48, r.x + 36, r.x + 50, C.white);
@@ -404,7 +437,7 @@ const mairieProps: Record<string, Prop> = {
     sheet(b, r.x + 27, r.y + 20, 9, 11, C.wallMint, C.green1, C.blue);
   },
   'mairie.archivesDoor': (b, r, s) => {
-    const open = on(s, 'e08');
+    const open = on(s, 'e07');
     sideDoor(b, r, FLOOR.mairie as number, { color: C.wood2, frame: C.stone4, open, inside: C.wood1 });
     if (open) {
       // A glimpse of the archive shelves.
@@ -480,10 +513,11 @@ const archivesProps: Record<string, Prop> = {
   'archives.cabinet': (b, r, s) => {
     box(b, r.x, r.y, r.w, r.h, C.wood2);
     b.rect(r.x + 1, r.y + 1, r.w - 2, 3, C.wood4).rect(r.x + 2, r.y + r.h - 4, r.w - 4, 3, C.wood0);
-    // Twenty-four drawers, four rows of six, each with a label holder and a brass pull.
+    // Twenty-four drawers, four rows of six, numbered from the bottom row up and from left to right (19 to 24 on
+    // top), each with a label holder and a brass pull.
     for (let j = 0; j < 4; j++) {
       for (let i = 0; i < 6; i++) {
-        const n = j * 6 + i + 1;
+        const n = (3 - j) * 6 + i + 1;
         const x = r.x + 3 + i * 14;
         const y = r.y + 5 + j * 17;
         const pulled = n === 21 && on(s, 'e09');
@@ -503,6 +537,21 @@ const archivesProps: Record<string, Prop> = {
       }
     }
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
+    if (on(s, 'e08')) {
+      // Nico's stepladder stands open against the cabinet: the two upper rows are within reach (E08).
+      const lad = { x: r.x + 52, y: r.y + 22, w: 20, h: r.h - 22 + 9 };
+      stamp(b, lad, (p) => {
+        for (let y = 3; y < lad.h - 1; y++) {
+          const k = (y - 3) / (lad.h - 5);
+          const xl = Math.round(7 - k * 5);
+          const xr = Math.round(11 + k * 5);
+          p.set(xl, y, C.wood6).set(xl + 1, y, C.wood5).set(xr, y, C.wood5).set(xr + 1, y, C.wood3);
+          if ((y - 3) % 9 === 6) p.hline(xl + 2, xr - 1, y, C.wood6).hline(xl + 2, xr - 1, y + 1, C.wood3);
+        }
+        p.rect(4, 1, 12, 3, C.wood6).hline(4, 15, 3, C.wood4);
+      });
+      shadow(b, lad.x + 2, lad.x + 18, lad.y + lad.h - 1, 2);
+    }
   },
   'archives.table': (b, r) => {
     stamp(b, r, (p) => {
@@ -586,10 +635,10 @@ const mediaInProps: Record<string, Prop> = {
     b.rect(mid + 22, r.y + 62, 12, 3, C.red).hline(mid + 22, mid + 33, r.y + 62, C.pink);
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
   },
-  'mediaIn.table': (b, r) => {
+  'mediaIn.table': (b, r, s) => {
     stamp(b, r, (p) => {
       tableShape(p, r.w, r.h, 10, C.wood5);
-      // A rampart of books, a rolled map, crumbs, the same chewed pencil as in the archives.
+      // A rampart of books, an open book, crumbs, the same chewed pencil as in the archives.
       const stack = (x: number, w: number, n: number, seed: number) => {
         for (let i = 0; i < n; i++) {
           const c = [C.red, C.blue, C.green2, C.gold1, C.violet, C.brick1, C.teal][Math.floor(rnd(i, seed, 5) * 7)];
@@ -600,7 +649,13 @@ const mediaInProps: Record<string, Prop> = {
       stack(3, 9, 5, 1);
       stack(13, 8, 3, 2);
       stack(22, 9, 4, 3);
-      p.rect(33, 8, 11, 3, C.sepia3).set(33, 9, C.sepia1).set(43, 9, C.sepia1).hline(35, 41, 8, C.paper);
+      p.rect(32, 7, 7, 4, C.paper).rect(40, 7, 7, 4, C.paper).vline(39, 6, 10, C.sepia1).hline(33, 37, 8, C.sepia2).hline(41, 45, 8, C.sepia2).hline(32, 38, 10, C.paperShade).hline(40, 46, 10, C.paperShade);
+      if (!on(s, 'taken.mediaIn.table')) {
+        // Its bookmark: half a sheet of music, torn down its left edge, sticking out of the spine.
+        for (let y = 0; y <= 6; y++) p.hline(37 + (y % 2), 43, y, C.white);
+        for (let y = 1; y <= 5; y += 2) p.hline(39, 42, y, C.stone3);
+        p.set(40, 2, C.ink).set(42, 4, C.ink).vline(43, 1, 6, C.paperShade);
+      }
       p.set(45, 11, C.crumb).set(47, 12, C.crumb).set(46, 13, C.crust2);
       p.line(40, 13, 47, 14, C.yellow).set(48, 14, C.pink);
     });
@@ -660,6 +715,14 @@ const music: Backdrop = (b) => {
 };
 
 const musicProps: Record<string, Prop> = {
+  'music.fork': (b, r) => {
+    stamp(b, r, (p) => {
+      // A tuning fork lying on top of the piano: two prongs, the stem and its little ball.
+      p.hline(9, 19, 16, C.chrome).hline(9, 19, 20, C.iron3).vline(8, 16, 20, C.iron3).hline(4, 7, 18, C.iron3).rect(2, 17, 2, 3, C.chrome);
+      p.hline(12, 16, 16, C.white).set(2, 17, C.white);
+    });
+    b.hline(r.x + 13, r.x + 15, r.y + 11, C.white).vline(r.x + 14, r.y + 10, r.y + 12, C.white);
+  },
   'music.piano': (b, r) => {
     stamp(b, r, (p) => {
       const w = r.w;
@@ -695,10 +758,10 @@ const musicProps: Record<string, Prop> = {
       for (let x = 5; x < 20; x += 4) p.vline(x, 4, 15, C.iron0);
       p.line(21, 18, 22, 23, C.ochre1).rect(20, 23, 4, 5, C.cream).set(21, 25, C.ink);
       if (!on(s, 'taken.music.stand')) {
-        // The handwritten score: a stave and four notes.
-        p.rect(4, 3, 16, 14, C.white);
-        for (let y = 6; y <= 14; y += 2) p.hline(5, 18, y, C.stone3);
-        p.rect(6, 7, 2, 2, C.ink).rect(9, 9, 2, 2, C.ink).rect(12, 12, 2, 2, C.ink).rect(15, 6, 2, 2, C.ink);
+        // Half of a handwritten score, torn down the middle: a stave and two notes.
+        for (let y = 3; y <= 16; y++) p.hline(4, 11 + ((y * 5) % 3), y, C.white);
+        for (let y = 6; y <= 14; y += 2) p.hline(5, 10, y, C.stone3);
+        p.rect(6, 7, 2, 2, C.ink).rect(9, 11, 2, 2, C.ink);
       }
     });
   },
@@ -749,6 +812,14 @@ const musicProps: Record<string, Prop> = {
       for (let d = 0; d <= i; d++) b.set(x + (d % 3), r.y + 31 + Math.floor(d / 3), C.ink);
     }
     b.set(r.x + 4, r.y + 1, C.red).set(r.x + r.w - 5, r.y + 1, C.red);
+  },
+  'music.oil': (b, r) => {
+    stamp(b, r, (p) => {
+      // A small bottle of valve oil on the floor: dropper cap, golden oil, a white label with a red dot.
+      p.rect(8, 10, 7, 11, C.gold1).rect(8, 10, 7, 2, C.glassHi).vline(8, 10, 20, C.gold3).vline(14, 12, 20, C.gold0).rect(9, 14, 5, 4, C.white).rect(11, 15, 2, 2, C.red);
+      p.rect(10, 6, 3, 4, C.iron2).rect(11, 3, 1, 3, C.iron3).set(10, 6, C.chrome);
+    });
+    shadow(b, r.x + 8, r.x + 15, r.y + r.h - 1, 2);
   },
   'music.tuba': (b, r) => {
     stamp(b, r, (p) => {

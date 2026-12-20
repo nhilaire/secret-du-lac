@@ -113,6 +113,9 @@ export const C = {
   pink: 0xe890a4,
   violet: 0x7a58b0,
   lime: 0x9ccc3c,
+  // Marseille soap: pale olive.
+  soap: 0xc8cc8c,
+  soapShade: 0x94a05c,
   // Interiors.
   wallWarm: 0xf0d49a,
   wallWarmDark: 0xd8b478,

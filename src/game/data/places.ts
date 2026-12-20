@@ -1,4 +1,4 @@
-// The 13 scenes of version 0.1.0 (PRD "Places and exits"): walkable areas, entries, hotspots and exits.
+// The 13 scenes of version 0.1.0 (PRD "Places and exits", open town): walkable areas, entries, hotspots and exits.
 // Coordinates are logical pixels of the 320x180 scene; the art is painted to match these rectangles.
 import { CharacterId, Cond, Hotspot, ItemId, Place, PlaceId, Point } from '../types';
 
@@ -53,7 +53,7 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('street', 'mailbox', 196, 70, 24, 30, 208, 124, USE),
   thing('street', 'stepladder', 60, 56, 26, 60, 74, 124, take('stepladder')),
   thing('street', 'window', 226, 50, 40, 36, 246, 124),
-  thing('street', 'flowerpot', 100, 92, 22, 24, 110, 124),
+  thing('street', 'flowerpot', 100, 92, 22, 24, 110, 124, take('flowerpot')),
 
   // Chez Nico
   exit('home', 'door', 'street', 8, 50, 30, 70, 30, 126),
@@ -69,6 +69,8 @@ export const HOTSPOTS: readonly Hotspot[] = [
   exit('centre', 'bakeryDoor', 'bakery', 8, 54, 36, 62, 28, 126),
   exit('centre', 'mairieDoor', 'mairie', 290, 54, 26, 62, 300, 126),
   thing('centre', 'bench', 50, 98, 36, 22, 68, 132, USE),
+  // On the rim of the fountain: listed before it, so that it wins where they overlap.
+  thing('centre', 'coin', 92, 100, 22, 22, 100, 134, take('coin')),
   thing('centre', 'fountain', 96, 84, 64, 36, 128, 134, USE),
   person('centre', 'pognon', 172, 72, 162, 134),
   thing('centre', 'billboard', 208, 14, 74, 50, 222, 126),
@@ -77,6 +79,8 @@ export const HOTSPOTS: readonly Hotspot[] = [
   // La boulangerie
   exit('bakery', 'door', 'centre', 8, 50, 30, 70, 30, 128),
   thing('bakery', 'shelf', 56, 40, 60, 44, 86, 128, USE),
+  thing('bakery', 'baguette', 56, 92, 26, 26, 70, 130, take('baguette')),
+  thing('bakery', 'string', 216, 72, 22, 22, 226, 132, take('string')),
   person('bakery', 'baker', 138, 62, 150, 132),
   thing('bakery', 'counter', 176, 94, 66, 24, 208, 132),
   thing('bakery', 'bell', 256, 58, 22, 22, 266, 130, USE),
@@ -84,10 +88,11 @@ export const HOTSPOTS: readonly Hotspot[] = [
   // Accueil de la mairie
   exit('mairie', 'door', 'centre', 8, 50, 30, 70, 30, 128),
   thing('mairie', 'files', 56, 68, 40, 46, 76, 130, USE),
-  person('mairie', 'tampon', 126, 64, 128, 134, { not: ['e08'] }),
+  person('mairie', 'tampon', 126, 64, 128, 134, { not: ['e07'] }),
+  thing('mairie', 'inkpad', 164, 77, 22, 22, 176, 132, take('inkpad')),
   thing('mairie', 'desk', 164, 94, 54, 26, 190, 132),
   thing('mairie', 'board', 228, 40, 40, 36, 248, 128),
-  exit('mairie', 'archivesDoor', 'archives', 284, 50, 30, 70, 296, 128, { flags: ['e08'] }),
+  exit('mairie', 'archivesDoor', 'archives', 284, 50, 30, 70, 296, 128, { flags: ['e07'] }),
 
   // Archives ouvertes au public
   exit('archives', 'door', 'mairie', 8, 50, 30, 70, 30, 128),
@@ -99,7 +104,8 @@ export const HOTSPOTS: readonly Hotspot[] = [
   // Le lavoir
   thing('lavoir', 'brush', 24, 60, 22, 22, 36, 128, take('brush')),
   thing('lavoir', 'washStones', 30, 98, 44, 22, 52, 132),
-  thing('lavoir', 'bucket', 84, 102, 22, 22, 96, 132, take('bucket')),
+  thing('lavoir', 'soap', 52, 74, 22, 22, 62, 128, take('soap')),
+  thing('lavoir', 'oilCan', 84, 102, 22, 22, 96, 132, take('oilCan')),
   thing('lavoir', 'mossStone', 124, 66, 48, 32, 148, 128),
   thing('lavoir', 'tube', 126, 100, 24, 22, 138, 132, take('note1', { if: { flags: ['e15'] } })),
   thing('lavoir', 'basin', 180, 96, 70, 24, 214, 132),
@@ -110,25 +116,29 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('mediaOut', 'elephant', 60, 70, 56, 46, 88, 132, USE),
   exit('mediaOut', 'entrance', 'mediaIn', 140, 44, 40, 72, 160, 126),
   thing('mediaOut', 'chessTable', 200, 92, 44, 26, 222, 134, USE),
+  thing('mediaOut', 'pawn', 246, 100, 22, 22, 252, 136, take('pawn')),
   thing('mediaOut', 'board', 262, 60, 30, 36, 276, 128),
 
   // La médiathèque
   exit('mediaIn', 'door', 'mediaOut', 8, 50, 30, 70, 30, 128),
   thing('mediaIn', 'shelves', 52, 30, 84, 70, 94, 128, USE),
   person('mediaIn', 'archibald', 176, 66, 164, 134),
-  thing('mediaIn', 'table', 210, 96, 52, 24, 236, 134),
+  thing('mediaIn', 'table', 210, 96, 52, 24, 236, 134, take('scoreB', { keep: true })),
   thing('mediaIn', 'computer', 280, 68, 28, 32, 292, 130, USE),
 
   // L'école de musique
+  thing('music', 'fork', 56, 50, 22, 22, 68, 132, take('fork')),
   thing('music', 'piano', 36, 72, 62, 44, 68, 132, USE),
-  thing('music', 'stand', 108, 62, 24, 48, 120, 132, take('score', { keep: true })),
+  thing('music', 'stand', 108, 62, 24, 48, 120, 132, take('scoreA', { keep: true })),
   thing('music', 'lockers', 146, 40, 52, 70, 172, 128, USE),
   thing('music', 'poster', 208, 34, 36, 36, 226, 128),
   person('music', 'bemol', 252, 66, 240, 134),
   thing('music', 'tuba', 286, 84, 26, 32, 296, 132, USE),
+  thing('music', 'oil', 288, 118, 22, 22, 296, 134, take('valveOil')),
 
   // Devant l'école Les 4 Saisons
   thing('school', 'hopscotch', 26, 126, 44, 22, 48, 136, USE),
+  thing('school', 'bucket', 56, 98, 22, 22, 66, 134, take('bucket')),
   person('school', 'balai', 84, 68, 72, 134),
   thing('school', 'sign', 128, 20, 54, 24, 155, 128),
   thing('school', 'gate', 120, 50, 70, 66, 155, 128, USE),
@@ -138,7 +148,7 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('church', 'bench', 38, 100, 42, 22, 58, 132),
   thing('church', 'bellWall', 120, 4, 70, 44, 155, 128),
   thing('church', 'porch', 138, 58, 36, 58, 156, 128, USE),
-  exit('church', 'belfryDoor', 'belfry', 208, 64, 28, 54, 222, 128, { flags: ['e17'] }),
+  exit('church', 'belfryDoor', 'belfry', 208, 64, 28, 54, 222, 128, { flags: ['belfry_open'] }),
   thing('church', 'board', 262, 62, 30, 36, 276, 128),
 
   // Le clocher

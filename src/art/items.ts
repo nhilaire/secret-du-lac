@@ -23,7 +23,8 @@ function note(tornLeft: boolean, tornTop: boolean, mark: Draw): Draw {
   };
 }
 
-function bucket(full: boolean): Draw {
+function bucket(content: 'empty' | 'water' | 'soapy'): Draw {
+  const full = content !== 'empty';
   return (b) => {
     for (let y = 5; y <= 13; y++) {
       const inset = Math.floor((y - 5) / 4);
@@ -35,6 +36,44 @@ function bucket(full: boolean): Draw {
     if (full) b.hline(5, 7, 6, C.waterHi).set(10, 4, C.water3).set(6, 3, C.water3);
     // The handle.
     b.set(3, 4, C.iron1).set(4, 3, C.iron1).hline(5, 10, 2, C.iron1).set(11, 3, C.iron1).set(12, 4, C.iron1);
+    if (content === 'soapy') {
+      // Foam over the brim and two bubbles flying off.
+      b.ellipse(6, 5, 2, 1, C.white).ellipse(10, 5, 2, 1, C.white).rect(7, 3, 3, 2, C.white).set(6, 6, C.glassHi).set(10, 6, C.glassHi).set(8, 4, C.glassHi);
+      b.set(12, 1, C.glassHi).set(4, 1, C.white);
+    }
+  };
+}
+
+// An old oil can with a long thin spout; a golden drop hangs from the spout once it is filled.
+function oilCan(full: boolean): Draw {
+  return (b) => {
+    b.rect(3, 9, 8, 5, C.rust1).vline(3, 9, 13, C.rust2).vline(10, 9, 13, C.rust0).hline(3, 10, 13, C.rust0).hline(4, 9, 11, C.iron2);
+    b.hline(4, 9, 8, C.iron2).hline(5, 8, 7, C.iron3).rect(6, 5, 2, 2, C.iron2).set(6, 5, C.chrome);
+    b.line(8, 7, 13, 2, C.iron3).set(14, 2, C.iron2);
+    // The handle.
+    b.set(2, 9, C.iron1).vline(1, 10, 12, C.iron1).set(2, 13, C.iron1);
+    if (full) b.set(14, 4, C.gold2).rect(13, 5, 2, 2, C.gold2).set(13, 5, C.gold3);
+    else b.set(5, 12, C.rust0).set(8, 10, C.rust2);
+  };
+}
+
+// Half of the torn music score: `left` keeps the left half (torn on its right edge).
+function halfScore(left: boolean): Draw {
+  return (b) => {
+    const x0 = left ? 2 : 8;
+    const x1 = left ? 7 : 13;
+    b.rect(x0, 1, x1 - x0 + 1, 14, C.white);
+    // The ragged tear.
+    for (let y = 1; y <= 14; y++) {
+      const jag = (y * 5 + (left ? 0 : 2)) % 3;
+      if (jag === 0) continue;
+      if (left) b.hline(8, 7 + jag, y, C.white);
+      else b.hline(8 - jag, 7, y, C.white);
+    }
+    if (!left) b.vline(13, 2, 14, C.paperShade);
+    for (let y = 4; y <= 12; y += 2) b.hline(left ? 3 : 8, left ? 7 : 12, y, C.stone2);
+    if (left) b.rect(3, 5, 2, 2, C.ink).rect(6, 8, 2, 2, C.ink).vline(4, 2, 4, C.ink);
+    else b.rect(8, 11, 2, 2, C.ink).rect(11, 4, 2, 2, C.ink).vline(12, 1, 3, C.ink);
   };
 }
 
@@ -104,11 +143,47 @@ const DRAW: Record<ItemId, Draw> = {
     b.line(6, 1, 2, 14, C.wood5).line(7, 1, 3, 14, C.wood4).line(9, 1, 13, 14, C.wood3).line(8, 1, 12, 14, C.wood4);
     b.hline(6, 9, 1, C.wood6).hline(5, 8, 5, C.wood5).hline(4, 9, 8, C.wood5).hline(4, 10, 11, C.wood5);
   },
-  crate: (b) => {
-    b.rect(1, 4, 14, 10, C.wood4).hline(1, 14, 7, C.wood2).hline(1, 14, 10, C.wood2).hline(1, 14, 4, C.wood6);
-    b.vline(1, 4, 13, C.wood3).vline(14, 4, 13, C.wood2).vline(4, 4, 13, C.wood3).vline(11, 4, 13, C.wood3);
-    // A dusty shoe print.
-    b.rect(6, 5, 3, 2, C.stone4).rect(7, 8, 2, 1, C.stone4);
+  flowerpot: (b) => {
+    b.rect(4, 9, 8, 2, C.roof2).hline(5, 10, 11, C.roof1).hline(5, 10, 12, C.roof1).hline(6, 9, 13, C.roof1).hline(6, 9, 14, C.roof0).vline(10, 11, 12, C.roof0);
+    // The geranium.
+    b.line(8, 8, 5, 4, C.green1).line(8, 8, 11, 4, C.green1).vline(8, 3, 8, C.green1);
+    b.hline(3, 5, 7, C.green3).hline(10, 12, 7, C.green3).set(6, 6, C.green3).set(10, 6, C.green2);
+    b.rect(3, 2, 3, 3, C.red).rect(10, 2, 3, 3, C.red).rect(7, 1, 3, 2, C.red).set(3, 2, C.pink).set(10, 2, C.pink).set(7, 1, C.pink);
+  },
+  flyer: (b) => {
+    // Gold on purple, as loud as its author: a tower, a coin, a starburst. No words.
+    b.rect(3, 1, 10, 14, C.purple1).frame(3, 1, 10, 14, C.gold2).rect(4, 2, 8, 3, C.purple2);
+    b.rect(5, 7, 3, 7, C.gold2).vline(5, 7, 13, C.gold3).rect(6, 5, 1, 2, C.gold3).set(6, 9, C.purple0).set(6, 11, C.purple0);
+    b.ellipse(10, 6, 1, 1, C.gold3).set(10, 6, C.gold0);
+    b.hline(9, 11, 10, C.gold3).hline(9, 10, 12, C.gold1).set(5, 3, C.gold3).set(8, 3, C.white).set(10, 3, C.gold3);
+  },
+  coin: (b) => {
+    b.ellipse(8, 8, 5, 5, C.gold1).ellipse(7, 7, 4, 4, C.gold2).ellipse(8, 8, 2, 2, C.gold1).set(8, 8, C.gold3);
+    b.set(5, 5, C.gold3).set(6, 4, C.gold3).set(4, 6, C.white).set(5, 4, C.white).set(11, 12, C.gold0).set(12, 11, C.gold0).set(12, 10, C.gold0);
+  },
+  string: (b) => {
+    // A ball of white kitchen string, one end hanging loose.
+    b.ellipse(7, 8, 5, 5, C.white);
+    b.line(3, 7, 9, 4, C.paperShade).line(3, 10, 11, 6, C.paperShade).line(5, 12, 12, 9, C.paperShade).line(6, 4, 11, 11, C.stone4);
+    b.set(12, 12, C.white).set(13, 13, C.white).set(14, 13, C.white).set(14, 12, C.paperShade);
+  },
+  baguette: (b) => {
+    b.line(2, 12, 12, 2, C.crust2).line(2, 13, 13, 2, C.crust1).line(3, 13, 13, 3, C.crust1).line(4, 13, 13, 4, C.crust0);
+    // Three slashes, and it rings hollow.
+    b.set(5, 10, C.crumb).set(4, 11, C.crumb).set(8, 7, C.crumb).set(7, 8, C.crumb).set(11, 4, C.crumb).set(10, 5, C.crumb);
+  },
+  inkpad: (b) => {
+    // The lid stands open behind the tin; the purple pad has dried and cracked.
+    b.rect(2, 3, 12, 5, C.iron3).hline(2, 13, 3, C.chrome).hline(3, 12, 6, C.iron2);
+    b.rect(2, 9, 12, 5, C.iron2).hline(2, 13, 13, C.iron1).rect(3, 9, 10, 3, C.purple1).hline(3, 12, 9, C.purple0);
+    b.set(5, 10, C.purple3).set(6, 11, C.purple3).set(9, 10, C.purple3).set(10, 11, C.purple0).set(11, 10, C.purple3);
+  },
+  magnetLine: (b) => {
+    // The string, a bit of wire, and the magnet hanging poles down.
+    b.set(2, 3, C.white).set(3, 2, C.white).hline(4, 6, 1, C.white).set(7, 2, C.white).vline(7, 3, 5, C.white).set(8, 4, C.paperShade);
+    b.vline(7, 6, 7, C.iron3).set(8, 6, C.iron3);
+    b.rect(4, 8, 8, 2, C.red).rect(4, 10, 3, 3, C.red).rect(9, 10, 3, 3, C.red).vline(4, 8, 12, C.pink);
+    b.rect(4, 13, 3, 2, C.chrome).rect(9, 13, 3, 2, C.chrome).hline(4, 6, 14, C.iron2).hline(9, 11, 14, C.iron2);
   },
   chouquettes: (b) => {
     for (let y = 6; y <= 14; y++) b.hline(4 - (y > 10 ? 0 : 1), 11 + (y > 10 ? 0 : 1), y, C.paper);
@@ -132,8 +207,32 @@ const DRAW: Record<ItemId, Draw> = {
     b.rect(2, 8, 12, 5, C.cream);
     for (let x = 2; x <= 13; x += 2) b.vline(x, 8, 12, C.ochre0);
   },
-  bucket: bucket(false),
-  bucketFull: bucket(true),
+  bucket: bucket('empty'),
+  bucketFull: bucket('water'),
+  bucketSoapy: bucket('soapy'),
+  soap: (b) => {
+    // A cube of Marseille soap with its stamped face.
+    b.rect(2, 6, 10, 8, C.soap).hline(2, 11, 6, C.white).vline(2, 6, 13, C.white).hline(2, 11, 13, C.soapShade);
+    b.hline(3, 12, 5, C.white).hline(4, 13, 4, C.white).vline(12, 5, 12, C.soapShade).vline(13, 4, 11, C.soapShade);
+    b.frame(4, 8, 6, 4, C.soapShade);
+  },
+  oilCan: oilCan(false),
+  oilCanFull: oilCan(true),
+  valveOil: (b) => {
+    b.rect(5, 6, 7, 9, C.gold1).rect(5, 6, 7, 2, C.glassHi).vline(5, 6, 14, C.gold3).rect(6, 10, 5, 3, C.white);
+    b.rect(7, 3, 3, 3, C.iron2).rect(8, 1, 1, 2, C.iron3).set(9, 11, C.red).set(8, 11, C.red);
+  },
+  pawn: (b) => {
+    b.ellipse(8, 4, 2, 2, C.white).hline(6, 10, 7, C.white).rect(7, 8, 3, 3, C.white).hline(6, 10, 11, C.white).rect(4, 12, 9, 2, C.white);
+    b.set(10, 4, C.paperShade).set(9, 6, C.paperShade).vline(9, 8, 10, C.paperShade).set(10, 11, C.paperShade).hline(5, 12, 13, C.paperShade).set(12, 12, C.paperShade);
+  },
+  fork: (b) => {
+    // A tuning fork: two prongs, a stem and its little ball.
+    b.rect(5, 1, 2, 8, C.chrome).rect(10, 1, 2, 8, C.chrome).rect(5, 8, 7, 2, C.iron3).rect(8, 10, 1, 4, C.iron3).rect(7, 13, 3, 2, C.iron3);
+    b.vline(6, 1, 8, C.iron3).vline(11, 1, 8, C.iron2).hline(6, 10, 9, C.iron2).set(8, 13, C.chrome).set(5, 1, C.white);
+  },
+  scoreA: halfScore(true),
+  scoreB: halfScore(false),
   readerCard: (b) => {
     b.rect(1, 3, 14, 10, C.white).rect(1, 3, 14, 3, C.teal).hline(1, 14, 12, C.paperShade);
     b.rect(3, 7, 4, 4, C.skin).hline(3, 6, 7, C.hairWhite).hline(8, 12, 8, C.ink).hline(8, 11, 10, C.stone2);
@@ -142,10 +241,6 @@ const DRAW: Record<ItemId, Draw> = {
     b.rect(2, 1, 12, 14, C.white).vline(13, 2, 14, C.paperShade);
     for (let y = 4; y <= 12; y += 2) b.hline(3, 12, y, C.stone2);
     b.rect(4, 5, 2, 2, C.ink).rect(6, 8, 2, 2, C.ink).rect(8, 11, 2, 2, C.ink).rect(10, 4, 2, 2, C.ink);
-  },
-  oil: (b) => {
-    b.rect(5, 6, 7, 9, C.gold1).rect(5, 6, 7, 2, C.glassHi).vline(5, 6, 14, C.gold3).rect(6, 10, 5, 3, C.white);
-    b.rect(7, 3, 3, 3, C.iron2).rect(8, 1, 1, 2, C.iron3).set(9, 11, C.red).set(8, 11, C.red);
   },
   oldKey: key(C.iron2, C.rust2, true),
   note1: note(false, false, (b) => {

@@ -1,4 +1,4 @@
-// Builds the Maestro walkthrough of chapters 1 and 2 from the engine's solution (src/game/solution.ts), so that the
+// Builds the Maestro walkthrough of the act from the engine's solution (src/game/solution.ts), so that the
 // flow cannot drift from the rules: a Jest test compares it with .maestro/06-walkthrough.yaml (UPDATE_FLOWS=1
 // rewrites the file). The flow plays like a player: taps on hotspots, verbs, inventory items, map pins and the
 // small mechanisms; it taps the line banner until nothing is being said.
@@ -29,7 +29,7 @@ function screenshots(): Record<number, string> {
   const at = (test: (a: Action) => boolean) => SOLUTION.findIndex(test);
   return {
     [at((a) => a.type === 'verb' && a.hotspot === 'street.envelope')]: 'walk-01-envelope',
-    [at((a) => a.type === 'use' && a.hotspot === 'centre.bernard')]: 'readme-2-centre',
+    [at((a) => a.type === 'verb' && a.hotspot === 'centre.coin')]: 'readme-2-centre',
     [at((a) => a.type === 'drawer' && a.n === 21)]: 'walk-02-cabinet',
     [at((a) => a.type === 'use' && a.hotspot === 'lavoir.mossStone')]: 'walk-03-inscription',
     [at((a) => a.type === 'pianoKey')]: 'walk-04-piano',
@@ -100,12 +100,8 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
     if (stopped) return;
     if (a.type === 'sceneDone') {
       const scene = state.scenes[0];
-      // A cutscene is read by the loop that follows the action which started it; a chapter screen has a button.
-      if (scene === 'end1' || scene === 'end2') {
-        const n = scene === 'end1' ? 1 : 2;
-        steps.push(waitFor(`chapter-end-${n}`), '- assertVisible:\n    id: "chapter-time"', shot(n === 1 ? 'walk-chapter-1-end' : 'readme-3-chapter-end'), tap('chapter-next'));
-        if (n === 1) steps.push(calm());
-      }
+      // A cutscene is read by the loop that follows the action which started it; the end screen has a button.
+      if (scene === 'end1') steps.push(waitFor('chapter-end-1'), '- assertVisible:\n    id: "chapter-time"', shot('readme-3-chapter-end'), tap('chapter-next'));
       state = apply(state, a).state;
       return;
     }
@@ -130,6 +126,10 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
     // The padlock view closes itself once open.
     if (a.type === 'padlock' && hasFlag(r.state, 'e14')) open = null;
     if (r.out.some((o: Out) => o.t === 'place')) band.page = 0;
+    // AC-35: once the tutorial is over the whole town is open.
+    if (!stopAt && !hasFlag(state, 'e05') && hasFlag(r.state, 'e05')) {
+      steps.push(tap('game-map'), waitFor('map', 5000), ...PLACES.filter((p) => p.pin).map((p) => `- assertVisible:\n    id: "pin-${p.id}"`), shot('walk-00-open-town'), tap('view-close'), calm());
+    }
     state = r.state;
     if (stopAt && hasFlag(state, stopAt)) stopped = true;
   });
@@ -139,7 +139,7 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
 export function walkthroughYaml(): string {
   return [
     `appId: ${APP_ID}`,
-    'name: Walkthrough - chapters 1 and 2 from a new game to the end of chapter 2 (generated from src/game/solution.ts)',
+    'name: Walkthrough - the whole act from a new game to the end screen (generated from src/game/solution.ts)',
     'tags:',
     '  - walkthrough',
     '---',
@@ -151,7 +151,9 @@ export function walkthroughYaml(): string {
     // After the end, Continue returns to the game with every place still open.
     tap('home-continue'),
     waitFor('game-screen'),
+    calm(),
     tap('game-map'),
+    waitFor('map', 5000),
     ...PLACES.filter((p) => p.pin).map((p) => `- assertVisible:\n    id: "pin-${p.id}"`),
     shot('walk-after-end-map'),
     '',

@@ -92,6 +92,9 @@ const street: Backdrop = (b) => {
   b.hline(m.x + 3, m.x + m.w - 4, m.y + 1, C.outline).hline(m.x, m.x + m.w - 1, m.y + 13, C.outline);
   b.line(m.x + 2, m.y + 2, m.x - 1, m.y + 12, C.outline).line(m.x + m.w - 3, m.y + 2, m.x + m.w, m.y + 12, C.outline);
   shadow(b, m.x + 2, m.x + m.w - 2, m.y + 14, 2);
+  // The saucer of the flowerpot: it stays behind when the pot is taken.
+  const fp = rectOf('street.flowerpot');
+  b.rect(fp.x + 5, fp.y + 21, 12, 2, C.roof0).hline(fp.x + 5, fp.x + 16, fp.y + 21, C.roof2).frame(fp.x + 4, fp.y + 20, 14, 4, C.outline);
 };
 
 const streetProps: Record<string, Prop> = {
@@ -182,7 +185,7 @@ function farHouse(b: PixelBuffer, x: number, w: number, top: number, base: numbe
   }
 }
 
-const centre: Backdrop = (b, s) => {
+const centre: Backdrop = (b) => {
   const g = 116;
   sky(b, g, 2);
   // The houses across the square, and two plane trees.
@@ -216,34 +219,20 @@ const centre: Backdrop = (b, s) => {
   b.rect(262, 12, 4, 10, C.blue).rect(266, 13, 4, 10, C.white).rect(270, 14, 4, 10, C.red).frame(261, 11, 14, 14, C.outline);
   b.set(262, 11, C.sky1).set(273, 24, C.sky2);
   pavement(b, g, C.pave2, C.pave0, 2);
-  // The posts of the billboard, the glue pot, and what Bernard stands on.
+  // The posts of the billboard, the glue pot, and the crate Bernard stands on.
   const bb = rectOf('centre.billboard');
   for (const x of [bb.x + 6, bb.x + bb.w - 9]) b.rect(x, bb.y + bb.h, 3, g - bb.y - bb.h + 2, C.wood3).vline(x + 3, bb.y + bb.h, g + 1, C.outline).vline(x - 1, bb.y + bb.h, g + 1, C.outline);
   box(b, 222, 110, 9, 9, C.iron3);
   b.rect(223, 111, 7, 2, C.white).line(226, 110, 231, 103, C.wood4).rect(230, 101, 3, 3, C.cream);
   const be = rectOf('centre.bernard');
-  if (on(s, 'e06')) {
-    // He now has a proper stepladder, standing open next to him.
-    const lx = be.x + be.w + 2;
-    for (let y = 80; y <= g + 3; y++) {
-      const t = (y - 80) / (g + 3 - 80);
-      const xl = Math.round(lx + 6 - t * 5);
-      const xr = Math.round(lx + 12 + t * 5);
-      b.set(xl, y, C.wood6).set(xl + 1, y, C.wood4).set(xr, y, C.wood5).set(xr + 1, y, C.wood3);
-      if ((y - 80) % 9 === 6) b.hline(xl + 2, xr - 1, y, C.wood6).hline(xl + 2, xr - 1, y + 1, C.wood3);
-    }
-    b.rect(lx + 4, 78, 12, 3, C.wood5).frame(lx + 4, 78, 12, 3, C.outline);
-    shadow(b, lx, lx + 18, g + 4, 2);
-  } else {
-    // The wobbly crate, tilted.
-    const cx = be.x - 3;
-    trap(b, 108, 121, cx + 2, cx + 31, cx, cx + 29, C.wood4);
-    b.line(cx + 2, 108, cx + 31, 108, C.wood6).line(cx, 121, cx + 29, 121, C.outline).hline(cx + 1, cx + 30, 107, C.outline);
-    b.line(cx + 1, 108, cx - 1, 121, C.outline).line(cx + 32, 108, cx + 30, 121, C.outline);
-    b.hline(cx + 1, cx + 30, 112, C.wood2).hline(cx, cx + 29, 117, C.wood2).vline(cx + 9, 108, 120, C.wood3).vline(cx + 22, 108, 120, C.wood3);
-    b.rect(cx + 30, 120, 3, 2, C.stone2);
-    shadow(b, cx, cx + 30, 122, 2);
-  }
+  // The wobbly crate, tilted.
+  const cx = be.x - 3;
+  trap(b, 108, 121, cx + 2, cx + 31, cx, cx + 29, C.wood4);
+  b.line(cx + 2, 108, cx + 31, 108, C.wood6).line(cx, 121, cx + 29, 121, C.outline).hline(cx + 1, cx + 30, 107, C.outline);
+  b.line(cx + 1, 108, cx - 1, 121, C.outline).line(cx + 32, 108, cx + 30, 121, C.outline);
+  b.hline(cx + 1, cx + 30, 112, C.wood2).hline(cx, cx + 29, 117, C.wood2).vline(cx + 9, 108, 120, C.wood3).vline(cx + 22, 108, 120, C.wood3);
+  b.rect(cx + 30, 120, 3, 2, C.stone2);
+  shadow(b, cx, cx + 30, 122, 2);
 };
 
 const centreProps: Record<string, Prop> = {
@@ -262,7 +251,9 @@ const centreProps: Record<string, Prop> = {
     // Free, for now: M. Pognon's golden price tag is already hanging.
     b.vline(r.x + r.w - 9, r.y + 3, r.y + 7, C.ink).rect(r.x + r.w - 11, r.y + 7, 5, 4, C.gold2).set(r.x + r.w - 9, r.y + 9, C.purple1);
   },
-  'centre.fountain': (b, r) => {
+  // Painted by the fountain, which is drawn after it and overlaps its rect.
+  'centre.coin': () => undefined,
+  'centre.fountain': (b, r, s) => {
     stamp(b, r, (p) => {
       const cx = Math.floor(r.w / 2);
       // The basin.
@@ -280,8 +271,24 @@ const centreProps: Record<string, Prop> = {
       p.set(cx - 7, 25, C.waterHi).set(cx + 6, 25, C.waterHi).set(cx - 9, 27, C.waterHi).set(cx + 8, 27, C.waterHi);
     });
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
+    if (!on(s, 'e17')) {
+      // Something glints at the bottom of the water: an old key, until it is fished out (E17).
+      const kx = r.x + 42;
+      const ky = r.y + 29;
+      b.rect(kx, ky - 1, 2, 2, C.brass).hline(kx + 2, kx + 6, ky, C.brassHi).set(kx + 5, ky + 1, C.brass).set(kx + 6, ky + 1, C.brass);
+      b.set(kx + 3, ky - 1, C.white).set(kx + 3, ky - 2, C.white).set(kx + 2, ky - 1, C.waterHi).set(kx + 4, ky - 1, C.waterHi);
+    }
+    if (!on(s, 'taken.centre.coin')) {
+      // A coin forgotten on the rim of the basin, shining in the sun.
+      const c = rectOf('centre.coin');
+      const x = c.x + 7;
+      const y = c.y + 6;
+      blob(b, x, y, 3, 3, C.gold2);
+      b.ellipse(x, y, 1, 1, C.gold1).set(x, y, C.gold3).set(x - 1, y - 3, C.gold3).set(x - 2, y - 2, C.gold3).set(x - 3, y - 1, C.gold3).set(x + 2, y + 2, C.gold0).set(x + 3, y + 1, C.gold0).set(x + 1, y + 3, C.gold0);
+      b.hline(x - 5, x - 3, y - 5, C.white).vline(x - 4, y - 6, y - 4, C.white).set(x + 4, y - 4, C.white);
+    }
   },
-  'centre.billboard': (b, r, s) => {
+  'centre.billboard': (b, r) => {
     box(b, r.x, r.y, r.w, r.h, C.wood3);
     const x = r.x + 3;
     const y = r.y + 3;
@@ -292,8 +299,8 @@ const centreProps: Record<string, Prop> = {
     b.rect(x, y + h - 14, w, 3, C.green3).ellipse(x + w - 16, y + 12, 5, 4, C.green2).rect(x + w - 17, y + 15, 2, 7, C.wood2);
     b.line(x + w - 26, y + 3, x + w - 3, y + h - 4, C.red).line(x + w - 25, y + 3, x + w - 2, y + h - 4, C.red);
     b.line(x + w - 3, y + 3, x + w - 26, y + h - 4, C.red).line(x + w - 2, y + 3, x + w - 25, y + h - 4, C.red);
-    // On top: the Pognon Palace, gold on purple. Bernard has not finished pasting (he has, once he got the ladder).
-    const pw = on(s, 'e06') ? w - 12 : w - 28;
+    // On top: the Pognon Palace, gold on purple. Bernard has not finished pasting, and never will.
+    const pw = w - 28;
     b.gradient(x, y, pw, h, [C.purple0, C.purple1, C.purple2]);
     for (let i = 0; i < 7; i++) b.line(x + 20, y + h - 6, x + Math.round((i * pw) / 6), y, C.purple2);
     // The palace: a golden tower with a dome, wings, lit windows, a giant coin.
@@ -304,16 +311,9 @@ const centreProps: Record<string, Prop> = {
     for (let xx = x + 6; xx < x + 13; xx += 3) b.rect(xx, y + 30, 2, 3, C.purple0).rect(xx + 22, y + 30, 2, 3, C.purple0);
     b.ellipse(x + 34, y + 10, 5, 5, C.gold0).ellipse(x + 34, y + 10, 4, 4, C.gold3).vline(x + 34, y + 8, y + 12, C.gold0).hline(x + 33, x + 35, y + 9, C.gold0).hline(x + 33, x + 35, y + 11, C.gold0);
     b.set(x + 6, y + 6, C.gold3).set(x + 9, y + 14, C.gold3).set(x + 30, y + 20, C.gold3).set(x + 40, y + 18, C.gold3);
-    if (on(s, 'e06')) {
-      // A second sheet: parking, and a corner that already peels off.
-      b.rect(x + 44, y + 22, 12, h - 22, C.gold1).hline(x + 44, x + 55, y + 22, C.gold3);
-      for (let xx = x + 45; xx < x + 55; xx += 4) b.rect(xx, y + 26, 3, 2, C.purple0).rect(xx, y + 31, 3, 2, C.purple0).rect(xx, y + 36, 3, 2, C.purple0);
-      trap(b, y + h - 9, y + h - 1, x + pw - 1, x + pw - 1, x + pw - 9, x + pw - 1, C.white);
-    } else {
-      // The ragged edge of the fresh sheet, glue still wet.
-      for (let yy = y; yy < y + h; yy++) b.set(x + pw + (rnd(yy, 1, 3) < 0.5 ? 0 : 1), yy, C.white);
-      b.vline(x + pw - 1, y, y + h - 1, C.purple3);
-    }
+    // The ragged edge of the fresh sheet, glue still wet.
+    for (let yy = y; yy < y + h; yy++) b.set(x + pw + (rnd(yy, 1, 3) < 0.5 ? 0 : 1), yy, C.white);
+    b.vline(x + pw - 1, y, y + h - 1, C.purple3);
     b.frame(x - 1, y - 1, w + 2, h + 2, C.outline);
   },
 };
@@ -333,6 +333,10 @@ const lavoir: Backdrop = (b) => {
   // Damp and moss at the foot of the wall.
   b.rect(0, g - 3, W, 3, C.brick0);
   for (let x = 3; x < W; x += 7) if (rnd(x, 1, 5) < 0.5) b.rect(x, g - 4 - Math.floor(rnd(x, 2, 5) * 3), 3, 2, C.moss1);
+  // A stone ledge on the wall, where the soap dries.
+  const so = rectOf('lavoir.soap');
+  box(b, so.x - 1, so.y + so.h - 4, so.w + 2, 4, C.stone4);
+  b.rect(so.x + 2, so.y + so.h, 2, 2, C.stone2).rect(so.x + so.w - 4, so.y + so.h, 2, 2, C.stone2);
   // The roof on its two timber posts, tie beam and braces.
   roof(b, 0, 0, W, 16);
   b.rect(0, 17, W, 6, C.wood3).hline(0, W - 1, 17, C.wood5).hline(0, W - 1, 23, C.outline).hline(0, W - 1, 22, C.wood1);
@@ -405,23 +409,31 @@ const lavoirProps: Record<string, Prop> = {
         p.rect(x, 18, 13, 3, C.stone2);
         p.line(x + 3, 3, x + 13, 3, C.white);
       }
-      // A cube of soap and two bubbles.
-      p.rect(19, 9, 5, 3, C.crumb).hline(19, 23, 9, C.white);
+      // Two soap bubbles left by the last wash.
       p.set(27, 7, C.waterHi).set(29, 5, C.waterHi).set(28, 6, C.glass);
     });
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
   },
-  'lavoir.bucket': (b, r) => {
-    stamp(b, r, (p) => {
-      trap(p, 7, 20, 4, 17, 6, 15, C.iron3);
-      for (let y = 7; y <= 20; y++) {
-        const t = (y - 7) / 13;
-        p.set(Math.round(4 + t * 2) + 1, y, C.chrome).set(Math.round(17 - t * 2) - 1, y, C.iron2).set(Math.round(17 - t * 2) - 2, y, C.iron2);
-      }
-      p.hline(5, 16, 12, C.iron2).hline(4, 17, 7, C.chrome).hline(5, 16, 8, C.iron0);
-      for (let i = 0; i <= 12; i++) p.set(4 + i + (i > 6 ? 1 : 0), 6 - Math.round(Math.sin((i / 12) * Math.PI) * 5), C.iron1);
+  'lavoir.soap': (b, r) => {
+    // A cube of Marseille soap on the ledge, its face stamped.
+    stamp(b, { x: r.x, y: r.y, w: r.w, h: r.h - 4 }, (p) => {
+      p.rect(5, 10, 10, 7, C.soap).hline(5, 14, 10, light(C.soap, 0.5)).vline(5, 10, 16, light(C.soap, 0.5)).hline(5, 14, 16, C.soapShade);
+      p.hline(6, 15, 9, C.white).hline(7, 16, 8, C.white).vline(15, 9, 15, C.soapShade).vline(16, 8, 14, C.soapShade);
+      p.frame(7, 12, 6, 3, C.soapShade);
     });
-    shadow(b, r.x + 6, r.x + 18, r.y + r.h - 1, 2);
+    b.set(r.x + 18, r.y + 5, C.waterHi).set(r.x + 20, r.y + 3, C.white).set(r.x + 19, r.y + 4, C.glass);
+  },
+  'lavoir.oilCan': (b, r) => {
+    stamp(b, r, (p) => {
+      // An old oil can gone rusty: squat body, conical top, a long thin spout, a handle at the back.
+      p.rect(5, 12, 11, 9, C.rust1).rect(5, 12, 2, 9, C.rust2).rect(14, 12, 2, 9, C.rust0).hline(5, 15, 20, C.rust0).hline(5, 15, 15, C.iron2);
+      trap(p, 8, 11, 9, 11, 5, 15, C.iron2);
+      p.hline(6, 13, 11, C.iron3).rect(9, 6, 3, 2, C.iron3).set(9, 6, C.chrome);
+      p.line(11, 8, 19, 1, C.iron3).line(12, 8, 20, 1, C.iron2);
+      p.vline(3, 13, 18, C.iron1).set(4, 12, C.iron1).set(4, 19, C.iron1);
+      p.set(8, 17, C.rust0).set(11, 13, C.rust2).set(9, 19, C.rust0).set(12, 18, C.rust2);
+    });
+    shadow(b, r.x + 6, r.x + 17, r.y + r.h - 1, 2);
   },
   'lavoir.mossStone': (b, r, s) => {
     stones(b, r.x, r.y, r.w, r.h, 12, C.stone4, C.stone4, 40);
@@ -614,10 +626,19 @@ const mediaOutProps: Record<string, Prop> = {
       trap(p, 2, 8, 9, 34, 6, 37, C.stone5);
       p.rect(6, 9, 32, 2, C.stone2);
       for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) if ((i + j) % 2 === 0) p.rect(11 + i * 3 - (2 - j) + Math.round((i * (j - 1)) / 8), 3 + j * 2, 3, 2, C.stone1);
-      // A forgotten pawn and a rook.
-      p.rect(14, 0, 2, 3, C.white).set(14, 3, C.white).set(15, 3, C.white).rect(28, 0, 3, 4, C.ink).set(29, 0, -1);
+      // A forgotten rook (the white pawn has rolled off: it is a hotspot of its own).
+      p.rect(28, 0, 3, 4, C.ink).set(29, 0, -1);
     });
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
+  },
+  'mediaOut.pawn': (b, r) => {
+    stamp(b, r, (p) => {
+      // A white chess pawn standing on the pavement: head, collar, body, wide base.
+      p.ellipse(10, 7, 3, 3, C.white).hline(7, 13, 11, C.white).rect(8, 12, 5, 5, C.white).hline(7, 13, 17, C.white).rect(5, 18, 11, 3, C.white);
+      p.set(12, 9, C.paperShade).set(13, 8, C.paperShade).set(13, 7, C.paperShade).vline(12, 12, 16, C.paperShade).set(13, 17, C.paperShade).hline(6, 15, 20, C.paperShade).vline(15, 18, 19, C.paperShade);
+      p.hline(8, 12, 11, C.stone4);
+    });
+    shadow(b, r.x + 5, r.x + 15, r.y + r.h - 1, 2);
   },
   'mediaOut.board': (b, r) =>
     standingBoard(b, r, GROUND.mediaOut as number, (x, y, w, h) => {
@@ -658,13 +679,13 @@ const school: Backdrop = (b) => {
   b.vline(gt.x - 5, sg.y + 10, 42, C.iron1).vline(gt.x + gt.w + 4, sg.y + 10, 42, C.iron1).vline(gt.x - 4, sg.y + 10, 42, C.iron0).vline(gt.x + gt.w + 5, sg.y + 10, 42, C.iron0);
   b.line(gt.x - 5, sg.y + 10, sg.x, sg.y + 14, C.iron1).line(gt.x + gt.w + 4, sg.y + 10, sg.x + sg.w - 1, sg.y + 14, C.iron1);
   pavement(b, g, C.pave1, C.pave0, 5);
-  // M. Balai's tools against the wall: a mop in its bucket, a broom.
-  b.line(70, 78, 66, 110, C.wood5).line(71, 78, 67, 110, C.wood3);
-  box(b, 60, 106, 13, 11, C.blue);
-  b.hline(61, 71, 107, C.blueLight).rect(63, 104, 7, 3, C.cream).set(64, 103, C.cream).set(68, 103, C.cream);
+  // M. Balai's tools against the wall: a mop and a broom (his metal bucket is a hotspot of its own).
+  b.line(40, 78, 37, 108, C.wood5).line(41, 78, 38, 108, C.wood3);
+  b.rect(33, 109, 9, 7, C.cream).frame(32, 108, 11, 9, C.outline);
+  for (let x = 34; x < 42; x += 2) b.vline(x, 111, 115, C.stone4);
   b.line(54, 76, 51, 108, C.wood5).rect(46, 108, 10, 3, C.ochre1).rect(46, 111, 10, 5, C.ochre0).frame(45, 107, 12, 10, C.outline);
   for (let x = 47; x < 56; x += 2) b.vline(x, 111, 115, C.ochre2);
-  shadow(b, 46, 74, g + 1, 2);
+  shadow(b, 34, 56, g + 1, 2);
 };
 
 // A golden poster of the Pognon Palace, with a tower and a coin.
@@ -703,6 +724,19 @@ const schoolProps: Record<string, Prop> = {
     b.rect(x + 3, top + 6, 2, 2, C.yellow).set(x + 6, top + 7, C.orange).set(x + 2, top + 4, C.orange);
     // The pebble.
     b.rect(r.x + 13, r.y + 12, 3, 2, C.stone1).set(r.x + 13, r.y + 12, C.stone3);
+  },
+  'school.bucket': (b, r) => {
+    // M. Balai's metal bucket, empty.
+    stamp(b, r, (p) => {
+      trap(p, 7, 20, 4, 17, 6, 15, C.iron3);
+      for (let y = 7; y <= 20; y++) {
+        const t = (y - 7) / 13;
+        p.set(Math.round(4 + t * 2) + 1, y, C.chrome).set(Math.round(17 - t * 2) - 1, y, C.iron2).set(Math.round(17 - t * 2) - 2, y, C.iron2);
+      }
+      p.hline(5, 16, 12, C.iron2).hline(4, 17, 7, C.chrome).hline(5, 16, 8, C.iron0);
+      for (let i = 0; i <= 12; i++) p.set(4 + i + (i > 6 ? 1 : 0), 6 - Math.round(Math.sin((i / 12) * Math.PI) * 5), C.iron1);
+    });
+    shadow(b, r.x + 6, r.x + 18, r.y + r.h - 1, 2);
   },
   'school.sign': (b, r) => {
     box(b, r.x, r.y, r.w, r.h, C.blue);
@@ -883,7 +917,7 @@ const churchProps: Record<string, Prop> = {
     for (let y = r.y + 30; y < r.y + r.h - 4; y += 8) b.set(r.x + 6, y, C.iron2).set(r.x + r.w - 7, y, C.iron2).set(mid - 5, y, C.iron2).set(mid + 5, y, C.iron2);
   },
   'church.belfryDoor': (b, r, s) => {
-    const open = on(s, 'e17');
+    const open = on(s, 'belfry_open');
     door(b, r, { color: C.wood2, arch: true, frame: C.stone4, open, inside: C.stone0 });
     if (open) {
       // The first steps of the spiral stairs catch the light.

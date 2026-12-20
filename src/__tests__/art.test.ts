@@ -22,15 +22,29 @@ const ITEMS: ItemId[] = [
   'loupe',
   'compass',
   'stepladder',
-  'crate',
+  'flowerpot',
+  'flyer',
+  'coin',
+  'string',
+  'baguette',
+  'inkpad',
+  'magnetLine',
   'chouquettes',
   'plan',
   'brush',
   'bucket',
   'bucketFull',
+  'bucketSoapy',
+  'soap',
+  'oilCan',
+  'oilCanFull',
+  'valveOil',
+  'pawn',
+  'fork',
+  'scoreA',
+  'scoreB',
   'readerCard',
   'score',
-  'oil',
   'oldKey',
   'note1',
   'note2',
@@ -216,16 +230,16 @@ describe('town map, title and document close-ups', () => {
 });
 
 describe('item icons', () => {
-  it('has a non-empty 16x16 icon for each of the 26 items, all different', () => {
+  it('has a non-empty 16x16 icon for each of the 40 items, all different', () => {
     const icons = allItemIcons();
     expect(Object.keys(icons).sort()).toEqual([...ITEMS].sort());
-    expect(ITEMS).toHaveLength(26);
+    expect(ITEMS).toHaveLength(40);
     for (const item of ITEMS) {
       const icon = itemIcon(item);
       expect([item, icon.w, icon.h, opaquePixels(icon) > 20]).toEqual([item, 16, 16, true]);
       expect(itemIcon(item)).toBe(icon);
     }
-    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(26);
+    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(40);
   });
 });
 

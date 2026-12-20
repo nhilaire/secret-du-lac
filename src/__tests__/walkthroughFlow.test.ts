@@ -22,14 +22,28 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     expect(fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n')).toBe(yaml);
   });
 
-  it('plays both chapters to their end screens, with the README screenshots', () => {
+  it('plays the whole act to its end screen, with the README screenshots', () => {
     const yaml = walkthroughYaml();
-    expect(yaml).toContain('id: "chapter-end-1"');
-    expect(yaml).toContain('id: "chapter-end-2"');
+    expect(yaml.match(/id: "chapter-end-\d"/g)).toEqual(['id: "chapter-end-1"']);
+    expect(yaml).toContain('id: "chapter-time"');
     expect(yaml.match(/takeScreenshot: readme-\d-/g)).toEqual(['takeScreenshot: readme-2-', 'takeScreenshot: readme-3-']);
     // The padlock code is dialled wheel by wheel: 5 + 3 + 1 + 6 taps.
     expect(yaml.match(/padlock-up-/g)).toHaveLength(15);
-    expect(yaml.indexOf('chapter-end-1')).toBeLessThan(yaml.indexOf('pin-lavoir'));
+  });
+
+  it('checks the seven pins right after the tutorial, and again after the end (AC-35, AC-46)', () => {
+    const yaml = walkthroughYaml();
+    const pins = ['street', 'centre', 'lavoir', 'mediaOut', 'music', 'school', 'church'];
+    const visible = (text: string) => [...text.matchAll(/- assertVisible:\n {4}id: "pin-(\w+)"/g)].map((m) => m[1]);
+    const open = yaml.indexOf('takeScreenshot: walk-00-open-town');
+    const firstTravel = yaml.indexOf('- tapOn:\n    id: "pin-');
+    const end = yaml.indexOf('id: "chapter-end-1"');
+    expect(open).toBeGreaterThan(0);
+    // Before any travel, and before the first event of the town.
+    expect(open).toBeLessThan(firstTravel);
+    expect(visible(yaml.slice(0, open)).sort()).toEqual([...pins].sort());
+    expect(visible(yaml.slice(end)).sort()).toEqual([...pins].sort());
+    expect(yaml.slice(end)).toContain('id: "home-continue"');
   });
 
   it('the telemetry flow accepts the statistics and stops once the tutorial is over', () => {

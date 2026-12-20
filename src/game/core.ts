@@ -1,9 +1,10 @@
 // The adventure engine: a pure reducer over the story data. No React, no timers: time comes in with `tick`.
 import { HOTSPOTS, hotspotOf, placeOf } from './data/places';
-import { BELL_ORDER, CHAPTER_END, chapterOf, DIALOGUES, DRAWERS, GOALS, ITEM_VIEWS, MELODY, PADLOCK_CODE, RULES, TUTORIAL_END, WRONG_LINES } from './data/story';
+import { BELL_ORDER, CHAPTER_END, chapterOf, DIALOGUES, DRAWERS, DRAWERS_IN_REACH, GOALS, ITEM_VIEWS, MELODY, PADLOCK_CODE, RULES, TUTORIAL_END, WRONG_LINES } from './data/story';
 import { Action, CharacterId, Cond, Dialogue, EventId, Fx, GameState, Hotspot, ItemId, Out, PlaceId, Result, Rule, Topic, Trigger, Verb } from './types';
 
-export const SAVE_VERSION = 1;
+// 2: the open town (the events E06 to E08 and E17 changed meaning, the saves of version 1 cannot be resumed).
+export const SAVE_VERSION = 2;
 
 export function newGame(): GameState {
   return {
@@ -66,7 +67,8 @@ export function verbsOf(s: GameState, h: Hotspot): Verb[] {
 
 export const mapVisible = (s: GameState) => hasFlag(s, 'e05');
 export const mapPins = (s: GameState): PlaceId[] => (mapVisible(s) ? s.unlocked.filter((p) => placeOf(p).pin) : []);
-export const currentChapter = (s: GameState): 1 | 2 => (hasFlag(s, 'e10') ? 2 : 1);
+// Version 0.1.0 is a single act.
+export const currentChapter = (_s: GameState): 1 => 1;
 export const isFinished = (s: GameState) => hasFlag(s, 'e20');
 
 export type TutorialStep = 'walk' | 'look' | 'take' | 'open' | 'combine' | 'use' | null;
@@ -85,8 +87,7 @@ export interface GoalView {
   done: boolean;
 }
 export function goalsOf(s: GameState): GoalView[] {
-  const chapter = currentChapter(s);
-  return GOALS.filter((g) => g.chapter === chapter && (!g.from || hasFlag(s, g.from))).map((g) => ({ id: g.id, done: hasFlag(s, g.done) }));
+  return GOALS.filter((g) => !g.from || hasFlag(s, g.from)).map((g) => ({ id: g.id, done: hasFlag(s, g.done) }));
 }
 
 // ---- Dialogues ----
@@ -255,6 +256,11 @@ export function apply(s: GameState, a: Action): Result {
     }
     case 'drawer': {
       if (s.place !== 'archives' || !Number.isInteger(a.n) || a.n < 1 || a.n > DRAWERS) return { state: s, out };
+      // The upper rows are out of reach without the stepladder (E08).
+      if (a.n > DRAWERS_IN_REACH && !hasFlag(s, 'e08')) {
+        out.push({ t: 'line', who: 'hero', key: 'line.drawerTooHigh' });
+        return { state: s, out };
+      }
       const ruled = fire(s, { special: `drawer:${a.n}` }, out);
       if (ruled) return { state: ruled, out };
       out.push({ t: 'sound', id: 'drawer' }, { t: 'line', who: 'hero', key: `line.drawerEmpty.${a.n % 4}` });

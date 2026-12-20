@@ -20,14 +20,14 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   street: [],
   // The glint under the wardrobe (E03), the chest open (E04).
   home: ['e03', 'e04'],
-  // Bernard's crate replaced by the stepladder, the billboard pasted further (E06).
-  centre: ['e06'],
-  // The oven lit, the chouquette tray filled (E07).
-  bakery: ['e07'],
-  // The "on a break" card on the desk, the archives door open (E08).
-  mairie: ['e08'],
-  // Drawer 21 left ajar (E09).
-  archives: ['e09'],
+  // The key glinting at the bottom of the fountain, until it is fished out (E17).
+  centre: ['e17'],
+  // The oven lit, the chouquette tray filled (E06).
+  bakery: ['e06'],
+  // The "on a break" card on the desk, the archives door open (E07).
+  mairie: ['e07'],
+  // The stepladder against the cabinet (E08), drawer 21 left ajar (E09).
+  archives: ['e08', 'e09'],
   // The moss scrubbed off (E11); the sluice open, the trough drained, the lower line and the two stones (E15).
   lavoir: ['e11', 'e15'],
   mediaOut: [],
@@ -36,8 +36,8 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   music: ['e14'],
   // The notice board scrubbed: the old drawing (E16).
   school: ['e16'],
-  // The belfry door open (E17).
-  church: ['e17'],
+  // The belfry door open, once the old key has turned in it.
+  church: ['belfry_open'],
   // The pigeon gone, the stone slid aside (E18).
   belfry: ['pigeon_gone', 'e18'],
 };

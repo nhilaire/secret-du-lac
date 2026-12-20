@@ -313,7 +313,8 @@ export function DocumentView({ doc, closeLabel, onClose }: { doc: Doc; closeLabe
 // ---------- archive cabinet ----------
 
 export function CabinetView({ title, drawerLabel, closeLabel, onDrawer, onClose }: { title: string; drawerLabel: (n: number) => string; closeLabel: string; onDrawer: (n: number) => void; onClose: () => void }) {
-  const rows = [0, 1, 2, 3];
+  // Numbered from the bottom: the first row on screen holds the highest numbers.
+  const rows = [3, 2, 1, 0];
   const perRow = DRAWERS / rows.length;
   return (
     <Panel testID="view-cabinet" title={title} closeLabel={closeLabel} onClose={onClose}>

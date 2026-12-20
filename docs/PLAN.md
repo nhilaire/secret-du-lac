@@ -39,10 +39,10 @@ End-to-end and device
 
 - [x] T-19 Maestro flows: consent and home, language, settings and about, new game and tutorial, pause and continue, full walkthrough of chapters 1 and 2 generated from the solver's solution (AC-01, AC-03, AC-06, AC-09, AC-10, AC-14, AC-15, AC-21, AC-25, AC-35, AC-46, AC-48) - proof: e2e
 - [x] T-20 Device checks prepared for /verify-app and /release-apk: launcher name per language, telemetry delivery (deferred with Firebase), cold start and no crash, sound on the phone, first play by a newcomer (AC-04, AC-08, AC-51, AC-52, AC-53) - proof: device
-- [ ] T-21 Open town (PRD amendment of 2026-12-20): events, rules, items, hotspots, goals and dialogues of the single act, solver and scripted solution (AC-24, AC-28, AC-30, AC-31, AC-32, AC-33, AC-34, AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-56, AC-57) - proof: unit
-- [ ] T-22 Texts in French and English of the new objects, lines, clues and goals (AC-07, AC-27, AC-47, AC-49, AC-55) - proof: unit
-- [ ] T-23 Art of the new objects in the scenes, item icons, changed scene states (AC-20) - proof: unit
-- [ ] T-24 Screens and flows of the open town: cabinet numbered from the bottom, single end screen, save version, generated walkthrough (AC-26, AC-35, AC-46, AC-50, AC-54) - proof: e2e
+- [x] T-21 Open town (PRD amendment of 2026-12-20): events, rules, items, hotspots, goals and dialogues of the single act, solver and scripted solution (AC-24, AC-28, AC-30, AC-31, AC-32, AC-33, AC-34, AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-56, AC-57) - proof: unit
+- [x] T-22 Texts in French and English of the new objects, lines, clues and goals (AC-07, AC-27, AC-47, AC-49, AC-55) - proof: unit
+- [x] T-23 Art of the new objects in the scenes, item icons, changed scene states (AC-20) - proof: unit
+- [x] T-24 Screens and flows of the open town: cabinet numbered from the bottom, single end screen, save version, generated walkthrough (AC-26, AC-35, AC-46, AC-50, AC-54) - proof: e2e
 
 ## Notes
 
