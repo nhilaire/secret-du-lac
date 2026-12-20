@@ -46,7 +46,7 @@ End-to-end and device
 
 Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-12-20)
 
-- [ ] T-25 Chess rules in pure TypeScript (moves, captures, check, checkmate) and the three problems with their proven properties, Gérard's extra rook included (AC-59) - proof: unit
+- [x] T-25 Chess rules in pure TypeScript (moves, captures, check, checkmate) and the three problems with their proven properties, Gérard's extra rook included (AC-59) - proof: unit
 - [ ] T-26 Engine: chapters and chapter time, the five chapter ends, new actions (board, carved stone, belts, clock, valves, rings, hoop), save of 0.1.0 read as it is, vague line of the magnet hook (AC-30, AC-58, AC-81) - proof: unit
 - [ ] T-27 Chapter 2 data: places, hotspots, items, rules, dialogues, goals, clues, decoys, pins, scripted solution (AC-24, AC-61, AC-62, AC-63, AC-64, AC-65, AC-66, AC-77) - proof: unit
 - [ ] T-28 Chapter 3 data: places, hotspots, items, rules, dialogues, goals, clues, decoys, scripted solution (AC-67, AC-68, AC-69, AC-70, AC-71, AC-72) - proof: unit
