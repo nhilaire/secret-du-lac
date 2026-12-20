@@ -8,7 +8,7 @@ export type TelemetryEvents = {
   tutorial_complete: { play_s: number };
   // Each event E01 to E20, once.
   puzzle_solved: { puzzle: string; chapter: number; play_s: number; since_prev_s: number };
-  // E10 and E20.
+  // E20, the end of the act.
   chapter_complete: { chapter: number; play_s: number };
 };
 

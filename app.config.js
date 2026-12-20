@@ -52,6 +52,8 @@ module.exports = ({ config }) => ({
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      // The game has no haptics (PRD).
+      'android.permission.VIBRATE',
     ],
     ...(hasFirebase ? { googleServicesFile: GOOGLE_SERVICES } : {}),
   },

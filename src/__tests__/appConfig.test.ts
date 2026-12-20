@@ -30,6 +30,10 @@ describe('Expo config', () => {
     expect(typeof require('../../plugins/with-fullscreen')).toBe('function');
   });
 
+  it('asks for no vibration: the game has no haptics', () => {
+    expect(config.android.blockedPermissions).toContain('android.permission.VIBRATE');
+  });
+
   it('blocks the advertising ID', () => {
     expect(config.android.blockedPermissions).toContain('com.google.android.gms.permission.AD_ID');
   });

@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setAnalyticsCollectionEnabled } from '@react-native-firebase/analytics';
 import { setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from '../App';
-import { newGame } from '../game/core';
-import { serialize } from '../game/save';
+import { apply, hasFlag, newGame } from '../game/core';
+import { deserialize, serialize } from '../game/save';
+import { SOLUTION } from '../game/solution';
+import { GameState } from '../game/types';
 import { DICTIONARIES, FALLBACK_LANGUAGE } from '../i18n';
 import { deviceLanguageTags } from '../i18n/deviceLocale';
 import { SAVE_KEY } from '../storage/saveGame';
@@ -174,5 +176,74 @@ describe('App', () => {
     await render(<App />);
     expect(await screen.findByText('Nouvelle partie')).toBeTruthy();
     expect(screen.queryByText('Avant de commencer')).toBeNull();
+  });
+
+  // AC-11: the state in the storage is the state of the game after an item, a change of place and the end of a
+  // dialogue, read straight from the storage, the player never going through « Quitter ».
+  describe('every change reaches the storage at once (AC-11)', () => {
+    const stored = async () => deserialize(await AsyncStorage.getItem(SAVE_KEY)) as GameState;
+    const wait = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
+    const readLines = async () => {
+      while (screen.queryByTestId('line-banner')) {
+        await wait(1100);
+        await fireEvent.press(screen.getByTestId('line-tap'));
+      }
+    };
+    const resume = async (state: GameState) => {
+      await refused();
+      await AsyncStorage.setItem(SAVE_KEY, serialize(state));
+      jest.useFakeTimers();
+      await render(<App />);
+      await fireEvent.press(await screen.findByTestId('home-continue'));
+      expect(await screen.findByTestId('game-screen')).toBeTruthy();
+    };
+    afterEach(async () => {
+      try {
+        await screen.unmount();
+      } catch {
+        // already unmounted by the test
+      }
+      jest.useRealTimers();
+    });
+
+    it('an item taken and a change of place are in the storage without quitting', async () => {
+      await resume(newGame());
+      await fireEvent.press(screen.getByTestId('hs-home.magnet'));
+      await fireEvent.press(screen.getByTestId('verb-take'));
+      await wait(4000);
+      expect(screen.getByTestId('inv-magnet')).toBeTruthy();
+      expect((await stored()).inventory).toEqual(['magnet']);
+      await wait(5000); // the line said while taking goes away by itself
+
+      await fireEvent.press(screen.getByTestId('exit-home.door'));
+      await wait(12000);
+      expect(screen.getByTestId('place-street')).toBeTruthy();
+      const kept = await stored();
+      expect([kept.place, kept.inventory]).toEqual(['street', ['magnet']]);
+    });
+
+    it('what a dialogue changed is in the storage once it is over, without quitting', async () => {
+      let s = newGame();
+      for (const a of SOLUTION) {
+        s = apply(s, a).state;
+        if (hasFlag(s, 'e05')) break;
+      }
+      s = apply(s, { type: 'travel', place: 'centre' }).state;
+      while (s.scenes.length) s = apply(s, { type: 'sceneDone' }).state;
+      s = apply(s, { type: 'moved', pos: { x: 162, y: 134 }, facing: 'right' }).state;
+      await resume(s);
+      expect((await stored()).heard).toEqual([]);
+      await fireEvent.press(screen.getByTestId('hs-centre.pognon'));
+      await fireEvent.press(screen.getByTestId('verb-talk'));
+      await wait(200);
+      await readLines();
+      await fireEvent.press(screen.getByTestId('topic-palace'));
+      await readLines();
+      await fireEvent.press(screen.getByTestId('topic-bye'));
+      expect(screen.queryByTestId('dialogue')).toBeNull();
+      await wait(0);
+      const kept = await stored();
+      expect([kept.place, kept.heard]).toEqual(['centre', ['pognon.palace']]);
+    });
   });
 });
