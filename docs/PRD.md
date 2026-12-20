@@ -4,7 +4,7 @@ Status: approved
 Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
-Version target: 0.1.0
+Version target: 0.2.0
 Last updated: 2026-12-20
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
@@ -20,9 +20,13 @@ player travels across the town on a map, searches real public places, combines o
 characters through dialogues with choices. The plot is entirely invented; only the public places keep their real
 names. The fun comes from absurd dialogues, a ridiculous villain and object puzzles.
 
-The whole story lasts about 3 hours in four chapters and an epilogue, delivered chapter by chapter. **Version
-0.1.0 contains the first act** (the former chapters 1 and 2 merged, about one hour): the envelope, the town hall archives, the lavoir, the media
-library, the music school, the school Les 4 Saisons and the church, up to the first of the three fragments.
+The whole story lasts about 3 hours in four chapters and an epilogue. Version 0.1.0 (accepted on 2026-12-20)
+contains chapter 1: the envelope, the town hall archives, the lavoir, the media library, the music school, the
+school Les 4 Saisons and the church, up to the first of the three fragments. **Version 0.2.0 adds everything
+else, in one delivery** (decided by the user on 2026-12-20): chapter 2 (the leisure park, its lake, the chess
+table, Square Bellevue), chapter 3 (the sports complex, the school Les Bruyères, the Xéraco village hall),
+chapter 4 (the chamber under the lake) and the epilogue. Each chapter is harder than the one before: more parts
+per object, more clues to cross, tools reused in a new way and places of earlier chapters to go back to.
 
 Pitch (French): « Sauve le lac de Bruguières du Pognon Palace : fouille la ville, combine des objets improbables
 et découvre ce qui se cache vraiment sous l'eau. »
@@ -31,7 +35,8 @@ et découvre ce qui se cache vraiment sous l'eau. »
 
 General public: families, inhabitants and visitors, from about 8 years old (reading needed), casual players. Played
 at home, phone held in landscape with two hands, in sessions of 15 to 30 minutes; the game is saved continuously so
-a session can stop at any time. No chess knowledge is needed in 0.1.0. Text is drawn by the UI at a readable size
+a session can stop at any time. No chess knowledge is needed: the chess problems of chapter 2 show where the
+touched piece may go, and Gérard explains what a checkmate is. Text is drawn by the UI at a readable size
 (body text >= 14 sp); no information is given by colour alone or by sound alone.
 
 ## Core loop
@@ -67,11 +72,18 @@ a session can stop at any time. No chess knowledge is needed in 0.1.0. Text is d
 - **Game** (landscape): the scene; the line banner; top-right buttons Map (after E05), Notebook, Pause; the
   inventory bar at the bottom. Sub-views opened from hotspots: archive cabinet, piano, padlock, bell ropes, and the
   close view of a document (photo, letter, old plan, inscription, score, wall poster of the notes, drawing).
+  From chapter 2: the chessboard (problems, then free placing of four pieces), the carved stone of the island,
+  the tactics sheet, the belt rack, the clock, the briefcase lock, the three rings of the door, and the
+  close view of the new documents (old photo of the chess table, survey report, register page, diploma, deed).
 - **Dialogue** (overlay on the scene): the character's line, then 2 to 4 choices.
 - **Town map** (overlay): one pin per unlocked place.
 - **Notebook** (overlay): objectives and clues.
 - **Pause** (overlay): « Reprendre », « Paramètres », « Quitter vers l'accueil ».
-- **Chapter end**: chapter title, play time and the « À suivre » card (after the act, the end of 0.1.0). This screen replaces the usual "game over" screen: the game has no failure.
+- **Chapter end** (after E20, E34, E45 and E51): chapter title, the play time of that chapter alone (since the
+  previous chapter end, or since the start for chapter 1) and the « À suivre » card that names where the story
+  goes on. After E55 the same screen is the **end of the game**: « Fin », the total play time since the start
+  of the game and a thank-you line. This screen replaces the usual "game over" screen: the game has no failure. After the
+  end, « Continuer » returns to the town, every place open.
 - **Settings**: language (Automatique / Français / English), sound on or off, anonymous statistics on or off,
   « Recommencer l'aventure » (with confirmation).
 - **About** (« À propos »): the story from the brief, « un jeu fait par un développeur indépendant passionné », a
@@ -119,7 +131,7 @@ code.
 
 All characters are fictional. None represents a real inhabitant, employee or shopkeeper of Bruguières.
 
-| Id | Name | Role | Where in 0.1.0 |
+| Id | Name | Role | Where |
 |---|---|---|---|
 | hero | Nico | the player: curious, searches everywhere | everywhere |
 | pognon | Monsieur Pognon | the villain, property developer; « Tout a un prix, même ce qui n'est pas à vendre ! » | `centre` |
@@ -129,14 +141,24 @@ All characters are fictional. None represents a real inhabitant, employee or sho
 | archibald | Professeur Archibald | eccentric archaeologist who lost his notes | `mediaIn` |
 | bemol | Monsieur Bémol | music teacher | `music` |
 | balai | Monsieur Balai | school caretaker, stays at the gate | `school` |
-| zoe | Zoé | independent investigator, seen only as a silhouette in CUT04 | cutscene |
+| zoe | Zoé | independent investigator, seen only as a silhouette in CUT04; from chapter 2 she hides in the reeds of the lake and trusts nobody | cutscene, then `lake` |
+| gerard | Gérard | self-proclaimed best chess player of the region, very bad loser, cheats | `chess` |
+| loulou | Loulou | rents the pedal boats and runs the kiosk of the park (generic, no sign) | `park` |
+| niveau | Monsieur Niveau | Pognon's surveyor, obsessed with what is level | `lake` |
+| sifflet | Madame Sifflet | sports coach who has lost her whistle | `gym` |
+| tatami | Maître Tatami | judo teacher, calm in every circumstance | `dojo` |
+| gazon | Monsieur Gazon | groundsman of the stadium | `stadium` |
 
-Gérard appears in chapter 2. Characters do not move between places in 0.1.0, except Madame Tampon who leaves her
-desk at E07.
+Characters do not move between places inside a chapter, except Madame Tampon who leaves her desk at E07,
+Monsieur Niveau (E24, E30) and Pognon (E43). Between chapters: Bernard is on his crate in `centre` in chapter 1,
+hidden in a bush of `chess` in chapter 2 (he follows Nico « discrètement »: a gag, he only denies being there),
+then in Pognon's sales caravan at `stadium` from chapter 3. Pognon is in `centre` in chapters 1 and 2, in front
+of the stage door of `xeraco` in chapter 3 until E43, then only in cutscenes until the epilogue (`hall`).
 
 ### Places and exits
 
-13 scenes. A place with a map pin is reached from the town map; the others are reached through an exit of a scene.
+28 scenes: 13 in chapter 1, 5 in chapter 2, 6 in chapter 3, 3 in chapter 4 and 1 in the epilogue. A place with a
+map pin is reached from the town map; the others are reached through an exit of a scene.
 An exit not listed here does not exist.
 
 | Id | Place | Map pin | Exits |
@@ -154,9 +176,29 @@ An exit not listed here does not exist.
 | school | Devant l'école Les 4 Saisons (gate, notice board covered with Pognon posters, M. Balai and his bucket) | yes (E05) | none |
 | church | Devant l'église (bell wall, belfry door, notice board) | yes (E05) | belfry door -> belfry (locked until the old key is used) |
 | belfry | Le clocher (three bell ropes, a pigeon on the sill, a wall of old stones) | no | door -> church |
+| park | Entrée du parc de loisirs (gate, map board of the park with a torn piece of an old photo pinned on it, Loulou and his kiosk with a kettle, Pognon's survey stakes tied with striped ribbon, Niveau's van, an ice-cream stick on the picnic table) | yes (E20) | path -> chess; path -> lake |
+| chess | La table d'échecs (stone chess table, Gérard and his thermos, a bench with a bag of seeds, a bush where Bernard hides, a pine cone) | no | path -> park |
+| lake | Le lac (pontoon with Niveau, his tripod and his case, chained pedal boats, reeds where Zoé hides, a duck on its nest, pebbles on the shore, a lifebuoy) | no | path -> park; pedal boat -> island (after E30) |
+| island | L'île du lac (the stone perch, an old boundary stone carved with a board of 5 by 5 squares, a heron) | no | pedal boat -> lake |
+| bellevue | Square Bellevue (benches, a lamp post with a magpie's nest, the gardener's hut with a half-open window, a rake against the hut, a lime tree in bloom, a lost glove) | yes (E20) | none |
+| stadium | Le complexe sportif : le stade (stand with Madame Sifflet's tactics sheet pinned on its notice board, electric scoreboard, electrical box, sandpit with a sand rake, Pognon's sales caravan with Bernard, a golden megaphone, the microphone of the stadium, a traffic cone, M. Gazon) | yes (E34) | door -> gym; door -> dojo |
+| gym | Le gymnase (basketball hoop with a key caught in its net, three floor marks of different shapes, a ball rack, a whiteboard wiped clean, the trophy cabinet, the electrical cabinet, a pot of resin, Mme Sifflet) | no | door -> stadium |
+| dojo | Le dojo (tatami, a rack with six belts, the old board of grades, a framed diploma, a judo flyer, Maître Tatami) | no | door -> stadium |
+| bruyeres | Devant l'école Les Bruyères (gate, a pillar with an old clock that has lost its minute hand, a plaque, heather in bloom, a book box) | yes (E34) | none |
+| xeraco | Devant la salle des fêtes Xéraco (main doors, the poster of Pognon's presentation, a dark display window « Bruguières d'hier » with an old register, the stage door with a badge reader, Pognon rehearsing his speech, a golden pen) | yes (E34) | stage door -> backroom (badge, after E43); main doors -> hall (from E51) |
+| backroom | La loge (the model of the Pognon Palace, Pognon's briefcase with a 3-digit lock, a costume rail, a mirror) | no | door -> xeraco |
+| gallery | La galerie sous le lavoir (three valves marked with a tower, a chessboard and a star, a sentence engraved at the entrance, a worn sentence on the far wall, a flooded passage) | no | passage -> lavoir; passage -> guardians (after E47) |
+| guardians | La porte des trois gardiens (three sockets, three rings, the stone door) | no | passage -> gallery; door -> chamber (after E49) |
+| chamber | La chambre des trois gardiens (the spring and its basin, a pedestal with an old copper bucket, an inscription at the base of the pedestal, a closing gate) | no | door -> guardians |
+| hall | Dans la salle des fêtes Xéraco (stage, lectern, the audience as silhouettes, Pognon, the model) | no | doors -> xeraco |
+
+- From E45 the lavoir has one more exit: passage -> gallery (needs the lit torch).
+- The school Les Bruyères is only seen from the street, at the gate, like Les 4 Saisons: no pupil, no classroom.
+- The audience of the hall is drawn as silhouettes: nobody is recognisable.
 
 - The school is only seen from the street, at the gate: no pupil and no classroom is shown.
-- The stone chess table in front of the media library is scenery in 0.1.0 (a look line announces chapter 2).
+- The stone chess table in front of the media library is scenery (its look line sends to the chess table of the
+  leisure park).
 - Before E05 the Map button is hidden and Nico cannot leave `street` and `home`.
 
 ### Interaction
@@ -172,7 +214,7 @@ An exit not listed here does not exist.
   no state. A few near misses answer a dedicated hint line instead (still without changing anything).
 - Lines are shown in the banner in the speaker's colour for max(2.5 s, 60 ms x number of characters). A tap on the
   banner goes to the next line, but not during the first second.
-- Cutscenes (CUT01 to CUT04) take control away until their end; a tap goes to the next line after one second.
+- Cutscenes (CUT01 to CUT10) take control away until their end; a tap goes to the next line after one second.
 
 ### Dialogues
 
@@ -187,8 +229,10 @@ An exit not listed here does not exist.
 
 - The Map button opens the map of Bruguières with one pin per unlocked place (a drawn, simplified map, not a real
   street plan). Tapping a pin shows the place name; tapping it again travels there (fade, 0.5 s).
-- Unlock order: `street` at start; the six other pins (`centre`, `lavoir`, `mediaOut`, `music`, `school`,
-  `church`) at E05. A newly unlocked pin blinks until visited.
+- Unlock order: `street` at start; six pins (`centre`, `lavoir`, `mediaOut`, `music`, `school`, `church`) at
+  E05; `park` and `bellevue` at E20; `stadium`, `bruyeres` and `xeraco` at E34. Twelve pins at the end. A newly
+  unlocked pin blinks until visited. Every place stays open for good: later chapters send Nico back to earlier
+  places.
 
 ### Puzzle chain
 
@@ -290,8 +334,11 @@ Other rules:
   tuning fork (`music`). Each can be taken, has its look line and one dedicated gag (given to a character or used
   on a thing); no event needs them.
 - No object can be lost: an object is consumed only by the step it serves, and every state can still reach E20.
-- No character is lured away twice in 0.1.0. In later chapters, a character who leaves a place twice needs two
-  different reasons, the second one unlocked later.
+- No character is lured away twice in chapter 1. In later chapters, a character who leaves a place twice needs
+  two different reasons, the second one announced from the start but unlocked later (Monsieur Niveau, chapter 2).
+- Amended on 2026-12-20 (second phone test): when the hanger and the magnet are combined before Nico has looked
+  under the wardrobe, the line of the magnet hook does not name the wardrobe (`line.hookVague`); once he has
+  looked under it, the line names it as before.
 
 ### Cutscenes
 
@@ -300,7 +347,13 @@ Other rules:
 | CUT01 | new game | 4 cards: the quiet town; the announcement of the Pognon Palace; the evening, a noise at Nico's door; « Quelqu'un a déposé quelque chose… » |
 | CUT02 | first entry in `centre` | Pognon's speech in front of his billboard, ending with his motto; Bernard nearly falls from the crate |
 | CUT03 | E10 | In front of the town hall, Pognon sees Nico leave with the plan and tells Bernard to follow « discrètement »; Bernard asks whether discretion counts as overtime |
-| CUT04 | E20 | Pognon, hidden behind a shelf: « Un sceau ? En or, j'espère ! »; a silhouette (Zoé) watches the scene from outside. End screen of the act with the « À suivre » card |
+| CUT04 | E20 | Pognon, hidden behind a shelf: « Un sceau ? En or, j'espère ! »; a silhouette (Zoé) watches the scene from outside. End screen of chapter 1 |
+| CUT05 | first entry in `park` | Pognon's stakes and ribbons are everywhere; a voice shouts « Échec et mat ! » although Gérard plays alone; in the reeds, someone takes notes |
+| CUT06 | E34 | On the island, Zoé arrives in a second pedal boat. On the shore, Pognon shouts in his golden megaphone that everything has a price. A paper plane lands in the boat: « Complexe sportif. Mallette. B. » End screen of chapter 2 |
+| CUT07 | E45 | At the media library, Archibald, Zoé and Bernard read the survey: the cavity under the lake is reached by an old gallery that starts under the lavoir. Zoé gives Nico a torch, without batteries. End screen of chapter 3 |
+| CUT08 | E50 | Pognon bursts into the chamber, grabs the copper bucket, reads its inscription and chokes: « Un seau ?! ». Archibald explains the copyist's mistake. Pognon leaves with the bucket: he will build anyway, tomorrow, at the village hall |
+| CUT09 | E51 | The deed is read aloud. Zoé hands Nico a petition sheet: the inhabitants must be heard too. End screen of chapter 4 |
+| CUT10 | E55 | The hall laughs, Pognon gives up the Pognon Palace and leaves with his bucket; Bernard resigns and will keep the accounts of the pedal boats; the lake at sunset. End of the game |
 
 ### Notebook
 
@@ -325,24 +378,245 @@ ends at E05.
 - Leaving the app or the phone going to sleep pauses the play time. « Continuer » resumes in the same place.
 - « Recommencer l'aventure » and « Nouvelle partie » delete the save after confirmation. Language, sound and
   statistics choices are kept.
-- The save carries a version number so that a later version can keep the progress of 0.1.0.
+- The save carries a version number so that a later version can keep the progress of 0.1.0. Version 0.2.0 reads
+  a save of 0.1.0 as it is: a game saved after E20 continues in chapter 2 with `park` and `bellevue` unlocked,
+  a game saved before E20 continues where it was.
 - An event's flag is saved when the event happens, before its cutscene. A cutscene or a chapter end screen that
   was not finished when the app was left is played again on « Continuer »; `puzzle_solved` and `chapter_complete`
   are still sent only once.
 
-### Later chapters (not in 0.1.0)
+### Chapter 2: Le secret du lac (E21 to E34, about 55 minutes)
 
-Agreed outline, specified in detail in later versions of this document:
+Added in 0.2.0. Starts at E20. Harder than chapter 1: a tool in three parts, a document in three pieces, a lead
+that needs the result of another one (the camera), a character to send away twice, a place of chapter 1 to go
+back to, and the chess problems. All the leads are open at the same time.
 
-2. Le secret du lac: leisure park, lake, chess table, Square Bellevue; chess problems against Gérard, who cheats;
-   Zoé's trust is earned with a proof; second fragment (chessboard).
-3. Dans les coulisses du Pognon Palace: sports complex in three scenes, school Les Bruyères, Xéraco village hall;
-   Bernard becomes an ally; third fragment (star).
-4. La chambre des trois gardiens: under the lake, the three fragments are the keys. The chamber shelters the
-   spring that feeds the lake and the lavoir; the archives did not say « Sceau » but « Seau ». Pognon leaves with a
-   bucket.
+| Id | Event | Needs | Result |
+|---|---|---|---|
+| E21 | Give the white queen to Gérard, who refuses to play with an incomplete set | white queen | Problem 1 is on the board |
+| E22 | Solve problem 1 (mate in one) | E21 | Gérard sulks and sets problem 2 |
+| E23 | Solve problem 2 (mate in one, with a tempting capture that does not mate) | E22 | Gérard sets problem 3, and cheats |
+| E24 | Slip a pebble (shore of `lake`) under a leg of Monsieur Niveau's tripod | pebble | His level is off: he goes to fetch the spare one in his van (he cannot be talked to while he is away). His case, left on the pontoon, can be opened: the survey report. He comes back as soon as the report is taken |
+| E25 | Give the survey report to Zoé | report | She trusts Nico: Pognon's team has found a cavity under the lake. She lends her instant camera |
+| E26 | Use the camera on the chess table while problem 3 is waiting for Nico's first move | E23, camera | A photo of the honest position |
+| E27 | Give that photo to Gérard | E26 | Caught, he stops adding his black rook |
+| E28 | Solve problem 3 (mate in two) | E27 | Gérard gives the third piece of an old photo of his grandfather and leaves the board free |
+| E29 | Give Loulou his keys back | keys | The kiosk opens (its kettle can be used) |
+| E30 | Tell Monsieur Niveau that the kiosk is open (dialogue topic) | E29, E24 and the report taken | He leaves for a coffee, for good: the pontoon is free and Loulou lends a pedal boat |
+| E31 | Assemble the three pieces of the old photo | the three pieces | The photo shows the chess table long ago, with four pieces standing on it |
+| E32 | Stand the four pieces on the board as on the photo | E28 | A compartment opens under the table: a brass pawn and the grandfather's note |
+| E33 | Put the brass pawn in the pawn-shaped hole of the carved stone of the island | E30, E32 | The squares of the stone can be pressed |
+| E34 | Press a knight's path from the square of the tower to the square of the star | E33 | The second fragment, engraved with a chessboard, and a sentence under it: « Le troisième attend son heure là où fleurissent les bruyères. »; CUT06; end of chapter 2 |
 
-Epilogue: the confrontation at the Xéraco village hall.
+Objects made of several parts, found in different places:
+
+- **The white queen** is under the duck on its nest (`lake`). The bag of seeds (bench of `chess`) used on the
+  duck makes it leave the nest for good; the queen can then be taken. Without the seeds the duck answers a
+  refusal line.
+- **The keys of Loulou** are in the magpie's nest, at the top of the lamp post of `bellevue` (Loulou tells that
+  a magpie stole them; looking at the lamp post shows a glint). They are reached with the **long rake**: the rake
+  (`bellevue`) tied with a striped ribbon (taken from a survey stake, `park`) to the window pole that Monsieur
+  Balai lends (`school`, a new dialogue topic from E20). Rake and ribbon, or pole and ribbon, combine first; the
+  third part gives the long rake. The rake alone and the pole alone on the lamp post answer their refusal lines
+  (too short; nothing to catch the ring); rake and pole without the ribbon answer that something must hold them
+  together. The long rake stays in the inventory after the keys.
+- **The old photo**: one piece is pinned on the map board of `park`; one is in a tin box inside the gardener's
+  hut of `bellevue`, reached through the half-open window with the rake, the rake tied with the ribbon or the
+  long rake (the pole alone slips on the box); the third is given by Gérard at E28. Two pieces combine into a
+  partial photo that shows only two or three of the four pieces.
+- **The instant camera** of Zoé is kept until the end of the game and serves again in chapter 3.
+
+The chess table:
+
+- The board has 8 by 8 squares, each at least 44x44 dp. The board view takes the full height of the screen: the
+  letters a to h and the numbers 1 to 8 are drawn by the UI inside the edge squares, and the lines of Gérard,
+  the tray and the close button are on the side. Rules implemented: the moves and captures of the six pieces,
+  check, checkmate; no castling, no en passant, no promotion (no problem needs them).
+- Problem view: Nico plays White. Touching a white piece marks the squares it may go to with a dot and an
+  outline (never by colour alone); touching a marked square plays the move.
+- Problems 1 and 2 are mates in one. The mating move fires the event; any other move gets a line of Gérard and
+  the position is set again. Problem 1 has exactly one mating move. Problem 2 has exactly one mating move and at
+  least one capture that does not mate.
+- Problem 3 is a mate in two: exactly one first move (the key) forces mate, no move mates at once. After the key
+  Black has at least one legal move, and whatever legal reply Black has, a mating move exists; the reply played
+  by the game is fixed in the data of the problem. A first move other than the key, or a second move that does
+  not mate, sets the position again.
+- Gérard cheats: between E23 and E27, each time the position is set it is the honest one until Nico's first
+  move; when Nico plays the key, Gérard cries « Oh ! Un héron ! » and Black's reply comes with one more black
+  rook on the board, with which no second move mates: every attempt ends with a line of Gérard and the position
+  is set again. Looking at the table after such an attempt says that this rook was not there a moment ago. The
+  camera photographs the honest position (E26) while it is on the board. From E27 the rook is no longer added.
+- Placing view (from E28): a tray holds a rook, a knight, a bishop and a queen; touching a piece of the tray then
+  a square stands it there, touching a standing piece takes it back. E32 fires when the rook is on h1, the knight
+  on f3, the bishop on c4 and the queen on d8, as on the old photo. It works even if the photo was not assembled.
+- Gérard explains, in a dialogue topic available from E21, what a checkmate is and how the knight moves.
+
+The carved stone of the island: 5 by 5 squares, a tower engraved on the corner square a1 and a star on the centre
+square c3 (four knight moves away at least). After E33, pressing a square that is one knight move away from the
+current square (the tower at first) keeps it pressed and makes it the current square; any other square releases
+them all with a funny line. Any knight's path that ends on the star fires E34. It works even if the note was not
+read.
+
+Clues to cross (chapter 2):
+
+- The queen: Gérard says his white queen vanished the day the surveyors walked along the shore; looking at the
+  nest of `lake` shows something white and carved under the duck. Looking at the bag of seeds says that Gérard
+  feeds every bird of the park with it.
+- Zoé says she will only talk to someone who brings a proof of what Pognon's team is doing to the lake, and
+  that the surveyor never lets go of his case. Looking at the case says it holds his report.
+- The cheat: the look line of the table after a rigged attempt (the rook that was not there) and Zoé's line
+  when she lends the camera (« Une photo, ça ne ment pas. ») point to the photo as the proof.
+- The pole: the refusal line of the rake alone on the lamp post says that only a window cleaner's pole would be
+  long enough, « comme celle du gardien de l'école »; Monsieur Balai's topic is available from E20.
+- The position: the photo (three places) gives the four squares; the grandfather's saying, told by Gérard at
+  E28, says the table opens for whoever stands the pieces « comme sur la photo de mon grand-père ».
+- The knight's path: the grandfather's note (compartment) names the knight, the tower and the star; Gérard's
+  topic explains how the knight moves; the stone shows the two symbols.
+
+Other rules:
+
+- Entering `park` for the first time plays CUT05, once.
+- Monsieur Niveau leaves his post twice, for two reasons (second-exit rule). From the start his dialogue gives
+  both: a level that is off by a millimetre forces him to fetch the spare one in the van, and he only takes a
+  break for a coffee once his measurements are finished, but the kiosk is closed anyway. The coffee topic
+  appears when the kiosk is open (E29) and he accepts it only after his first exit, once the report is taken
+  (before, he answers that his measurements are not finished). After his first exit he keeps the spare level in
+  his pocket: a second pebble answers a refusal line.
+- The pedal boat of `lake` leads to `island` only after E30; before, the pontoon is closed by Niveau's tripod.
+- Decoys of chapter 2 (four): the pine cone (`chess`), the lifebuoy (`lake`), the lost glove (`bellevue`), the
+  ice-cream stick (`park`). Same rules as the decoys of chapter 1.
+- The lime blossom of `bellevue` and the golden megaphone of `stadium` can be taken as soon as their place is
+  open; they serve in chapters 3 and 4.
+
+### Chapter 3: Dans les coulisses du Pognon Palace (E35 to E45, about 55 minutes)
+
+Starts at E34. Harder than chapter 2: a code whose three digits come from three places and whose order comes
+from a fourth one, two tools of earlier chapters used in a new way (the soapy brush, the camera), an object in
+three parts whose parts are in places of chapters 1 and 2, and a chain of four exchanges.
+
+| Id | Event | Needs | Result |
+|---|---|---|---|
+| E35 | Give a hot lime-blossom tea to Bernard, who hiccups too much to speak | tea | He calms down and confesses: he sent the envelope. He gives his staff badge and says how the code of the briefcase is made |
+| E36 | Give her whistle back to Madame Sifflet | whistle | She gives the key of the electrical cabinet of the gym, where the spare fuses are |
+| E37 | Put a fuse in the electrical box of the stadium | fuse | The scoreboard lights up: « Bruguières 7 - 0 Visiteurs (match sponsorisé) »; the microphone of the stadium works; M. Gazon, delighted, gives back the long metal hand he used as a stake for his tomatoes |
+| E38 | Throw a ball at the hoop from the right floor mark | ball | The key caught in the net falls: the key of the trophy cabinet |
+| E39 | Use the soapy brush on the sticker « Sponsor officiel » of the Pognon cup | E38, soapy brush | The engraving under the sticker: « Coupe gagnée avec 4 paniers d'avance. Arbitre : M. Pognon » |
+| E40 | Touch the six belts of the rack in the order of the grades | - | Maître Tatami, moved, takes down the framed diploma: « Ceinture noire obtenue en 2 jours. Paiement comptant. » |
+| E41 | Use the camera on the dark display window of `xeraco` | camera | The flash lights the old register; the photo shows its page: the bell of the new school rang for the first time at twenty to four |
+| E42 | With its minute hand back on the clock of `bruyeres`, set the clock at twenty to four | minute hand | The pillar opens: the third fragment, engraved with a star |
+| E43 | Use the microphone of the stadium | E37 | The announcement asks the owner of the golden limousine to move it: Pognon runs away from the stage door for good |
+| E44 | Open Pognon's briefcase with 742 | - | The dossier: the survey that shows the spring under the lake, and the sale plans |
+| E45 | Give the dossier to Archibald while holding the three fragments | E44, E42 | CUT07; the torch; end of chapter 3 |
+
+Objects made of several parts, found in different places:
+
+- **The hot lime-blossom tea**: Gérard lends his empty thermos (`chess`, a dialogue topic from E34); the thermos
+  is filled with hot water at the kettle of Loulou's kiosk (`park`, open since E29); the lime blossom is picked
+  on the lime tree of `bellevue`. Hot thermos and lime blossom give the tea. The empty thermos, the thermos of
+  plain hot water and the blossom alone, given to Bernard, answer their refusal lines. Clues: Bernard manages
+  to say, between two hiccups, that only a very hot lime-blossom tea ever stopped them; the look line of the
+  lime tree names it; Loulou says he has a kettle but nothing to carry hot water in; the look line of Gérard's
+  thermos says it is empty and that he lends it to nobody (his topic of E34 makes an exception).
+- **The whistle** is buried in the sandpit of the stadium (Madame Sifflet lost it there while measuring a jump);
+  the sand rake, used on the sandpit, brings it up.
+- **The fuse**: the key given at E36 opens the electrical cabinet of the gym, where a fuse can be taken.
+- **The cup**: the key that falls at E38 opens the trophy cabinet; the Pognon cup stays in the cabinet and is
+  cleaned there. The brush is still soapy from chapter 1 (the soap does not wear off).
+- **The stage door** of `xeraco` opens with Bernard's badge, once Pognon has left (E43). Before E43 Pognon
+  stands in front of it; before the badge, the reader answers a refusal line.
+
+Clues to cross:
+
+- Code 742: Bernard says the code is made of « ses trois victoires, dans l'ordre où il les a achetées : le
+  stade, le gymnase, le dojo ». The stadium digit is the score of the scoreboard (7), the gym digit is the
+  lead engraved on the cup (4), the dojo digit is the number of days of the diploma (2). The briefcase opens
+  with 742 at any time once the dressing room is reached.
+- Hoop: Madame Sifflet's tactics sheet, pinned in the stand of the stadium, shows three arcs that start from a
+  triangle, a square and a circle; only the arc of the square ends in the hoop. The three floor marks of the
+  gym have these shapes. A ball thrown from another mark bounces on the rim, with a funny line, and comes back
+  to the inventory. It works even if the sheet was not seen.
+- Belts: each belt carries a tag with a drawn symbol, and its look line names the symbol. The old board of
+  grades of the dojo shows the symbols of grades 2 to 5 in order; the first and the last have worn away, and
+  Madame Sifflet, a former judoka, says which they are in a dialogue topic (`gym`). The touches are judged as a
+  sliding window of six. It works even if the board was not read.
+- Clock: the sentence of the island sends to Les Bruyères, « là où fleurissent les bruyères », where the plaque
+  says that the hour of the first bell is kept in the register of the village hall. The clock view has an hour
+  hand and, once the metal hand is back, a minute hand; each touch moves a hand by one step (twelve steps
+  each). E42 fires when they show twenty to four. Without the minute hand the view answers that a hand is
+  missing.
+- Microphone: Pognon boasts about his golden limousine parked in front of the village hall (dialogue topic).
+  The microphone works as soon as the power is back, even if the topic was not heard.
+
+Other rules:
+
+- Decoys of chapter 3 (four): the traffic cone (`stadium`), the pot of resin (`gym`), the judo flyer (`dojo`),
+  the golden pen (`xeraco`).
+- Giving the dossier to Archibald without the star fragment: he asks for the third guardian first; nothing is
+  consumed. The fragments are never consumed before chapter 4. At E45 Archibald reads the dossier and hands it
+  back: it stays in the inventory until the end of the game.
+- E39, E40 and E41 give information only: the briefcase opens with 742 and the clock fires at twenty to four
+  even if they did not happen.
+
+### Chapter 4: La chambre des trois gardiens (E46 to E51, about 35 minutes)
+
+Starts at E45. The hardest chapter: nothing new is explained. Every lock asks for something learnt in an earlier
+chapter, the clues are in the notebook, and two objects of chapter 1 turn out to be the keys of the ending.
+
+| Id | Event | Needs | Result |
+|---|---|---|---|
+| E46 | Combine the golden megaphone with the torch | megaphone, torch | The batteries of the megaphone light the torch (the megaphone stays, mute); the passage under the lavoir can be entered |
+| E47 | Turn the three valves of the gallery in the right order: chessboard, star, tower | E46 | The water of the passage goes down: the door of the three guardians can be reached |
+| E48 | Put the three fragments in their sockets | the three fragments | The three rings can be turned |
+| E49 | Set the three rings: the bells (large, small, medium), the chess piece (the knight), the hour (twenty to four) | E48 | The door opens |
+| E50 | Stand Monsieur Balai's bucket of soapy water on the pedestal in place of the copper bucket | bucket of soapy water | Nico holds the copper bucket, engraved « Seau de Bruguières », for a second: CUT08, in which Pognon takes it. The copper bucket never enters the inventory |
+| E51 | Use the magnifying glass on the inscription at the base of the pedestal | E50 | A lead tube hidden in the base: the old deed that gives the spring, the lake and its shores to all the inhabitants, for ever; CUT09; the petition sheet; end of chapter 4 |
+
+Rules:
+
+- The gallery is dark: without the lit torch, the passage of the lavoir answers a refusal line. The torch
+  without batteries and the megaphone alone answer their own lines. Clues: the look line of the torch says it
+  takes two big round batteries; the look line of the megaphone says it weighs a ton, « rien que les piles ».
+- Valves: two sentences give the order. « La tour ferme toujours la marche. » is engraved at the entrance;
+  « L'étoile suit toujours le damier. » is worn on the far wall and can only be read with the magnifying glass.
+  E47 fires when three turns in a row are chessboard, star, tower. A third turn that does not complete the
+  order makes the water rise: Nico is back at the entrance of the gallery, with a funny line, the count of
+  turns starts again from zero and nothing is lost.
+- Sockets: each socket carries the worn outline of its symbol. A fragment offered to the wrong socket is
+  refused and stays in the inventory.
+- Rings: each ring keeps its setting when the view is left. The setting of the first is the last three bells
+  touched, among three bells of three sizes; the second turns between the six chess pieces; the third is a
+  small clock with two hands, as at Les Bruyères. E49 fires
+  when the three are right and the fragments are in place. Nothing in the chamber repeats the answers: they are
+  the bell order of chapter 1, the piece that « connaît le chemin » of chapter 2 and the hour of chapter 3, all
+  kept in the Indices tab as the raw clues seen.
+- Pedestal: taking the copper bucket makes the gate of the spring start to close; Nico puts the bucket back at
+  once, with a line that says the pedestal feels the weight, and nothing changes. Since E16 the bucket of
+  Monsieur Balai is full of soapy water and can no longer be emptied: it is the right weight. Any other object
+  offered to the pedestal is refused as too light. The bucket of Monsieur Balai is the one whose look line said
+  `line.bucket` in chapter 1.
+- The whole town stays open during chapter 4 (the megaphone is at the stadium).
+
+### Epilogue: Le dernier coup de Pognon (E52 to E55, about 15 minutes)
+
+Starts at E51. A farewell tour of the town, then the confrontation. Easy on purpose.
+
+| Id | Event | Needs | Result |
+|---|---|---|---|
+| E52 | Collect five signatures on the petition | petition | The petition is complete |
+| E53 | In the hall, answer Pognon's first claim (« Ce terrain est parfait pour construire. ») with the dossier | dossier | The survey: without its spring the lake would empty |
+| E54 | Answer his second claim (« Le parc n'appartient à personne. ») with the deed | E53, deed | The deed is read to the hall |
+| E55 | Answer his third claim (« Les habitants en rêvent ! ») with the complete petition | E54, E52 | CUT10; end of the game |
+
+Rules:
+
+- Eight characters can sign, each through a dialogue topic available from E51: the baker, Monsieur Bémol,
+  Monsieur Balai, Gérard, Loulou, Madame Sifflet, Maître Tatami and Monsieur Gazon. Each signs once, with a line
+  of his or her own. E52 fires at the fifth signature; the others can still sign. (Madame Tampon has not come
+  back from her break.)
+- The main doors of `xeraco` open at E51. In the hall Pognon states one claim at a time. An object that does
+  not answer the current claim gets a line of Pognon and stays in the inventory; the petition with fewer than
+  five signatures answers that signatures are missing.
+- After E55, « Continuer » returns to the town with every place open.
 
 ## Look, sound and feel
 
@@ -350,7 +624,9 @@ Epilogue: the confrontation at the Xéraco village hall.
   his in loud gold and purple.
 - Retro pixel font drawn by the UI, with all French accents.
 - Sound effects only, no music: steps, item taken, door, drawer, piano notes (seven pitches), bells (three
-  pitches), padlock, water, success jingle of under 2 seconds. Sound can be switched off in the settings.
+  pitches), padlock, water, success jingle of under 2 seconds. From chapter 2: a chess piece put down, the
+  shutter of the camera, a whistle, a ball on the rim, a valve, the murmur of the hall. Sound can be switched
+  off in the settings.
 - No haptics. No spoken audio. No image contains text: all text is drawn by the UI.
 
 ## Telemetry events
@@ -361,11 +637,13 @@ Only events listed here may be sent (after consent). Params: numbers, booleans o
 |---|---|---|---|
 | game_start | a new game starts | - | Chapter funnel |
 | tutorial_complete | E05 | play_s | Tutorial completion |
-| puzzle_solved | each event E01 to E20 | puzzle (enum e01 … e20), chapter (1), play_s, since_prev_s | Blocking puzzles, Chapter funnel |
-| chapter_complete | E20 | chapter (1), play_s | Chapter funnel, Play time per chapter |
+| puzzle_solved | each event E01 to E55 | puzzle (enum e01 … e55), chapter (1 to 5; 5 is the epilogue), play_s, since_prev_s | Blocking puzzles, Chapter funnel |
+| chapter_complete | E20, E34, E45, E51, E55 | chapter (1 to 5), play_s, chapter_s | Chapter funnel, Play time per chapter |
 
 `play_s` is the play time since the start of the game, in seconds; `since_prev_s` is the play time since the
-previous solved event.
+previous solved event; `chapter_s` is the play time of the chapter alone (since the previous chapter end).
+An event is sent at most once, when it happens. E13, E31, E39, E40 and E41 give information only and are needed
+by no later event: a player may finish without them.
 
 ## KPIs
 
@@ -373,9 +651,9 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 
 | KPI | Type | Target | Source |
 |---|---|---|---|
-| Chapter funnel (game_start -> tutorial -> chapter 1) | business | >= 60% finish the tutorial, >= 40% finish chapter 1 | `chapter_complete` by `chapter` / `game_start` |
-| Play time per chapter | business | chapter 1: 30 to 60 min (median) | `chapter_complete.play_s` |
-| Blocking puzzles | business | no puzzle loses more than 20% of the players who reached it (reached = `puzzle_solved` sent for every event it needs; the optional E13 is excluded); median `since_prev_s` < 10 min | `puzzle_solved` by `puzzle` |
+| Chapter funnel (game_start -> tutorial -> chapters 1 to 5) | business | >= 60% finish the tutorial, >= 40% finish chapter 1, >= 20% finish the game | `chapter_complete` by `chapter` / `game_start` |
+| Play time per chapter | business | medians: chapter 1: 30 to 60 min; chapter 2: 40 to 75 min; chapter 3: 40 to 75 min; chapter 4: 25 to 45 min; epilogue: 10 to 20 min | `chapter_complete.chapter_s` |
+| Blocking puzzles | business | no puzzle loses more than 20% of the players who reached it (reached = `puzzle_solved` sent for every event it needs; the information events E13, E31, E39, E40 and E41 are excluded); median `since_prev_s` < 10 min | `puzzle_solved` by `puzzle` |
 | Tutorial completion | business | >= 85% of `game_start` | `tutorial_complete` |
 | D1 / D7 retention | business | D1 >= 30%, D7 >= 10% | Analytics > Retention |
 | Crash-free users | technical | >= 99% | Crashlytics |
@@ -389,9 +667,10 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 - Android: minSdk from the stack defaults; landscape only.
 - Privacy: opt-in telemetry, no personal data, AD_ID permission removed. The user's photos are never committed.
 - Content safety for a public game: only public places keep their real names (Bruguières, the town hall, the
-  lavoir, the media library, the music school, the school Les 4 Saisons, the church); shops are generic; no real
-  person, shop sign or trademark appears.
-- Every state reachable by playing can still reach the end of the act (proved by a solver in the tests).
+  lavoir, the media library, the music school, the school Les 4 Saisons, the church, the leisure park and its
+  lake, Square Bellevue, the sports complex, the school Les Bruyères, the Xéraco village hall); shops and the
+  kiosk are generic; no real person, shop sign, club name or trademark appears.
+- Every state reachable by playing can still reach the end of the game (proved by a solver in the tests).
 
 ## Acceptance criteria
 
@@ -453,7 +732,8 @@ Dialogues, map, notebook
 - AC-23 [unit] Given any dialogue and any sequence of choices, then no flag is lost and every clue topic stays
   available.
 - AC-24 [unit] Given the events done, then the unlocked pins are exactly: `street` at start, plus `centre`,
-  `lavoir`, `mediaOut`, `music`, `school` and `church` from E05; the Map button is hidden before E05.
+  `lavoir`, `mediaOut`, `music`, `school` and `church` from E05, plus `park` and `bellevue` from E20, plus
+  `stadium`, `bruyeres` and `xeraco` from E34; the Map button is hidden before E05.
 - AC-25 [e2e] Given the map, when the player taps an unlocked pin twice, then Nico is in that place.
 - AC-26 [unit] Given the state, then the Objectifs tab lists the open objectives and strikes through the done
   ones; the Indices tab lists exactly the clues already seen.
@@ -471,7 +751,9 @@ Tutorial
 - AC-30 [unit] E02 to E04: hanger + magnet give the magnet hook; the hook under the wardrobe gives the chest key
   and stays in the inventory; the key opens the chest and gives the magnifying glass and the compass. Each step
   fails without its needs and changes nothing: the hanger alone or the magnet alone under the wardrobe answers its
-  own hint line, any other wrong use or combination a generic line.
+  own hint line, any other wrong use or combination a generic line. Combining hanger and magnet before Nico has
+  looked under the wardrobe answers `line.hookVague`, which does not name the wardrobe; after that look, the
+  line that names it.
 - AC-31 [unit] E05: the magnifying glass on the photo reveals the stamp B-12, shows the Map button and unlocks the
   six other pins.
 
@@ -514,10 +796,11 @@ The open town
   answers the matching line and nothing is consumed.
 - AC-44 [unit] After E05, the leads (E06 to E10, E11 and E12, E13, E14, E15, E16, E17 and E18) can be followed in
   every order allowed by their needs, and each such order reaches E20.
-- AC-45 [unit] A solver over the player's actions proves that from every reachable state the end of the act is
-  reachable.
-- AC-46 [e2e] Given a new game, when the scripted walkthrough is played to its end, then the end screen shows the
-  « À suivre » card and a play time, and « Continuer » afterwards returns to the game with every place still open.
+- AC-45 [unit] A solver over the player's actions proves that from every reachable state the end of the game
+  (E55) is reachable.
+- AC-46 [e2e] Given a new game, when the scripted walkthrough is played to its end (E55), then each chapter end
+  screen was shown with its « À suivre » card and the play time of its chapter, the last screen shows « Fin »
+  and the total play time, and « Continuer » afterwards returns to the game with the twelve pins on the map.
 - AC-56 [unit] The six decoys (flower pot, flyer, stale baguette, ink pad, chess pawn, tuning fork) can be taken,
   each has a look line and one dedicated gag line, no rule that changes the state uses them and the scripted
   solution never takes them.
@@ -525,6 +808,93 @@ The open town
   notebook shows at least 5 open objectives at the same time.
 - AC-47 [unit] In English, the note names said by Nico and the poster use the letters C to B, the key stickers are
   the same stave drawings as in French, and the padlock code is still 5316.
+
+Chapters 2 to 4 and the epilogue (0.2.0)
+
+- AC-58 [unit] A save written by version 0.1.0 is read by 0.2.0 without loss: saved after E20 it continues with
+  `park` and `bellevue` unlocked and the objectives of chapter 2 open; saved before E20 it continues unchanged.
+- AC-59 [unit] The chess rules: for every piece the legal moves and captures are right, a move that leaves the
+  own king in check is not legal, and check and checkmate are detected. Problem 1 has exactly one mating move;
+  problem 2 exactly one mating move and at least one capture that does not mate; problem 3 no mate in one and
+  exactly one first move after which Black has at least one legal move and every legal reply of Black allows a
+  mate, the reply played being the one fixed in the data; with Gérard's extra rook added to that reply, no
+  second move mates.
+- AC-60 [unit] Every square of the chessboard and of the carved stone is at least 44x44 dp on a 360 dp-high
+  screen (the board takes the full height, its coordinates drawn inside the edge squares), and the squares a
+  touched piece may go to carry a mark that does not depend on colour.
+- AC-61 [unit] E21 to E23: the first entry in `park` plays CUT05, once; without the seeds the duck keeps the
+  queen; the seeds free the nest for good; the queen given to Gérard opens problem 1; the mating move of
+  problems 1 and 2 fires E22 and E23, any other move sets the position again and changes nothing else.
+- AC-62 [unit] E24 and E25: the pebble sends Niveau away (he cannot be talked to) and makes the report
+  takeable; he is back once the report is taken, and a second pebble is refused; the report given to Zoé gives
+  the camera and its clue.
+- AC-63 [unit] E26 to E28: between E23 and E27 the position set is the honest one, the rook comes with Black's
+  reply to the key and the problem cannot be won; the camera on the table gives the photo of the honest
+  position only between E23 and E27; the photo given to Gérard stops the rook; the mate in two fires E28, gives
+  the third piece of the old photo and frees the board.
+- AC-64 [unit] E29 and E30: rake, ribbon and pole give the long rake in any order of combination; the rake
+  alone, the pole alone and rake with pole without ribbon answer their refusal lines; the long rake on the lamp
+  post gives the keys and stays in the inventory; the keys given to Loulou open the kiosk. Niveau's coffee
+  topic appears at E29; before E24 and the report taken he answers that his measurements are not finished and
+  stays; after, he leaves for good and the pedal boat is open. His two exits have two different reasons, both
+  told by his dialogue from the start (second-exit rule).
+- AC-65 [unit] E31 and E32: two pieces give a partial photo, the third the whole photo; the hut's piece is
+  reached with the rake, the rake tied with the ribbon or the long rake, and not with the pole alone; E32 fires
+  when rook, knight, bishop and queen stand on h1, f3, c4 and d8 and for no other placing, from E28 on, with or
+  without the photo.
+- AC-66 [unit] E33 and E34: before the brass pawn the stone answers a refusal line; then every knight's path
+  from a1 that ends on c3 fires E34, and a press that is not a knight move releases every square. E34 gives the
+  chessboard fragment, plays CUT06, ends chapter 2 and unlocks `stadium`, `bruyeres` and `xeraco`.
+- AC-67 [unit] E35: empty thermos, hot water and lime blossom give the tea; each incomplete version is refused
+  by Bernard with its own line; the tea gives the badge and the clue of the code's order.
+- AC-68 [unit] E36 and E37: the sand rake on the sandpit gives the whistle; the whistle gives the key of the
+  electrical cabinet, which gives a fuse; the fuse in the box of the stadium lights the scoreboard, powers the
+  microphone and gives the minute hand. Before E37 the scoreboard and the microphone answer that there is no
+  power.
+- AC-69 [unit] E38 and E39: a ball thrown from the square mark drops the key, from the two other marks it
+  comes back with a refusal line; the key opens the trophy cabinet; the soapy brush on the sticker shows the
+  engraving, a dry or wet brush is refused.
+- AC-70 [unit] E40: the diploma is shown when the last six belts touched are in the order of the grades, and
+  for no other order.
+- AC-71 [unit] E41 and E42: the camera on the display window gives the photo of the register page; without the
+  minute hand the clock answers that a hand is missing; with it, the fragment is given once, when the hands show
+  twenty to four, and for no other setting.
+- AC-72 [unit] E43 to E45: the microphone sends Pognon away only once the power is back; the stage door needs
+  the badge and Pognon gone; the briefcase opens with 742 only; the dossier given to Archibald with the three
+  fragments plays CUT07, gives the torch and ends chapter 3, and the dossier stays in the inventory; without
+  the star fragment he asks for it and nothing is consumed.
+- AC-73 [unit] E46 and E47: megaphone and torch give the lit torch and keep the megaphone; without the lit torch
+  the passage is refused; the valves fire E47 when three turns in a row are chessboard, star, tower; any other
+  third turn sends Nico back to the entrance of the gallery, starts the count again and changes nothing else
+  (star, chessboard, star, tower does not fire: the failed third turn cleared the sequence).
+- AC-74 [unit] E48 and E49: a fragment is accepted by its own socket only; the rings cannot be turned before
+  E48; each ring keeps its setting when the view is left; E49 fires when the last three bells touched are
+  large, small, medium, the second ring shows the knight and the third twenty to four, and for no other setting.
+- AC-75 [unit] E50 and E51: taking the copper bucket changes nothing; any object other than the bucket of soapy
+  water is refused by the pedestal; the bucket of soapy water is left on it and CUT08 plays, the copper bucket
+  never entering the inventory; then the magnifying glass on the base gives the deed, plays CUT09, gives the
+  petition and ends chapter 4.
+- AC-76 [unit] E52 to E55: each of the eight characters signs once; E52 fires at the fifth signature; in the
+  hall the dossier, the deed and the complete petition answer the three claims in that order; any other object,
+  and the petition with fewer than five signatures, is refused with a line and kept; E55 plays CUT10 and ends
+  the game.
+- AC-77 [unit] The eight decoys of chapters 2 and 3 follow the rules of AC-56. The lime blossom and the
+  megaphone are not decoys: the scripted solution uses them.
+- AC-78 [unit] In each chapter the leads can be followed in every order allowed by their needs, and each such
+  order reaches the end of the chapter.
+- AC-79 [unit] For every event E21 to E55, each piece of information it needs and each item it needs is given,
+  named or shown by a hotspot, item, document or dialogue topic reachable before it.
+- AC-80 [unit] No notebook text contains a solution of chapters 2 to 4: the code 742, the hour, the squares of
+  the four pieces, the knight's path, the order of the belts and of the valves and the settings of the rings
+  appear in no objective, and in the Indices tab only as the raw clues seen in the game.
+- AC-81 [unit] `chapter_complete` is sent once at E20, E34, E45, E51 and E55 with chapters 1 to 5, its `play_s`
+  and the `chapter_s` of that chapter alone; each event E21 to E55 sends `puzzle_solved` at most once, when it
+  happens, with its chapter. The chapter end screen shows the time of the chapter, the end screen the total.
+- AC-82 [unit] Both languages have every text of chapters 2 to 4 and of the epilogue; in English the final
+  joke is about a seal and a pail, the bucket is engraved « The Pail of Bruguières », and every code, hour and
+  order is the same as in French.
+- AC-83 [manual] A player who finished chapter 1 finishes chapters 2, 3 and 4 and the epilogue, finds each
+  chapter harder than the one before, and enjoys it.
 
 About, content, quality
 
@@ -549,8 +919,9 @@ About, content, quality
 Key player-facing strings, exact text in every language (French tone: tu). The full dialogue lines live in the
 content files under the same rule (every key in both languages). Final app name: « Secret du Lac » in French and
 in English. No image with text and no spoken audio. French typography: in the app's dictionaries and content
-files, no-break spaces stand before `: ; ! ?` and inside « » (the table below shows normal spaces for readability). The final pun of chapter 5 (« Sceau » / « Seau ») only works in
-French: the English version will have its own joke, written with that chapter.
+files, no-break spaces stand before `: ; ! ?` and inside « » (the table below shows normal spaces for readability). The final pun of chapter 4 (« Sceau » / « Seau ») only works in
+French: the English version has its own joke on the same idea (a seal that turns out to be a pail, because of
+the dreadful handwriting of the clerk who copied the archives).
 
 | Key | fr | en |
 |---|---|---|
@@ -585,7 +956,50 @@ French: the English version will have its own joke, written with that chapter.
 | dialogue.bye | Au revoir. | Goodbye. |
 | chapter.1.title | Chapitre 1 : L'enveloppe mystérieuse | Chapter 1: The mysterious envelope |
 | chapter.time | Temps de jeu : {time} | Play time: {time} |
-| chapter.toBeContinued | À suivre… Le chapitre 2 arrive bientôt : rendez-vous à la table d'échecs du lac. | To be continued… Chapter 2 is coming soon: see you at the chess table by the lake. |
+| chapter.toBeContinued | À suivre… | To be continued… |
+| chapter.1.next | La suite t'attend au parc de loisirs : rendez-vous à la table d'échecs. | The story goes on at the leisure park: see you at the chess table. |
+| chapter.2.next | La suite t'attend au complexe sportif. | The story goes on at the sports complex. |
+| chapter.3.next | La suite t'attend au lavoir, là où tout a commencé. | The story goes on at the lavoir, where it all began. |
+| chapter.4.next | Il reste une chose à faire : arrêter Pognon à la salle des fêtes. | One thing is left to do: stop Pognon at the village hall. |
+| chapter.2.title | Chapitre 2 : Le secret du lac | Chapter 2: The secret of the lake |
+| chapter.3.title | Chapitre 3 : Dans les coulisses du Pognon Palace | Chapter 3: Behind the scenes of the Pognon Palace |
+| chapter.4.title | Chapitre 4 : La chambre des trois gardiens | Chapter 4: The chamber of the three guardians |
+| chapter.5.title | Épilogue : Le dernier coup de Pognon | Epilogue: Pognon's last move |
+| end.title | Fin | The end |
+| end.total | Temps de jeu total : {time} | Total play time: {time} |
+| end.thanks | Merci d'avoir joué ! Le lac de Bruguières te dit merci. | Thank you for playing! The lake of Bruguières thanks you. |
+| place.park | Parc de loisirs | Leisure park |
+| place.chess | La table d'échecs | The chess table |
+| place.lake | Le lac | The lake |
+| place.island | L'île du lac | The island of the lake |
+| place.bellevue | Square Bellevue | Square Bellevue |
+| place.stadium | Complexe sportif | Sports complex |
+| place.gym | Le gymnase | The gym |
+| place.dojo | Le dojo | The dojo |
+| place.bruyeres | École Les Bruyères | Les Bruyères school |
+| place.xeraco | Salle des fêtes Xéraco | Xéraco village hall |
+| place.backroom | La loge | The dressing room |
+| place.gallery | La galerie | The gallery |
+| place.guardians | La porte des trois gardiens | The door of the three guardians |
+| place.chamber | La chambre des trois gardiens | The chamber of the three guardians |
+| place.hall | Dans la salle des fêtes | Inside the village hall |
+| line.hookVague | Un crochet aimanté. Ça finira bien par attraper quelque chose. | A magnet hook. It is bound to catch something sooner or later. |
+| chess.note | Le deuxième gardien dort sur l'île. Le cavalier connaît le chemin, de la tour jusqu'à l'étoile. | The second guardian sleeps on the island. The knight knows the way, from the tower to the star. |
+| island.sentence | Le troisième attend son heure là où fleurissent les bruyères. | The third one bides its time where the heather blooms. |
+| register.line | La cloche de la nouvelle école sonna pour la première fois à quatre heures moins vingt. | The bell of the new school rang for the first time at twenty to four. |
+| bernard.code | Trois chiffres : ses trois victoires, dans l'ordre où il les a achetées. Le stade, le gymnase, le dojo. | Three digits: his three victories, in the order he bought them. The stadium, the gym, the dojo. |
+| gallery.sentence.a | La tour ferme toujours la marche. | The tower always brings up the rear. |
+| gallery.sentence.b | L'étoile suit toujours le damier. | The star always follows the chessboard. |
+| chamber.bucket | Seau de Bruguières | The Pail of Bruguières |
+| cut08.pognon | Un seau ?! J'ai remué ciel et terre pour un SEAU ? | A pail?! I moved heaven and earth for a PAIL? |
+| cut08.archibald | Le copiste des archives avait une écriture épouvantable. Ce n'était pas « Sceau »… c'était « Seau ». | The clerk who copied the archives had dreadful handwriting. It never said "Seal"… it said "Pail". |
+| deed.text | La source, le lac et ses rives appartiennent à tous les habitants de Bruguières, pour toujours. | The spring, the lake and its shores belong to all the people of Bruguières, for ever. |
+| claim.1 | Ce terrain est parfait pour construire. | This land is perfect for building. |
+| claim.2 | Le parc n'appartient à personne. | The park belongs to nobody. |
+| claim.3 | Les habitants en rêvent ! | The inhabitants dream of it! |
+| goal.gerard | Battre Gérard aux échecs | Beat Gérard at chess |
+| goal.briefcase | Trouver le code de la mallette de Pognon | Find the code of Pognon's briefcase |
+| goal.petition | Réunir cinq signatures pour sauver le lac | Collect five signatures to save the lake |
 | place.street | Devant chez Nico | Outside Nico's house |
 | place.centre | Centre-ville | Town centre |
 | place.lavoir | Le lavoir | The lavoir (old wash house) |
@@ -614,8 +1028,8 @@ French: the English version will have its own joke, written with that chapter.
 
 ## Out of scope
 
-- Chapters 3, 4 and 5 and the epilogue (leisure park, lake, chess problems, Square Bellevue, sports complex, school
-  Les Bruyères, Xéraco village hall, the chamber under the lake): later versions.
+- A full chess game against the phone (only the three problems exist), a chess clock, promotion, castling.
+- New chapters after the epilogue.
 - Hint system, music, recorded voices, haptics.
 - GPS, on-site play, any link with the player's real position.
 - Accounts, ads, purchases, online leaderboard, cloud save, several save slots.
