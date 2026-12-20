@@ -16,9 +16,12 @@ const longPress = (id: string) => `- longPressOn:\n    id: "${id}"`;
 const waitFor = (id: string, timeout = 20000) => `- extendedWaitUntil:\n    visible:\n      id: "${id}"\n    timeout: ${timeout}`;
 const shot = (name: string) => `- takeScreenshot: ${name}`;
 const calm = () => waitFor('scene-calm');
-// Lines are being said (after a walk, or in a cutscene): tap the banner until all is calm. A tap in the first second
-// of a line is ignored by the game, the loop simply taps again.
-const readLines = () => '- repeat:\n    while:\n      notVisible:\n        id: "scene-calm"\n    commands:\n      - tapOn:\n          id: "line-banner"\n          optional: true';
+// Lines are being said (after a walk, or in a cutscene): tap until all is calm. While a line shows, the whole
+// screen passes to the next one (a tap in the first second of a line is ignored by the game, the loop taps again).
+// The tap aims at the bottom edge of the screen, under the inventory slots, where a tap does nothing once the line is
+// gone: aimed at the banner, a tap that arrives just after the line has ended selects the item under it.
+const NEUTRAL_POINT = '50%,99%';
+const readLines = () => `- repeat:\n    while:\n      notVisible:\n        id: "scene-calm"\n    commands:\n      - tapOn:\n          point: "${NEUTRAL_POINT}"`;
 
 // Views that stay open while the player works on them, and the action that belongs to each.
 const MECHANISMS: Partial<Record<Action['type'], ViewId>> = { drawer: 'cabinet', pianoKey: 'piano', padlock: 'padlock', rope: 'ropes' };

@@ -53,8 +53,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - takeScreenshot: walk-01-envelope
 - longPressOn:
     id: "inv-envelope"
@@ -64,8 +63,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "hs-street.stepladder"
 - tapOn:
@@ -76,8 +74,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "exit-street.door"
 - extendedWaitUntil:
@@ -94,8 +91,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "hs-home.magnet"
 - tapOn:
@@ -106,8 +102,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "inv-hanger"
 - extendedWaitUntil:
@@ -122,8 +117,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "inv-hook"
 - extendedWaitUntil:
@@ -138,8 +132,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "inv-chestKey"
 - extendedWaitUntil:
@@ -154,8 +147,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - tapOn:
     id: "inv-loupe"
 - extendedWaitUntil:
@@ -170,8 +162,7 @@ tags:
         id: "scene-calm"
     commands:
       - tapOn:
-          id: "line-banner"
-          optional: true
+          point: "50%,99%"
 - extendedWaitUntil:
     visible:
       id: "game-map"
