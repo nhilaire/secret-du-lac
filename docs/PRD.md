@@ -5,7 +5,7 @@ Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.1.0
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
 > (`factory-app.json` "languages"; French is the reference).
@@ -20,8 +20,8 @@ player travels across the town on a map, searches real public places, combines o
 characters through dialogues with choices. The plot is entirely invented; only the public places keep their real
 names. The fun comes from absurd dialogues, a ridiculous villain and object puzzles.
 
-The whole story lasts about 3 hours in five chapters and an epilogue, delivered chapter by chapter. **Version
-0.1.0 contains chapters 1 and 2** (about one hour): the envelope, the town hall archives, the lavoir, the media
+The whole story lasts about 3 hours in four chapters and an epilogue, delivered chapter by chapter. **Version
+0.1.0 contains the first act** (the former chapters 1 and 2 merged, about one hour): the envelope, the town hall archives, the lavoir, the media
 library, the music school, the school Les 4 Saisons and the church, up to the first of the three fragments.
 
 Pitch (French): « Sauve le lac de Bruguières du Pognon Palace : fouille la ville, combine des objets improbables
@@ -71,8 +71,7 @@ a session can stop at any time. No chess knowledge is needed in 0.1.0. Text is d
 - **Town map** (overlay): one pin per unlocked place.
 - **Notebook** (overlay): objectives and clues.
 - **Pause** (overlay): « Reprendre », « Paramètres », « Quitter vers l'accueil ».
-- **Chapter end**: chapter title, play time, « Continuer » (after chapter 1) or the « À suivre » card (after
-  chapter 2, the end of 0.1.0). This screen replaces the usual "game over" screen: the game has no failure.
+- **Chapter end**: chapter title, play time and the « À suivre » card (after the act, the end of 0.1.0). This screen replaces the usual "game over" screen: the game has no failure.
 - **Settings**: language (Automatique / Français / English), sound on or off, anonymous statistics on or off,
   « Recommencer l'aventure » (with confirmation).
 - **About** (« À propos »): the story from the brief, « un jeu fait par un développeur indépendant passionné », a
@@ -132,8 +131,8 @@ All characters are fictional. None represents a real inhabitant, employee or sho
 | balai | Monsieur Balai | school caretaker, stays at the gate | `school` |
 | zoe | Zoé | independent investigator, seen only as a silhouette in CUT04 | cutscene |
 
-Gérard appears in chapter 3. Characters do not move between places in 0.1.0, except Madame Tampon who leaves her
-desk at E08.
+Gérard appears in chapter 2. Characters do not move between places in 0.1.0, except Madame Tampon who leaves her
+desk at E07.
 
 ### Places and exits
 
@@ -142,22 +141,22 @@ An exit not listed here does not exist.
 
 | Id | Place | Map pin | Exits |
 |---|---|---|---|
-| street | Devant la maison d'Nico (doormat, letter box, stepladder against the wall, front door) | yes (start) | door -> home |
+| street | Devant la maison de Nico (doormat, letter box with a flyer, stepladder against the wall, flower pot, front door) | yes (start) | door -> home |
 | home | Chez Nico (coat rack with a coat hanger, fridge with a magnet, wardrobe, grandfather's old chest) | no | door -> street |
-| centre | Centre-ville (the square with the fountain with steps, the Pognon Palace billboard, Bernard on his crate, Pognon, the bakery front, the town hall front) | yes (E05) | bakery door -> bakery; town hall door -> mairie |
-| bakery | La boulangerie (counter, shelves, the baker) | no | door -> centre |
-| mairie | Accueil de la mairie (Madame Tampon's desk, piles of Pognon files, notice board, archives door) | no | door -> centre; archives door -> archives (closed until E08) |
+| centre | Centre-ville (the square with the fountain with steps, a coin on its rim and a key at the bottom, the Pognon Palace billboard, Bernard on his crate, Pognon, the bakery front, the town hall front) | yes (E05) | bakery door -> bakery; town hall door -> mairie |
+| bakery | La boulangerie (counter, shelves, a roll of string, a basket of stale baguettes, the baker) | no | door -> centre |
+| mairie | Accueil de la mairie (Madame Tampon's desk, a dried ink pad, piles of Pognon files, notice board, archives door) | no | door -> centre; archives door -> archives (closed until E07) |
 | archives | Archives ouvertes au public (cabinet B with 24 numbered drawers, reading table, old photos on the wall) | no | door -> mairie |
-| lavoir | Le lavoir (washing stones, mossy engraved stone, basin, sluice wheel, a scrubbing brush, a bucket) | yes (E10) | none |
-| mediaOut | Devant la médiathèque (stone elephant, stone chess table, entrance) | yes (E11) | entrance -> mediaIn |
-| mediaIn | La médiathèque (shelves, reading tables, Archibald behind his books) | no | entrance -> mediaOut |
-| music | L'école de musique (piano, Archibald's music stand with a score, lockers, a wall poster of the notes, M. Bémol) | yes (E12) | none |
-| school | Devant l'école Les 4 Saisons (gate, notice board covered with Pognon posters, M. Balai) | yes (E12) | none |
-| church | Devant l'église (bell wall, belfry door) | yes (E12) | belfry door -> belfry (locked until E17) |
+| lavoir | Le lavoir (washing stones, mossy engraved stone, basin, sluice wheel, a scrubbing brush, a soap, an empty oil can) | yes (E05) | none |
+| mediaOut | Devant la médiathèque (stone elephant, stone chess table with a forgotten pawn, entrance) | yes (E05) | entrance -> mediaIn |
+| mediaIn | La médiathèque (shelves, a reading table with a book and half a score, Archibald behind his books) | no | entrance -> mediaOut |
+| music | L'école de musique (piano, a tuning fork, Archibald's music stand with half a score, lockers, a wall poster of the notes, a tuba and a bottle of valve oil, M. Bémol) | yes (E05) | none |
+| school | Devant l'école Les 4 Saisons (gate, notice board covered with Pognon posters, M. Balai and his bucket) | yes (E05) | none |
+| church | Devant l'église (bell wall, belfry door, notice board) | yes (E05) | belfry door -> belfry (locked until the old key is used) |
 | belfry | Le clocher (three bell ropes, a pigeon on the sill, a wall of old stones) | no | door -> church |
 
 - The school is only seen from the street, at the gate: no pupil and no classroom is shown.
-- The stone chess table in front of the media library is scenery in 0.1.0 (a look line announces chapter 3).
+- The stone chess table in front of the media library is scenery in 0.1.0 (a look line announces chapter 2).
 - Before E05 the Map button is hidden and Nico cannot leave `street` and `home`.
 
 ### Interaction
@@ -170,7 +169,7 @@ An exit not listed here does not exist.
   character or another item applies it (use on a scene target, give to a character, combine with an item). Tapping
   the selected item again clears the selection. Long press on an item looks at it.
 - A wrong use, gift or combination answers one of 6 generic funny lines in rotation, consumes nothing and changes
-  no state.
+  no state. A few near misses answer a dedicated hint line instead (still without changing anything).
 - Lines are shown in the banner in the speaker's colour for max(2.5 s, 60 ms x number of characters). A tap on the
   banner goes to the next line, but not during the first second.
 - Cutscenes (CUT01 to CUT04) take control away until their end; a tap goes to the next line after one second.
@@ -188,78 +187,109 @@ An exit not listed here does not exist.
 
 - The Map button opens the map of Bruguières with one pin per unlocked place (a drawn, simplified map, not a real
   street plan). Tapping a pin shows the place name; tapping it again travels there (fade, 0.5 s).
-- Unlock order: `street` at start; `centre` at E05; `lavoir` at E10; `mediaOut` at E11; `music`, `school` and
-  `church` at E12. A newly unlocked pin blinks until visited.
+- Unlock order: `street` at start; the six other pins (`centre`, `lavoir`, `mediaOut`, `music`, `school`,
+  `church`) at E05. A newly unlocked pin blinks until visited.
 
 ### Puzzle chain
 
 An event (E-xx) happens once, sets its flag and is saved. "Needs" lists the events and items required.
 
-**Chapter 1 - L'enveloppe mystérieuse (about 25 minutes)**
+Amended on 2026-12-20 after the first phone test (the chain « one place, one object, one use » was far too simple):
+after the tutorial the whole town is open, several leads run in parallel, each place holds several objects and
+six of them are decoys. Chapters 1 and 2 are merged into one act.
+
+**Tutorial - at Nico's (about 5 minutes)**
 
 | Id | Event | Needs | Result |
 |---|---|---|---|
 | E01 | Take the envelope on the doormat (`street`) and open it: a long press on the envelope in the inventory (the Look gesture) opens it | - | Photo of the leisure park and the anonymous letter; the back of the photo shows the sentence « Là où les pierres se souviennent, commence ton aventure. » and a tiny mark too small to read |
 | E02 | Combine the coat hanger (coat rack) with the fridge magnet | both items | Magnet hook |
-| E03 | Use the magnet hook under the wardrobe, where a key glints | E02 | Chest key |
+| E03 | Use the magnet hook under the wardrobe, where a key glints | E02 | Chest key. The magnet hook stays in the inventory |
 | E04 | Use the chest key on grandfather's chest | E03 | Magnifying glass and old compass |
-| E05 | Use the magnifying glass on the photo | E01, E04 | The mark is a stamp « Archives municipales - B-12 »; the Map button appears; `centre` unlocked; tutorial finished |
-| E06 | Give the stepladder (taken in `street`) to Bernard, who wobbles on the baker's crate to glue his posters | E05 | The crate |
-| E07 | Give the crate to the baker, who cannot deliver without it | E06 | A bag of chouquettes |
-| E08 | Give the chouquettes to Madame Tampon, who refuses any request before her break | E07 | She leaves for her break; the archives door opens |
-| E09 | In cabinet B, open drawer 21 | E08 | The old plan of Bruguières, with torn corners. Drawer 12 only holds a card from Professeur Archibald: « Plan consulté et remis en place. Enfin… à l'envers, je le crains. » (12 reversed is 21) |
-| E10 | Use the compass on the old plan, which has no names (« Si seulement je savais où est le nord… ») | E04, E09 | Nico recognises the building with aligned stones by the water: the lavoir. `lavoir` unlocked; CUT03; end of chapter 1 |
+| E05 | Use the magnifying glass on the photo | E01, E04 | The mark is a stamp « Archives municipales - B-12 »; the Map button appears; the six other pins are unlocked; tutorial finished |
 
-- Entering `centre` for the first time plays CUT02 (Pognon's speech in front of his billboard).
-- Clues of the exchange chain, each given by a dialogue topic available from E05: Madame Tampon says she handles no
-  request before her break and that her break is not a break without chouquettes from the bakery; the baker says
-  she has no chouquettes left to sell because she cannot deliver or bake the next batch without her crate, which
-  « le monsieur aux affiches » borrowed; Bernard says he would give the crate back at once for something more
-  stable to stand on. Looking at the stepladder says it is solid.
-- Drawers other than 12 and 21 are empty or hold a gag; opening them changes nothing.
-- The stepladder can be taken from the start but has no use before E05.
+**The open town (about 55 minutes)**
 
-**Chapter 2 - Les pierres ont une mémoire (about 40 minutes)**
+From E05 the leads below are open at the same time and can be followed in any order allowed by their needs.
 
 | Id | Event | Needs | Result |
 |---|---|---|---|
-| E11 | Use the scrubbing brush (taken at the lavoir), dry or wet, on the mossy stone | E10 | Upper line of the inscription: « Trois gardiens veillent sur l'eau qui dort. » The lower line is under water. A reader card of the media library, in the name of Pr Archibald, falls from the moss into the inventory; `mediaOut` unlocked |
-| E12 | Give the reader card to Archibald, asleep behind his books | E11 | He wakes up and explains: he studied the lake and lost his four sheets of notes, at the lavoir, at the music school, at the school Les 4 Saisons and in the belfry. `music`, `school` and `church` unlocked |
-| E13 | Optional: play the melody of the score on the piano (the last four keys played are sol, mi, do, la) | E12, the score taken on Archibald's music stand | Nico says the names of the four notes aloud; notebook clue |
-| E14 | Open Archibald's locker, closed by a 4-digit padlock, with 5316 | E12 | Note 2, valve oil for the tuba, an old key |
-| E15 | Use the valve oil on the rusty sluice wheel of the lavoir | E14 | The water goes down: lower line of the inscription « Le premier garde la tour qui chante. »; a sealed tube appears between the stones: Note 1 |
-| E16 | Use the wet brush on the Pognon posters glued on the school notice board | E12, wet brush | Under the posters, an old drawing « Les trois gardiens du lac »: a tower, a chessboard and a star; the tower has three bells marked with 1, 2 and 3 dots (large, small, medium). M. Balai, delighted, gives what the professor forgot: Note 3 |
-| E17 | Use the old key on the belfry door | E14 | `belfry` open |
-| E18 | Pull the bell ropes so that the last three pulls are large, small, medium | E17 | A stone slides in the wall: the first fragment, engraved with a tower |
-| E19 | Combine any note with the old plan while holding the four notes | Notes 1 to 4, E09 | The notes were written on the back of the torn corners: the plan is complete and shows three marks around the lake |
-| E20 | Give the complete plan to Archibald while holding the tower fragment | E18, E19 | He tells the legend of the chamber of the three guardians and of the « Sceau de Bruguières », and reads the next symbol: the chessboard, at the chess table of the leisure park. CUT04; end of chapter 2 |
+| E06 | Give the coin (forgotten on the rim of the fountain, `centre`) to the baker | coin | A bag of chouquettes |
+| E07 | Give the chouquettes to Madame Tampon, who refuses any request before her break | E06 | She leaves for her break; the archives door opens |
+| E08 | Stand the stepladder (taken in `street`) against cabinet B | E07, stepladder | The two upper rows of drawers (13 to 24) can be reached; the stepladder stays there |
+| E09 | In cabinet B, open drawer 21 | E08 | The old plan of Bruguières, with torn corners. Drawer 12 (reachable without the stepladder) only holds a card from Professeur Archibald: « Plan consulté et remis en place. Enfin… à l'envers, je le crains. » (12 reversed is 21) |
+| E10 | Use the compass on the old plan, which has no names (« Si seulement je savais où est le nord… ») | E04, E09 | The plan is oriented: Nico recognises the lake and four torn corners around it; CUT03 |
+| E11 | Use the scrubbing brush (taken at the lavoir), dry, wet or soapy, on the mossy stone | brush | Upper line of the inscription: « Trois gardiens veillent sur l'eau qui dort. » The lower line is under water. A reader card of the media library, in the name of Pr Archibald, falls from the moss into the inventory |
+| E12 | Give the reader card to Archibald, asleep behind his books | E11 | He wakes up and explains: he studied the lake and lost his four sheets of notes, at the lavoir, at the music school, at the school Les 4 Saisons and in the belfry |
+| E13 | Optional: play the melody of the score on the piano (the last four keys played are sol, mi, do, la) | the whole score | Nico says the names of the four notes aloud; notebook clue |
+| E14 | Open Archibald's locker, closed by a 4-digit padlock, with 5316 | - | Note 2 |
+| E15 | Use the filled oil can on the rusty sluice wheel of the lavoir | filled oil can | The water goes down: lower line of the inscription « Le premier garde la tour qui chante. »; a sealed tube appears between the stones: Note 1 |
+| E16 | Use the soapy brush on the Pognon posters glued on the school notice board | soapy brush | Under the posters, an old drawing « Les trois gardiens du lac »: a tower, a chessboard and a star; the tower has three bells marked with 1, 2 and 3 dots (large, small, medium). M. Balai, delighted, gives what the professor forgot: Note 3 |
+| E17 | Use the magnet line on the fountain, where the belfry key glints under the water | magnet line | The old key |
+| E18 | Pull the bell ropes so that the last three pulls are large, small, medium | belfry open | A stone slides in the wall: the first fragment, engraved with a tower |
+| E19 | Combine any note with the old plan while holding the four notes | Notes 1 to 4, E10 | The notes were written on the back of the torn corners: the plan is complete and shows three marks around the lake |
+| E20 | Give the complete plan to Archibald while holding the tower fragment | E12, E18, E19 | He tells the legend of the chamber of the three guardians and of the « Sceau de Bruguières », and reads the next symbol: the chessboard, at the chess table of the leisure park. CUT04; end of the act |
 
-- The wet brush: use the bucket (taken at the lavoir) on the basin to fill it, then combine the full bucket with
-  the brush. Wet is a state of the same brush item (its name becomes « Brosse mouillée »); it stays wet and the
-  bucket stays full. The basin always holds water: at E15 only the level against the engraved stone goes down, so
-  the bucket can be filled before or after E15. Looking at the bucket says `line.bucket` (a deliberate foreshadowing of the final twist).
-- The piano shows seven white keys, do to si. Nico cannot read music: each key carries a small sticker showing its
-  note on a stave (a drawing, the same in every language), to be matched with the score. The wall poster gives a
-  number to each note (do = 1 … si = 7), so sol, mi, do, la reads 5, 3, 1, 6. In English, the note names said by
-  Nico and written on the poster are the letters C to B (G, E, C, A); the code is the same.
-- E13 is optional: no later event needs it and it has no objective of its own (the objective is to open the
-  professor's locker). A player may also read the notes of the score directly.
-- M. Bémol tells that the professor chose « sa mélodie préférée » as the code of his locker.
-- The padlock opens with 5316 as soon as E12 is done, even if the melody was not played.
-- The three ropes are a thick one, a thin one and a medium one; each ends with a wooden handle carved with the
-  outline of its bell (large, small, medium), and looking at a rope names its bell (« la grosse cloche », « la
-  petite cloche », « la cloche moyenne »). Each pull also plays its pitch, but the pitch is never the only cue.
+Objects made of several parts, found in different places:
+
+- **The whole score**: its left half is on Archibald's music stand (`music`), its right half is the bookmark of a
+  book left on the reading table (`mediaIn`). Combining the halves gives the score. A half alone cannot be played.
+- **The filled oil can**: the empty oil can (`lavoir`) combined with the bottle of valve oil left next to the tuba
+  (`music`). The bottle alone on the wheel answers that its neck does not reach the axle; the empty can, that it
+  is empty.
+- **The soapy brush**: the bucket (`school`, next to M. Balai) is filled at the basin of the lavoir or at the
+  fountain of `centre`; the full bucket combined with the soap (`lavoir`) gives a bucket of soapy water; combined
+  with the brush (`lavoir`) it makes the brush soapy. Soapy is a state of the same brush item (its name becomes
+  « Brosse savonneuse »); the bucket stays. A dry brush, or a brush wet with plain water, is refused on the
+  posters (the glue needs soap). Looking at the bucket says `line.bucket` (a deliberate foreshadowing of the final
+  twist).
+- **The magnet line**: the magnet hook of the tutorial combined with the string taken at the bakery. The hook
+  alone is too short for the fountain; the string alone has nothing at its end.
+- **The belfry**: the old key opens the belfry door (not an event). The notice board of the church says the
+  belfry key was lost in the fountain during the last fête; looking at the fountain shows a glint at the bottom.
+
+Clues to cross (the information is never in a single place):
+
+- Drawer 21: the stamp B-12 of the photo leads to drawer 12, whose card says the plan was put back the wrong way
+  round. The cabinet is numbered from the bottom, so drawer 12 is within reach and drawer 21 is not.
+- Code 5316: the piano shows seven white keys, do to si. Nico cannot read music: each key carries a small sticker
+  showing its note on a stave (a drawing, the same in every language), to be matched with the score. The wall
+  poster gives a number to each note (do = 1 … si = 7), so sol, mi, do, la reads 5, 3, 1, 6. M. Bémol tells that
+  the professor chose « sa mélodie préférée » as the code of his locker. In English, the note names said by Nico
+  and written on the poster are the letters C to B (G, E, C, A); the code is the same.
+- Bell order: the drawing under the school posters marks the bells with 1, 2 and 3 dots (large, small, medium).
+  The three ropes are a thick one, a thin one and a medium one; each ends with a wooden handle sized like its bell,
+  and looking at a rope names its bell (« la grosse cloche », « la petite cloche », « la cloche moyenne »). Each
+  pull also plays its pitch, but the pitch is never the only cue.
+
+Other rules:
+
+- Entering `centre` for the first time plays CUT02 (Pognon's speech in front of his billboard).
+- The exchange chain of the first design (stepladder, crate, chouquettes) is removed. Bernard stays on his crate:
+  offered the stepladder, he refuses it with his own line and nothing changes.
+- Clues of the archives lead, each given by a dialogue topic available from E05: Madame Tampon says she handles no
+  request before her break and that her break is not a break without chouquettes from the bakery; the baker says
+  a bag of chouquettes costs one coin and that she takes no card.
+- Without the stepladder, the drawers 13 to 24 answer that they are too high and give nothing. Drawers other than
+  12 and 21 are empty or hold a gag; opening them changes nothing.
+- E13 is optional: no later event needs it and it has no objective of its own. A player may also read the notes
+  of the score directly. The padlock opens with 5316 at any time, even if the melody was not played.
 - Pulling any bell rope scares the pigeon away for good; Note 4 was under it and can then be taken.
 - The pulls are judged as a sliding window, like the piano: E18 fires when the last three pulls are large, small,
   medium (so large, large, small, medium works). Every third pull that does not complete the order gets a funny
-  line. The right order works as soon as E17 is done, even if the drawing was not seen.
-- Combining a note with the old plan while holding fewer than four notes answers `line.notesMissing` and consumes
-  nothing. With the four notes, combining any of them with the plan (in either direction) consumes the four notes
-  and the old plan and gives the complete plan.
+  line. The right order works as soon as the belfry is open, even if the drawing was not seen.
+- Combining a note with the old plan while holding fewer than four notes answers `line.notesMissing`; with the
+  four notes but before E10, `line.planNotOriented`; nothing is consumed. With the four notes and E10, combining
+  any of them with the plan (in either direction) consumes the four notes and the old plan and gives the complete
+  plan. The sheets can be found before Archibald has been woken up.
 - Giving the complete plan to Archibald without the fragment: he asks Nico to find « la tour qui chante » first
   (the plan stays in the inventory). Showing him the fragment without the complete plan: he asks for his notes.
-- E13 to E18 can be done in any order allowed by their needs: after E12 the music school, the school and the church
-  are open at the same time, and the lavoir must be visited again.
+  While he sleeps, he only snores.
+- **Decoys**: six objects serve no puzzle: the flower pot (`street`), the advertising flyer (letter box of
+  `street`), the stale baguette (`bakery`), the dried ink pad (`mairie`), the chess pawn (`mediaOut`) and the
+  tuning fork (`music`). Each can be taken, has its look line and one dedicated gag (given to a character or used
+  on a thing); no event needs them.
+- No object can be lost: an object is consumed only by the step it serves, and every state can still reach E20.
 - No character is lured away twice in 0.1.0. In later chapters, a character who leaves a place twice needs two
   different reasons, the second one unlocked later.
 
@@ -269,12 +299,12 @@ An event (E-xx) happens once, sets its flag and is saved. "Needs" lists the even
 |---|---|---|
 | CUT01 | new game | 4 cards: the quiet town; the announcement of the Pognon Palace; the evening, a noise at Nico's door; « Quelqu'un a déposé quelque chose… » |
 | CUT02 | first entry in `centre` | Pognon's speech in front of his billboard, ending with his motto; Bernard nearly falls from the crate |
-| CUT03 | E10 | In front of the town hall, Pognon sees Nico leave with the plan and tells Bernard to follow « discrètement »; Bernard asks whether discretion counts as overtime. Chapter end screen |
-| CUT04 | E20 | Pognon, hidden behind a shelf: « Un sceau ? En or, j'espère ! »; a silhouette (Zoé) watches the scene from outside. Chapter end screen with the « À suivre » card |
+| CUT03 | E10 | In front of the town hall, Pognon sees Nico leave with the plan and tells Bernard to follow « discrètement »; Bernard asks whether discretion counts as overtime |
+| CUT04 | E20 | Pognon, hidden behind a shelf: « Un sceau ? En or, j'espère ! »; a silhouette (Zoé) watches the scene from outside. End screen of the act with the « À suivre » card |
 
 ### Notebook
 
-- Two tabs. **Objectifs**: the open objectives of the current chapter, one line each; a done objective is struck
+- Two tabs. **Objectifs**: the open objectives, one line each (several at the same time once the town is open); a done objective is struck
   through. **Indices**: every clue Nico has seen (the sentences of the photo and of the inscription, the stamp
   B-12, Archibald's card, the four note names, the poster numbers, the drawing with the bells), added the first
   time it is seen.
@@ -304,11 +334,11 @@ ends at E05.
 
 Agreed outline, specified in detail in later versions of this document:
 
-3. Le secret du lac: leisure park, lake, chess table, Square Bellevue; chess problems against Gérard, who cheats;
+2. Le secret du lac: leisure park, lake, chess table, Square Bellevue; chess problems against Gérard, who cheats;
    Zoé's trust is earned with a proof; second fragment (chessboard).
-4. Dans les coulisses du Pognon Palace: sports complex in three scenes, school Les Bruyères, Xéraco village hall;
+3. Dans les coulisses du Pognon Palace: sports complex in three scenes, school Les Bruyères, Xéraco village hall;
    Bernard becomes an ally; third fragment (star).
-5. La chambre des trois gardiens: under the lake, the three fragments are the keys. The chamber shelters the
+4. La chambre des trois gardiens: under the lake, the three fragments are the keys. The chamber shelters the
    spring that feeds the lake and the lavoir; the archives did not say « Sceau » but « Seau ». Pognon leaves with a
    bucket.
 
@@ -331,8 +361,8 @@ Only events listed here may be sent (after consent). Params: numbers, booleans o
 |---|---|---|---|
 | game_start | a new game starts | - | Chapter funnel |
 | tutorial_complete | E05 | play_s | Tutorial completion |
-| puzzle_solved | each event E01 to E20 | puzzle (enum e01 … e20), chapter (1 or 2), play_s, since_prev_s | Blocking puzzles, Chapter funnel |
-| chapter_complete | E10 and E20 | chapter (1 or 2), play_s | Chapter funnel, Play time per chapter |
+| puzzle_solved | each event E01 to E20 | puzzle (enum e01 … e20), chapter (1), play_s, since_prev_s | Blocking puzzles, Chapter funnel |
+| chapter_complete | E20 | chapter (1), play_s | Chapter funnel, Play time per chapter |
 
 `play_s` is the play time since the start of the game, in seconds; `since_prev_s` is the play time since the
 previous solved event.
@@ -343,8 +373,8 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 
 | KPI | Type | Target | Source |
 |---|---|---|---|
-| Chapter funnel (game_start -> chapter 1 -> chapter 2) | business | >= 60% finish chapter 1, >= 40% finish chapter 2 | `chapter_complete` by `chapter` / `game_start` |
-| Play time per chapter | business | chapter 1: 15 to 40 min; chapter 2: 30 to 60 min (median) | `chapter_complete.play_s` |
+| Chapter funnel (game_start -> tutorial -> chapter 1) | business | >= 60% finish the tutorial, >= 40% finish chapter 1 | `chapter_complete` by `chapter` / `game_start` |
+| Play time per chapter | business | chapter 1: 45 to 90 min (median) | `chapter_complete.play_s` |
 | Blocking puzzles | business | no puzzle loses more than 20% of the players who reached it (reached = `puzzle_solved` sent for every event it needs; the optional E13 is excluded); median `since_prev_s` < 10 min | `puzzle_solved` by `puzzle` |
 | Tutorial completion | business | >= 85% of `game_start` | `tutorial_complete` |
 | D1 / D7 retention | business | D1 >= 30%, D7 >= 10% | Analytics > Retention |
@@ -361,7 +391,7 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 - Content safety for a public game: only public places keep their real names (Bruguières, the town hall, the
   lavoir, the media library, the music school, the school Les 4 Saisons, the church); shops are generic; no real
   person, shop sign or trademark appears.
-- Every state reachable by playing can still reach the end of chapter 2 (proved by an exhaustive solver in the tests).
+- Every state reachable by playing can still reach the end of the act (proved by a solver in the tests).
 
 ## Acceptance criteria
 
@@ -422,66 +452,77 @@ Dialogues, map, notebook
   marked as heard and can be asked again; topics appear according to their flags.
 - AC-23 [unit] Given any dialogue and any sequence of choices, then no flag is lost and every clue topic stays
   available.
-- AC-24 [unit] Given the events done, then the unlocked pins are exactly: `street` at start, plus `centre` from
-  E05, `lavoir` from E10, `mediaOut` from E11, `music`, `school` and `church` from E12; the Map button is hidden
-  before E05.
+- AC-24 [unit] Given the events done, then the unlocked pins are exactly: `street` at start, plus `centre`,
+  `lavoir`, `mediaOut`, `music`, `school` and `church` from E05; the Map button is hidden before E05.
 - AC-25 [e2e] Given the map, when the player taps an unlocked pin twice, then Nico is in that place.
-- AC-26 [unit] Given the state, then the Objectifs tab lists the open objectives of the current chapter and strikes
-  through the done ones; the Indices tab lists exactly the clues already seen.
+- AC-26 [unit] Given the state, then the Objectifs tab lists the open objectives and strikes through the done
+  ones; the Indices tab lists exactly the clues already seen.
 - AC-27 [unit] No notebook text contains a puzzle solution: the codes 5316 and 21 and the bell order appear in no
   objective, and in the Indices tab only as the raw clues seen in the game.
 - AC-28 [unit] For every event E01 to E20, each piece of information it needs (stamp, card, note names, poster
-  numbers, bell marks, sentences) is given by a hotspot, item or dialogue reachable before it, and every item an
-  event needs is named or shown by a line, hotspot or dialogue topic reachable before it (for E06 to E08: the
-  topics of Madame Tampon, the baker and Bernard).
+  numbers, bell marks, sentences, the lost key) is given by a hotspot, item or dialogue reachable before it, and
+  every item an event needs is named or shown by a line, hotspot or dialogue topic reachable before it (for E06
+  and E07: the topics of Madame Tampon and the baker).
 
-Chapter 1
+Tutorial
 
 - AC-29 [unit] E01: taking the envelope then a long press on it in the inventory gives the photo and the letter
   and removes the envelope.
-- AC-30 [unit] E02 to E04: hanger + magnet give the magnet hook; the hook under the wardrobe gives the chest key;
-  the key opens the chest and gives the magnifying glass and the compass. Each step fails without its needs and
-  changes nothing: the hanger alone or the magnet alone under the wardrobe answers its own hint line, any other
-  wrong use or combination a generic line.
-- AC-31 [unit] E05: the magnifying glass on the photo reveals the stamp B-12, shows the Map button and unlocks
-  `centre`.
-- AC-32 [unit] E06 to E08: stepladder to Bernard gives the crate; crate to the baker gives the chouquettes;
-  chouquettes to Madame Tampon open the archives door. Before E08 the archives door answers a refusal line.
-- AC-33 [unit] E09: drawer 21 gives the old plan once; drawer 12 shows Archibald's card; the 22 other drawers give
-  nothing.
-- AC-34 [unit] E10: the compass on the old plan unlocks `lavoir`, plays CUT03 and completes chapter 1; without the
-  compass or the plan it does nothing.
-- AC-35 [e2e] Given a new game, when the scripted walkthrough of chapter 1 is played, then the chapter end screen
-  shows the title of chapter 1 and a play time.
+- AC-30 [unit] E02 to E04: hanger + magnet give the magnet hook; the hook under the wardrobe gives the chest key
+  and stays in the inventory; the key opens the chest and gives the magnifying glass and the compass. Each step
+  fails without its needs and changes nothing: the hanger alone or the magnet alone under the wardrobe answers its
+  own hint line, any other wrong use or combination a generic line.
+- AC-31 [unit] E05: the magnifying glass on the photo reveals the stamp B-12, shows the Map button and unlocks the
+  six other pins.
 
-Chapter 2
+The open town
 
-- AC-36 [unit] E11: the brush, dry or wet, on the mossy stone shows the upper line, adds the reader card and
-  unlocks `mediaOut`.
-- AC-37 [unit] E12: the reader card given to Archibald unlocks `music`, `school` and `church`.
-- AC-38 [unit] E13: with the score in the inventory, the event fires when the last four keys played are sol, mi,
-  do, la, and for no other sequence; without the score, playing changes nothing.
-- AC-39 [unit] E14: the padlock opens with 5316 only, from E12 on, and gives Note 2, the valve oil and the old key.
-- AC-40 [unit] E15: the valve oil on the sluice wheel shows the lower line and makes Note 1 takeable; before, the
-  wheel answers that it is stuck.
-- AC-41 [unit] E16: bucket on the basin gives the full bucket, before and also after E15; full bucket + brush make
-  the brush wet (same item, bucket still full); the wet brush on the posters reveals the drawing and gives Note 3;
-  the dry brush answers a refusal line.
-- AC-42 [unit] E17 and E18: the old key opens the belfry; any rope pull frees Note 4; the tower fragment is given
-  once, when the last three pulls are large, small, medium (large, large, small, medium works; small, large, medium
-  does not); each rope has a handle outline and a look line naming its bell.
+- AC-32 [unit] E06 and E07: the coin given to the baker gives the chouquettes; the chouquettes given to Madame
+  Tampon open the archives door. Before E07 the archives door answers a refusal line. The stepladder offered to
+  Bernard is refused with his own line and nothing changes.
+- AC-33 [unit] E08 and E09: without the stepladder the drawers 13 to 24 answer the too-high line and give
+  nothing; the stepladder used on the cabinet stays there; then drawer 21 gives the old plan once; drawer 12 shows
+  Archibald's card with or without the stepladder; the 22 other drawers give nothing.
+- AC-34 [unit] E10: the compass on the old plan orients it, adds its clue and plays CUT03, without any chapter
+  end; without the compass or the plan it does nothing.
+- AC-35 [e2e] Given a new game, when the scripted walkthrough has passed the tutorial, then the map shows the
+  seven pins.
+- AC-36 [unit] E11: the brush, dry, wet or soapy, on the mossy stone shows the upper line and adds the reader
+  card.
+- AC-37 [unit] E12: before the reader card, Archibald only snores; the reader card wakes him and adds the clue of
+  the four places. The four sheets can be collected before E12.
+- AC-38 [unit] E13: the two halves combine into the score; with the score in the inventory, the event fires when
+  the last four keys played are sol, mi, do, la, and for no other sequence; with a half only, or nothing, playing
+  changes nothing.
+- AC-39 [unit] E14: the padlock opens with 5316 only, as soon as the music school is open, and gives Note 2.
+- AC-40 [unit] E15: empty oil can + valve oil give the filled oil can; on the sluice wheel it shows the lower line
+  and makes Note 1 takeable; before, the wheel answers that it is stuck, the bottle alone and the empty can alone
+  answer their own refusal lines and nothing is consumed.
+- AC-41 [unit] E16: the bucket on the basin or on the fountain gives the full bucket; full bucket + soap give the
+  soapy water; soapy water + brush make the brush soapy (same item, bucket kept); the soapy brush on the posters
+  reveals the drawing and gives Note 3; the dry brush and the brush wet with plain water answer their refusal
+  lines.
+- AC-42 [unit] E17 and E18: hook + string give the magnet line; the hook alone and the string alone on the
+  fountain answer their refusal lines; the magnet line on the fountain gives the old key; the old key opens the
+  belfry; any rope pull frees Note 4; the tower fragment is given once, when the last three pulls are large, small,
+  medium (large, large, small, medium works; small, large, medium does not); each rope has a handle outline and a
+  look line naming its bell.
 - AC-43 [unit] E19 and E20: with fewer than four notes, combining a note with the old plan answers
-  `line.notesMissing` and consumes nothing; with the four, it consumes them and the old plan and gives the complete
-  plan; given to Archibald
-  with the fragment it plays CUT04 and completes chapter 2; without the fragment, or the fragment without the
-  complete plan, Archibald answers the matching line and nothing is consumed.
-- AC-44 [unit] After E12, the events E13 to E18 can be completed in every order allowed by their needs, and each
-  such order reaches E20.
-- AC-45 [unit] An exhaustive solver over the player's actions proves that from every reachable state the end of
-  chapter 2 is reachable.
-- AC-46 [e2e] Given a save at the start of chapter 2, when the scripted walkthrough is played, then the chapter end
-  screen shows the « À suivre » card and a play time, and « Continuer » afterwards returns to the game with every
-  place still open.
+  `line.notesMissing`; with the four but before E10, `line.planNotOriented`; nothing is consumed. With the four
+  and E10 it consumes them and the old plan and gives the complete plan; given to Archibald with the fragment it
+  plays CUT04 and completes the act; without the fragment, or the fragment without the complete plan, Archibald
+  answers the matching line and nothing is consumed.
+- AC-44 [unit] After E05, the leads (E06 to E10, E11 and E12, E13, E14, E15, E16, E17 and E18) can be followed in
+  every order allowed by their needs, and each such order reaches E20.
+- AC-45 [unit] A solver over the player's actions proves that from every reachable state the end of the act is
+  reachable.
+- AC-46 [e2e] Given a new game, when the scripted walkthrough is played to its end, then the end screen shows the
+  « À suivre » card and a play time, and « Continuer » afterwards returns to the game with every place still open.
+- AC-56 [unit] The six decoys (flower pot, flyer, stale baguette, ink pad, chess pawn, tuning fork) can be taken,
+  each has a look line and one dedicated gag line, no rule that changes the state uses them and the scripted
+  solution never takes them.
+- AC-57 [unit] At least 30 different items exist and at least 20 hotspots give an item; right after E05 the
+  notebook shows at least 5 open objectives at the same time.
 - AC-47 [unit] In English, the note names said by Nico and the poster use the letters C to B, the key stickers are
   the same stave drawings as in French, and the padlock code is still 5316.
 
@@ -499,7 +540,7 @@ About, content, quality
   that cutscene or screen is played again and neither `puzzle_solved` nor `chapter_complete` is sent a second time.
 - AC-55 [unit] In every French player-facing text of the app, a no-break space stands before `:` (U+00A0) and
   before `;`, `!`, `?` (U+202F) and inside « » (U+00A0).
-- AC-53 [manual] A person who does not know the game finishes chapters 1 and 2 without outside help, in 45 to 90
+- AC-53 [manual] A person who does not know the game finishes the act without outside help, in 45 to 90
   minutes, and finds the dialogues funny.
 
 ## Player copy
@@ -542,7 +583,6 @@ French: the English version will have its own joke, written with that chapter.
 | pause.quit | Quitter vers l'accueil | Quit to home |
 | dialogue.bye | Au revoir. | Goodbye. |
 | chapter.1.title | Chapitre 1 : L'enveloppe mystérieuse | Chapter 1: The mysterious envelope |
-| chapter.2.title | Chapitre 2 : Les pierres ont une mémoire | Chapter 2: The stones remember |
 | chapter.time | Temps de jeu : {time} | Play time: {time} |
 | chapter.toBeContinued | À suivre… Le chapitre 3 arrive bientôt : rendez-vous à la table d'échecs du lac. | To be continued… Chapter 3 is coming soon: see you at the chess table by the lake. |
 | place.street | Devant chez Nico | Outside Nico's house |
