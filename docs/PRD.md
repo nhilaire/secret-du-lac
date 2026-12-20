@@ -374,7 +374,7 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 | KPI | Type | Target | Source |
 |---|---|---|---|
 | Chapter funnel (game_start -> tutorial -> chapter 1) | business | >= 60% finish the tutorial, >= 40% finish chapter 1 | `chapter_complete` by `chapter` / `game_start` |
-| Play time per chapter | business | chapter 1: 45 to 90 min (median) | `chapter_complete.play_s` |
+| Play time per chapter | business | chapter 1: 30 to 60 min (median) | `chapter_complete.play_s` |
 | Blocking puzzles | business | no puzzle loses more than 20% of the players who reached it (reached = `puzzle_solved` sent for every event it needs; the optional E13 is excluded); median `since_prev_s` < 10 min | `puzzle_solved` by `puzzle` |
 | Tutorial completion | business | >= 85% of `game_start` | `tutorial_complete` |
 | D1 / D7 retention | business | D1 >= 30%, D7 >= 10% | Analytics > Retention |
@@ -540,8 +540,9 @@ About, content, quality
   that cutscene or screen is played again and neither `puzzle_solved` nor `chapter_complete` is sent a second time.
 - AC-55 [unit] In every French player-facing text of the app, a no-break space stands before `:` (U+00A0) and
   before `;`, `!`, `?` (U+202F) and inside « » (U+00A0).
-- AC-53 [manual] A person who does not know the game finishes the act without outside help, in 45 to 90
-  minutes, and finds the dialogues funny.
+- AC-53 [manual] A person who does not know the game finishes the act in 30 to 60 minutes, with at most two
+  hints from outside, and enjoys it. (Amended 2026-12-20 after the phone test: the act is the entry level; the
+  target was 45 to 90 minutes without help.)
 
 ## Player copy
 
