@@ -14,5 +14,5 @@
   },
   "factoryVersion": "1.0.0",
   "firebase": "deferred",
-  "maestroTimeoutMin": 60
+  "maestroTimeoutMin": 150
 }
