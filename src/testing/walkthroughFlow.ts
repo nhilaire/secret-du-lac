@@ -7,7 +7,7 @@ import { hotspotOf } from '../game/data/places';
 import { CUTSCENES } from '../game/data/story';
 import { inventoryPage } from '../game/layout';
 import { SOLUTION } from '../game/solution';
-import { Action, CharacterId, EventId, GameState, ItemId, Out, ViewId } from '../game/types';
+import { Action, CLOSE_ON_SOLVE, CharacterId, EventId, GameState, ItemId, Out, ViewId } from '../game/types';
 
 const APP_ID = 'io.github.nhilaire.secretdulac';
 
@@ -197,8 +197,9 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
 
     const said = r.out.some((o: Out) => o.t === 'line') || CUTSCENES[r.state.scenes[0]] !== undefined;
     const view = r.out.flatMap((o: Out) => (o.t === 'view' ? [o.id] : [])).pop() ?? null;
-    // A solved mechanism closes by itself; a view shown by the engine takes the place of the one open.
-    const solved = r.state.flags.some((f) => isEvent(f) && !state.flags.includes(f));
+    // Some solved mechanisms close by itself (CLOSE_ON_SOLVE, as the game does); a view shown by the engine takes the
+    // place of the one open.
+    const solved = open !== null && CLOSE_ON_SOLVE.includes(open) && r.state.flags.some((f) => isEvent(f) && !state.flags.includes(f));
     if (open && (solved || view)) open = null;
     if (view && isMechanism(view)) open = view;
     if (view) steps.push(waitFor(`view-${view}`));

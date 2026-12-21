@@ -57,6 +57,16 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     expect(yaml).toContain('point: "99%,50%"');
   });
 
+  it('closes by a tap the views that stay open once solved (cabinet, piano, ropes), as the game does', () => {
+    const yaml = walkthroughYaml();
+    for (const part of ['drawer-', 'piano-', 'rope-']) {
+      const last = yaml.lastIndexOf(`id: "${part}`);
+      expect(last).toBeGreaterThan(0);
+      const nextTap = yaml.slice(last).split('\n- tapOn:')[1];
+      expect(nextTap).toContain('id: "view-close"');
+    }
+  });
+
   it('checks the seven pins right after the tutorial, and the twelve after the end (AC-35, AC-46)', () => {
     const yaml = walkthroughYaml();
     const pins = ['street', 'centre', 'lavoir', 'mediaOut', 'music', 'school', 'church'];

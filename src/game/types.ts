@@ -233,6 +233,10 @@ export type ClueId =
 
 export type Verb = 'look' | 'take' | 'use' | 'talk';
 
+// The mechanisms whose view closes by itself when what they guard is solved (a new event eNN). The others (cabinet,
+// piano, ropes) stay open until the player closes them.
+export const CLOSE_ON_SOLVE: readonly ViewId[] = ['padlock', 'chess', 'stone', 'belts', 'clock', 'briefcase', 'rings'];
+
 // Sub-views opened over the scene.
 export type ViewId =
   | 'cabinet'

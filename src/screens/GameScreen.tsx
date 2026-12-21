@@ -13,7 +13,7 @@ import { findPath } from '../game/geometry';
 import { inventoryPage, playTimeParts, slotRect, SLOTS } from '../game/layout';
 import { emptyQueue, LineQueue, pushLines, tapLine, tickLines } from '../game/lines';
 import { playDelta } from '../game/save';
-import { Action, CharacterId, Facing, GameState, Hotspot, ItemId, PlaceId, Point, RopeId, SceneId, Speaker, TrayPiece, Verb, ViewId } from '../game/types';
+import { Action, CLOSE_ON_SOLVE, CharacterId, Facing, GameState, Hotspot, ItemId, PlaceId, Point, RopeId, SceneId, Speaker, TrayPiece, Verb, ViewId } from '../game/types';
 import { poseAt } from '../game/walker';
 import { useI18n } from '../i18n/I18nProvider';
 import { HeroPose, Scene } from '../render/Scene';
@@ -49,8 +49,6 @@ const TICK_MS = 33;
 const clockNow = () => Date.now();
 const NOTES = [0, 1, 2, 3, 4, 5, 6];
 const ROPES: readonly RopeId[] = ['l', 's', 'm'];
-// The mechanisms: their view closes by itself when what they guard is solved.
-const MECHANISMS: readonly ViewId[] = ['padlock', 'chess', 'stone', 'belts', 'clock', 'briefcase', 'rings'];
 const ENDINGS: readonly SceneId[] = ['end1', 'end2', 'end3', 'end4', 'end5'];
 const isEvent = (flag: string) => /^e\d\d$/.test(flag);
 // The pin that stands for a place without one (indoors).
@@ -151,7 +149,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     const said: Line[] = [];
     // A solved mechanism closes, unless the engine shows something else (the diploma behind the belts).
     const open = viewRef.current;
-    if (open && MECHANISMS.includes(open) && r.state.flags.some((f) => isEvent(f) && !before.flags.includes(f))) setView(null);
+    if (open && CLOSE_ON_SOLVE.includes(open) && r.state.flags.some((f) => isEvent(f) && !before.flags.includes(f))) setView(null);
     for (const o of r.out) {
       if (o.t === 'line') said.push({ who: o.who, key: o.key });
       else if (o.t === 'sound') sounds.play(o.id);

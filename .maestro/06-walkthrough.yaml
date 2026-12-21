@@ -324,6 +324,12 @@ tags:
           point: "50%,99%"
 - takeScreenshot: walk-02-cabinet
 - tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
     id: "inv-compass"
 - extendedWaitUntil:
     visible:
@@ -655,6 +661,12 @@ tags:
     commands:
       - tapOn:
           point: "50%,99%"
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
 - tapOn:
     id: "hs-music.lockers"
 - tapOn:
@@ -1004,6 +1016,12 @@ tags:
     commands:
       - tapOn:
           point: "50%,99%"
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
 - tapOn:
     id: "hs-belfry.sill"
 - tapOn:
