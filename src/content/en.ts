@@ -1,8 +1,11 @@
 // English story content: a natural translation of the French reference, with the same keys (compile error
 // otherwise). Character and place names stay French: the game is set in Bruguières.
-import type { storyFr } from './fr';
+import { storyEn2 } from './en2';
+import { storyEn3 } from './en3';
+import { storyEn4 } from './en4';
+import type { storyFr, storyFr1 } from './fr';
 
-export const storyEn: Record<keyof typeof storyFr, string> = {
+export const storyEn1: Record<keyof typeof storyFr1, string> = {
   // ---- Names ----
   'who.hero': 'Nico',
   'who.pognon': 'Monsieur Pognon',
@@ -12,7 +15,7 @@ export const storyEn: Record<keyof typeof storyFr, string> = {
   'who.archibald': 'Professor Archibald',
   'who.bemol': 'Monsieur Bémol',
   'who.balai': 'Monsieur Balai',
-  'who.zoe': '???',
+  'who.zoe': 'Zoé',
   'who.narrator': '',
 
   'place.street': "Outside Nico's house",
@@ -30,7 +33,7 @@ export const storyEn: Record<keyof typeof storyFr, string> = {
   'place.belfry': 'The bell tower',
 
   'chapter.1.title': 'Chapter 1: The mysterious envelope',
-  'chapter.toBeContinued': 'To be continued… Chapter 2 is coming soon: see you at the chess table by the lake.',
+  'chapter.toBeContinued': 'To be continued…',
 
   // ---- Tutorial ----
   'tutorial.walk': 'Tap the ground to walk.',
@@ -625,3 +628,5 @@ export const storyEn: Record<keyof typeof storyFr, string> = {
   'line.belfryOpen': 'The old key turns. The bell tower door creaks open.',
   'line.gag.baguette': 'I hold the baguette out to the pigeon. It looks at it, looks at me, and stays put. It has its pride.',
 };
+
+export const storyEn: Record<keyof typeof storyFr, string> = { ...storyEn1, ...storyEn2, ...storyEn3, ...storyEn4 };

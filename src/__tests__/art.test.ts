@@ -52,6 +52,58 @@ const ITEMS: ItemId[] = [
   'note4',
   'fragmentTower',
   'planFull',
+  // Chapter 2
+  'seeds',
+  'queen',
+  'pebble',
+  'report',
+  'camera',
+  'snapshot',
+  'ribbon',
+  'rake',
+  'pole',
+  'rakeRibbon',
+  'poleRibbon',
+  'longRake',
+  'kioskKeys',
+  'piece1',
+  'piece2',
+  'piece3',
+  'photoPartial',
+  'oldPhoto',
+  'brassPawn',
+  'chessNote',
+  'fragmentBoard',
+  'iceStick',
+  'pinecone',
+  'lifebuoy',
+  'glove',
+  'limeBlossom',
+  'megaphone',
+  // Chapter 3
+  'thermos',
+  'thermosHot',
+  'tea',
+  'badge',
+  'sandRake',
+  'whistle',
+  'elecKey',
+  'fuse',
+  'minuteHand',
+  'ball',
+  'trophyKey',
+  'registerPhoto',
+  'fragmentStar',
+  'dossier',
+  'torch',
+  'cone',
+  'resin',
+  'judoFlyer',
+  'goldPen',
+  // Chapter 4 and the epilogue
+  'torchLit',
+  'deed',
+  'petition',
 ];
 
 // A state standing in `place` with the given flags (as if the player had got there).
@@ -149,10 +201,10 @@ describe('scenes and touch areas (AC-20)', () => {
     }
   });
 
-  it('painting is deterministic and the 13 scenes all differ', () => {
+  it('painting is deterministic and the 28 scenes all differ', () => {
     const prints = PLACES.map((p) => fingerprint(paintScene(at(p.id))));
     expect(PLACES.map((p) => fingerprint(paintScene(at(p.id))))).toEqual(prints);
-    expect(new Set(prints).size).toBe(13);
+    expect(new Set(prints).size).toBe(28);
     expect(Object.keys(VISUAL_FLAGS).sort()).toEqual(PLACES.map((p) => p.id).sort());
   });
 
@@ -178,9 +230,11 @@ describe('scenes and touch areas (AC-20)', () => {
       const base = paintScene(at(place.id));
       for (const flag of VISUAL_FLAGS[place.id]) expect([flag, same(base, paintScene(at(place.id, [flag])))]).toEqual([flag, false]);
     }
-    for (const h of HOTSPOTS.filter((x) => x.kind === 'exit' && x.openIf)) {
-      const open = at(h.place, [...(h.openIf?.flags ?? [])]);
-      expect([h.id, sameIn(paintScene(at(h.place)), paintScene(open), h.rect)]).toEqual([h.id, false]);
+    // An exit opened by a flag (one opened by an object carried looks the same: the passage under the wash-house).
+    for (const h of HOTSPOTS.filter((x) => x.kind === 'exit' && x.openIf?.flags?.length)) {
+      const shown = h.if?.flags ?? [];
+      const open = at(h.place, [...shown, ...(h.openIf?.flags ?? [])]);
+      expect([h.id, sameIn(paintScene(at(h.place, [...shown])), paintScene(open), h.rect)]).toEqual([h.id, false]);
     }
   });
 
@@ -203,7 +257,7 @@ describe('scenes and touch areas (AC-20)', () => {
     // Different keys: different images.
     expect(new Set(byKey.values()).size).toBe(byKey.size);
     // The solution walks through every place and changes most of them at least once.
-    expect(new Set([...byKey.keys()].map((k) => k.split('|')[0])).size).toBe(13);
+    expect(new Set([...byKey.keys()].map((k) => k.split('|')[0])).size).toBe(28);
     expect(byKey.size).toBeGreaterThan(30);
   });
 });
@@ -213,13 +267,13 @@ describe('town map, title and document close-ups', () => {
     const town = paintTown();
     expect([town.w, town.h, opaquePixels(town)]).toEqual([320, 180, 320 * 180]);
     const pinned = PLACES.filter((p) => p.pin);
-    expect(pinned.map((p) => p.id).sort()).toEqual(['centre', 'church', 'lavoir', 'mediaOut', 'music', 'school', 'street']);
+    expect(pinned.map((p) => p.id).sort()).toEqual(['bellevue', 'bruyeres', 'centre', 'church', 'lavoir', 'mediaOut', 'music', 'park', 'school', 'stadium', 'street', 'xeraco']);
     const looks = pinned.map((p) => {
       const pin = p.pin as { x: number; y: number };
       const box = { x: pin.x - 8, y: pin.y - 7, w: 17, h: 15 };
       const colors = colorsIn(town, box);
       expect([p.id, colors.size >= 4, colors.has(C.outline)]).toEqual([p.id, true, true]);
-      // The landmark as drawn, to compare the seven of them.
+      // The landmark as drawn, to compare them all.
       const pixels: number[] = [];
       for (let y = box.y; y < box.y + box.h; y++) for (let x = box.x; x < box.x + box.w; x++) pixels.push(town.get(x, y));
       return pixels.join(',');
@@ -237,7 +291,7 @@ describe('town map, title and document close-ups', () => {
   });
 
   it('paintView gives a 200x130 close-up for the documents and null for the interactive views', () => {
-    const drawn: ViewId[] = ['photo', 'plan', 'planFull', 'inscription', 'drawing', 'score', 'poster'];
+    const drawn: ViewId[] = ['photo', 'plan', 'planFull', 'inscription', 'drawing', 'score', 'poster', 'oldPhoto', 'tactics', 'grades', 'register', 'diploma'];
     const prints = drawn.map((v) => {
       const b = paintView(v) as PixelBuffer;
       expect([v, b.w, b.h, opaquePixels(b)]).toEqual([v, 200, 130, 200 * 130]);
@@ -245,27 +299,27 @@ describe('town map, title and document close-ups', () => {
       return fingerprint(b);
     });
     expect(new Set(prints).size).toBe(drawn.length);
-    for (const v of ['cabinet', 'piano', 'padlock', 'ropes', 'letter'] as ViewId[]) expect(paintView(v)).toBeNull();
+    for (const v of ['cabinet', 'piano', 'padlock', 'ropes', 'letter', 'chess', 'stone', 'belts', 'clock', 'briefcase', 'rings', 'report', 'chessNote', 'deed'] as ViewId[]) expect(paintView(v)).toBeNull();
   });
 });
 
 describe('item icons', () => {
-  it('has a non-empty 16x16 icon for each of the 40 items, all different', () => {
+  it('has a non-empty 16x16 icon for each of the 89 items, all different', () => {
     const icons = allItemIcons();
     expect(Object.keys(icons).sort()).toEqual([...ITEMS].sort());
-    expect(ITEMS).toHaveLength(40);
+    expect(ITEMS).toHaveLength(89);
     for (const item of ITEMS) {
       const icon = itemIcon(item);
       expect([item, icon.w, icon.h, opaquePixels(icon) > 20]).toEqual([item, 16, 16, true]);
       expect(itemIcon(item)).toBe(icon);
     }
-    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(40);
+    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(89);
   });
 });
 
 describe('cast', () => {
-  it('draws the hero, the seven inhabitants and Zoé in all poses at 24x48, feet on the ground', () => {
-    expect(Object.keys(SPECS).sort()).toEqual(['archibald', 'baker', 'balai', 'bemol', 'bernard', 'hero', 'pognon', 'tampon', 'zoe']);
+  it('draws the hero and the fourteen characters in all poses at 24x48, feet on the ground', () => {
+    expect(Object.keys(SPECS).sort()).toEqual(['archibald', 'baker', 'balai', 'bemol', 'bernard', 'gazon', 'gerard', 'hero', 'loulou', 'niveau', 'pognon', 'sifflet', 'tampon', 'tatami', 'zoe']);
     for (const [id, spec] of Object.entries(SPECS)) {
       for (const dir of ['down', 'up', 'side'] as const) {
         for (const frame of [-2, -1, 0, 1, 2, 3]) {
@@ -276,8 +330,10 @@ describe('cast', () => {
       }
     }
     expect([SPRITE_W, SPRITE_H]).toEqual([24, 48]);
-    const looks = Object.values(SPECS).map((s) => fingerprint(drawPerson(s, { dir: 'down', frame: -1 })));
-    expect(new Set(looks).size).toBe(looks.length);
+    for (const dir of ['down', 'up', 'side'] as const) {
+      const looks = Object.values(SPECS).map((s) => fingerprint(drawPerson(s, { dir, frame: -1 })));
+      expect([dir, new Set(looks).size]).toEqual([dir, 15]);
+    }
   });
 
   it('the hero walks in 4 different frames per direction; left is the mirrored side view', () => {

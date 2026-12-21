@@ -268,17 +268,19 @@ describe('game screen', () => {
     expect(onHome).not.toHaveBeenCalled();
   });
 
-  it('the end of the act shows the play time and "to be continued", then goes home (AC-46)', async () => {
-    const s = { ...until('e20'), scenes: ['end1' as const], playMs: 65 * 60000 };
+  it('the end of the act shows the time of the chapter and "to be continued", then the game goes on (AC-46)', async () => {
+    const s = { ...until('e20'), scenes: ['end1' as const], playMs: 65 * 60000, lastChapterMs: 65 * 60000 };
     const { last, onHome } = await start(s);
     expect(screen.getByTestId('chapter-end-1')).toBeTruthy();
     expect(screen.getByTestId('chapter-time')).toBeTruthy();
     expect(screen.getByText(/1 h 05 min/)).toBeTruthy();
     expect(screen.getByText(fr('chapter.toBeContinued'))).toBeTruthy();
+    expect(screen.getByText(fr('chapter.1.next'))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('chapter-next'));
-    expect(onHome).toHaveBeenCalledTimes(1);
-    // The end screen is over in the saved game: Continue returns to the town.
+    // The end screen is over: the town is open again, with the places of chapter 2.
+    expect(onHome).not.toHaveBeenCalled();
     expect(last().scenes).toEqual([]);
+    expect(screen.queryByTestId('chapter-end-1')).toBeNull();
   });
 
   it('pause stops the play time and Quit hands the state back (AC-13, AC-14)', async () => {

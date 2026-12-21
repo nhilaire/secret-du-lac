@@ -1,5 +1,5 @@
-// The cast: one spec per person (the hero Nico, the seven inhabitants of chapters 1 and 2, and Zoé for later) and
-// the sprite sets the renderer uses. Everyone has a distinct colour and silhouette; M. Pognon and his henchman wear
+// The cast: one spec per person (the hero Nico, the seven inhabitants of chapter 1, Zoé, and the six people met
+// around the lake and the stadium from chapter 2 on) and the sprite sets the renderer uses. Everyone has a distinct colour and silhouette; M. Pognon and his henchman wear
 // his loud gold and purple (PRD "Look, sound and feel").
 import { CharacterId, Facing } from '../game/types';
 import { C } from './palette';
@@ -25,8 +25,20 @@ export const SPECS: Record<CastId, PersonSpec> = {
   bemol: { height: 45, skin: C.skinShade, hair: C.hairRed, hairStyle: 'spiky', top: C.iron0, topShade: C.black, shirt: C.white, bowTie: C.red, bottom: C.iron1, shoes: C.black },
   // M. Balai: school caretaker, blue work coat, grey moustache, flat cap.
   balai: { height: 43, wide: 1, skin: C.skinDark, hair: C.hairGrey, hairStyle: 'cap', cap: C.stone1, mustache: C.hairGrey, top: C.blue, topShade: C.blueDark, shirt: C.cream, bottom: C.stone1, shoes: C.wood1 },
-  // Zoé: a kid with a ponytail, yellow striped tee, green shorts (used later).
+  // Zoé: a kid with a ponytail, yellow striped tee, green shorts.
   zoe: { height: 35, skin: C.skinShade, hair: C.hairBlack, hairStyle: 'ponytail', top: C.yellow, topShade: C.orange, stripes: C.white, bottom: C.green2, shoes: C.red },
+  // Gérard: old chess player, very sure of himself. Black beret, grey moustache, brown waistcoat over shirt sleeves.
+  gerard: { height: 42, wide: 1, skin: C.skin, hair: C.hairGrey, hairStyle: 'beret', cap: C.iron0, mustache: C.hairGrey, top: C.cream, topShade: C.paperShade, vest: C.wood3, shirt: C.white, tie: C.redDark, bottom: C.wood1, shoes: C.black },
+  // Loulou: the jolly man of the pedal boats. Straw hat, striped sailor top, red shorts, sandals.
+  loulou: { height: 43, wide: 1, skin: C.skinShade, hair: C.hairBlond, hairStyle: 'hat', cap: C.ochre2, top: C.white, topShade: C.stone4, stripes: C.blue, shorts: true, bottom: C.red, shoes: C.wood4 },
+  // M. Niveau: the surveyor who checks every level. White hard hat, glasses, hi-vis yellow vest with grey bands.
+  niveau: { height: 44, skin: C.skin, hair: C.hairBrown, hairStyle: 'helmet', cap: C.white, glasses: true, top: C.blueLight, topShade: C.blue, vest: C.yellow, vestBand: C.iron3, bottom: C.asphalt0, shoes: C.wood1 },
+  // Mme Sifflet: sports coach. Sky-blue tracksuit zipped over a white tee, chestnut ponytail, yellow headband.
+  sifflet: { height: 42, skin: C.skin, hair: C.hairChestnut, hairStyle: 'ponytail', headband: C.yellow, top: C.sky0, topShade: C.blue, shirt: C.white, bottom: C.blueDark, shoes: C.white },
+  // Maître Tatami: judo master, calm and solid. Bald, white judogi, black belt, bare feet.
+  tatami: { height: 40, wide: 1, skin: C.skin, hair: C.hairGrey, hairStyle: 'bald', top: C.white, topShade: C.stone4, shirt: C.skinShade, belt: C.black, bottom: C.stone5, shoes: C.skin },
+  // M. Gazon: the stadium groundsman. Green overalls over a sand shirt, orange cap, rubber boots.
+  gazon: { height: 45, skin: C.skinDark, hair: C.hairBrown, hairStyle: 'cap', cap: C.orange, top: C.ochre2, topShade: C.ochre0, bib: C.green2, bottom: C.green2, boots: true, shoes: C.iron0 },
 };
 
 // An inhabitant standing in a scene: [idle, blink], the talking mouth and the sleeping face.

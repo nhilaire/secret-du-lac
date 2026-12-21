@@ -1,6 +1,6 @@
 import { apply, currentChapter, findRule, goalsOf, hasFlag, hasItem, isHeard, mapPins, mapVisible, newGame, topicsOf, tutorialStep, verbsOf, visibleHotspots } from '../game/core';
 import { HOTSPOTS, hotspotOf, PLACES } from '../game/data/places';
-import { DECOYS, DIALOGUES, EVENTS, PINS_AT_E05, RULES } from '../game/data/story';
+import { DECOYS, DECOYS1, DIALOGUES, EVENTS, PINS_AT_E05, PINS_AT_E20, PINS_AT_E34, RULES } from '../game/data/story';
 import { ITEMS } from '../content/keys';
 import { LEADS, SOLUTION, TUTORIAL } from '../game/solution';
 import { Action, EventId, GameState, Hotspot, ItemId, Out } from '../game/types';
@@ -46,8 +46,8 @@ function refusedWith(s: GameState, a: Action, line: string) {
 const inCentre = () => play(until('e05'), [{ type: 'travel', place: 'centre' }, { type: 'sceneDone' }]).state;
 
 describe('data', () => {
-  it('has 13 places and unique hotspot ids', () => {
-    expect(PLACES).toHaveLength(13);
+  it('has 28 places and unique hotspot ids', () => {
+    expect(PLACES).toHaveLength(28);
     expect(new Set(HOTSPOTS.map((h) => h.id)).size).toBe(HOTSPOTS.length);
   });
   it('every rule names an existing hotspot', () => {
@@ -99,13 +99,18 @@ describe('wrong uses (AC-18)', () => {
 
 describe('town map (AC-24)', () => {
   const all = ['street', ...PINS_AT_E05];
-  it('hides the map before E05 and unlocks the six other pins at E05, for good', () => {
+  it('hides the map before E05, unlocks six pins at E05, two more at E20 and three more at E34, for good', () => {
     expect(newGame().unlocked).toEqual(['street']);
     expect(until('e04').unlocked).toEqual(['street']);
     expect(mapVisible(until('e04'))).toBe(false);
     expect(mapPins(until('e04'))).toEqual([]);
     expect(mapVisible(until('e05'))).toBe(true);
-    for (const e of EVENTS.slice(4)) expect([e, mapPins(until(e))]).toEqual([e, all]);
+    const number = (e: EventId) => Number(e.slice(1));
+    for (const e of EVENTS.slice(4)) {
+      const pins = [...all, ...(number(e) >= 20 ? PINS_AT_E20 : []), ...(number(e) >= 34 ? PINS_AT_E34 : [])];
+      expect([e, mapPins(until(e))]).toEqual([e, pins]);
+    }
+    expect([...PINS_AT_E20, ...PINS_AT_E34]).toEqual(['park', 'bellevue', 'stadium', 'bruyeres', 'xeraco']);
   });
   it('refuses a locked place and travels to every unlocked one', () => {
     const before = until('e04');
@@ -442,7 +447,7 @@ describe('the open town', () => {
     expect(r.state.inventory).toContain('planFull');
     expect(hasFlag(r.state, 'e20')).toBe(false);
   });
-  it('the scripted solution ends with every event E01 to E20, and every action of it does something', () => {
+  it('the scripted solution ends with every event E01 to E55, and every action of it does something', () => {
     let s = newGame();
     for (const a of SOLUTION) {
       const r = apply(s, a);
@@ -455,7 +460,7 @@ describe('the open town', () => {
 });
 
 describe('decoys and abundance (AC-56, AC-57)', () => {
-  const decoySpots = HOTSPOTS.filter((h) => h.take && DECOYS.includes(h.take));
+  const decoySpots = HOTSPOTS.filter((h) => h.take && DECOYS1.includes(h.take));
   const uses = (item: ItemId) =>
     RULES.filter(
       (r) =>
@@ -470,15 +475,15 @@ describe('decoys and abundance (AC-56, AC-57)', () => {
     for (const h of decoySpots) s = apply({ ...s, place: h.place }, take(h.id)).state;
     return apply({ ...s, place: 'street' }, { type: 'verb', verb: 'use', hotspot: 'street.mailbox' }).state;
   }
-  it('there are six decoys, each one can be picked up', () => {
-    expect([...DECOYS].sort()).toEqual(['baguette', 'flowerpot', 'flyer', 'fork', 'inkpad', 'pawn']);
+  it('there are six decoys in chapter 1, each one can be picked up', () => {
+    expect([...DECOYS1].sort()).toEqual(['baguette', 'flowerpot', 'flyer', 'fork', 'inkpad', 'pawn']);
     expect(decoySpots.map((h) => h.take).sort()).toEqual(['baguette', 'flowerpot', 'fork', 'inkpad', 'pawn']);
-    expect(withDecoys().inventory).toEqual(expect.arrayContaining([...DECOYS]));
+    expect(withDecoys().inventory).toEqual(expect.arrayContaining([...DECOYS1]));
     // The flyer comes once.
     const again = apply({ ...withDecoys(), place: 'street' }, { type: 'verb', verb: 'use', hotspot: 'street.mailbox' });
     expect(again.state.inventory.filter((i) => i === 'flyer')).toHaveLength(1);
   });
-  it.each([...DECOYS])('%s has a look line and one dedicated gag, and no rule changes the state with it', (item) => {
+  it.each([...DECOYS1])('%s has a look line and one dedicated gag, and no rule changes the state with it', (item) => {
     const s = withDecoys();
     const look = apply(s, { type: 'inspect', item });
     expect(lines(look.out)).toEqual([`item.${item}.look`]);
@@ -509,7 +514,7 @@ describe('decoys and abundance (AC-56, AC-57)', () => {
 
 describe('dialogues (AC-22, AC-23)', () => {
   it('offers 2 to 4 choices, the closing one included', () => {
-    const states = [until('e05'), until('e06'), until('e07'), until('e12'), until('e14'), until('e16'), until('e19'), until('e20')];
+    const states = EVENTS.slice(4).map(until);
     for (const s of states) {
       for (const d of DIALOGUES) {
         const n = topicsOf(s, d.who).length + 1;
@@ -537,11 +542,18 @@ describe('dialogues (AC-22, AC-23)', () => {
     expect(topicsOf(s, 'baker').map((t) => t.id)).toEqual(['chouquettes', 'string', 'pognon']);
     expect(topicsOf(until('e06'), 'baker').map((t) => t.id)).toEqual(['thanks', 'string', 'pognon']);
     expect(topicsOf(until('e12'), 'archibald').map((t) => t.id)).toEqual(['notes', 'lake', 'music']);
-    expect(topicsOf(until('e20'), 'archibald').map((t) => t.id)).toEqual(['lake']);
+    expect(topicsOf(until('e19'), 'archibald').map((t) => t.id)).toEqual(['lake']);
+    expect(topicsOf(until('e20'), 'archibald').map((t) => t.id)).toEqual(['lake', 'second']);
+    expect(topicsOf(until('e34'), 'archibald').map((t) => t.id)).toEqual(['lake', 'third']);
+    expect(topicsOf(until('e45'), 'archibald').map((t) => t.id)).toEqual(['lake', 'gallery']);
+    expect(topicsOf(until('e51'), 'archibald').map((t) => t.id)).toEqual(['lake']);
     expect(apply(s, { type: 'topic', who: 'baker', topic: 'pognon' }).state).toBe(s);
     expect(apply(s, { type: 'topic', who: 'bernard', topic: 'ladder' }).state).toBe(s);
   });
-  it('with every character, in every state of the solution: no choice loses a flag, an item or a clue, and every topic stays available (AC-23)', () => {
+  it('with every character, in every state of the solution: no choice loses a flag, an item or a clue, and every clue topic stays available (AC-23)', () => {
+    // A topic that hands an object over or signs the petition is an action: it is offered until it is done.
+    // The coffee topic sends Monsieur Niveau away for good (AC-64).
+    const ONE_SHOT = ['pole', 'thermos', 'sign', 'coffee'];
     const met = new Set<string>();
     let walk = newGame();
     for (const a of SOLUTION) {
@@ -556,14 +568,17 @@ describe('dialogues (AC-22, AC-23)', () => {
         let s = walk;
         // Every topic, then every topic again in the other order.
         for (const id of [...offered, ...[...offered].reverse()]) {
+          if (!visibleHotspots(s).some((x) => x.who === d.who)) break;
+          if (ONE_SHOT.includes(id) && !topicsOf(s, d.who).some((t) => t.id === id)) continue;
           const r = apply(s, { type: 'topic', who: d.who, topic: id });
-          expect(lines(r.out).length).toBeGreaterThan(0);
+          expect([d.who, id, lines(r.out).length > 0]).toEqual([d.who, id, true]);
           expect(r.state.flags).toEqual(expect.arrayContaining(s.flags));
-          expect(r.state.inventory).toEqual(s.inventory);
+          expect(r.state.inventory).toEqual(expect.arrayContaining(s.inventory));
+          if (!ONE_SHOT.includes(id)) expect(r.state.inventory).toEqual(s.inventory);
           expect(r.state.clues).toEqual(expect.arrayContaining(s.clues));
           expect(r.state.unlocked).toEqual(expect.arrayContaining(s.unlocked));
           s = r.state;
-          expect(topicsOf(s, d.who).map((t) => t.id)).toEqual(offered);
+          expect(topicsOf(s, d.who).map((t) => t.id)).toEqual(expect.arrayContaining(offered.filter((t) => !ONE_SHOT.includes(t))));
         }
       }
     }
@@ -603,8 +618,12 @@ describe('notebook goals and tutorial', () => {
     expect(open(after('stone'))).toEqual(['archives', 'plan', 'posters', 'belfry', 'inscription', 'notes', 'locker']);
     expect(open(after('archives', 'stone', 'key', 'locker', 'sluice', 'posters', 'bells'))).toEqual(['notes']);
     expect(open(until('e19'))).toEqual(['report']);
-    expect(open(until('e20'))).toEqual([]);
-    expect(goalsOf(until('e20')).every((g) => g.done)).toBe(true);
+    // The end of a chapter opens the objectives of the next one.
+    expect(open(until('e20'))).toEqual(['gerard', 'zoe', 'kiosk', 'island']);
+    expect(open(until('e34'))).toEqual(['sender', 'power', 'third']);
+    expect(open(until('e45'))).toEqual(['light']);
+    expect(open(until('e51'))).toEqual(['petition', 'stop']);
+    expect(goalsOf(until('e55')).every((g) => g.done)).toBe(true);
   });
   it('walks the tutorial steps and ends at E05 (AC-21)', () => {
     let s = newGame();

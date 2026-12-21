@@ -66,7 +66,13 @@ export const en: Strings = {
     done: 'Chapter finished',
     time: (h: number, min: number) => `Play time: ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`,
     next: 'Carry on with the adventure',
-    home: 'Back to home',
+  },
+  end: {
+    total: (h: number, min: number) => `Total play time: ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`,
+    next: 'Continue',
+  },
+  rings: {
+    bell: { l: 'Big bell', m: 'Middle bell', s: 'Small bell' },
   },
   about: {
     title: 'About',

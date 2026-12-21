@@ -22,28 +22,55 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     expect(fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n')).toBe(yaml);
   });
 
-  it('plays the whole act to its end screen, with the README screenshots', () => {
+  it('plays the whole game to its last screen: five chapter ends, each with its time and its card (AC-46)', () => {
     const yaml = walkthroughYaml();
-    expect(yaml.match(/id: "chapter-end-\d"/g)).toEqual(['id: "chapter-end-1"']);
-    expect(yaml).toContain('id: "chapter-time"');
+    expect(yaml.match(/id: "chapter-end-\d"/g)).toEqual([1, 2, 3, 4, 5].map((n) => `id: "chapter-end-${n}"`));
+    expect(yaml.match(/id: "chapter-time"/g)).toHaveLength(5);
+    expect(yaml.match(/id: "chapter-note-0"/g)).toHaveLength(5);
+    expect(yaml.match(/id: "chapter-next"/g)).toHaveLength(5);
     expect(yaml.match(/takeScreenshot: readme-\d-/g)).toEqual(['takeScreenshot: readme-2-', 'takeScreenshot: readme-3-']);
-    // The padlock code is dialled wheel by wheel: 5 + 3 + 1 + 6 taps.
-    expect(yaml.match(/padlock-up-/g)).toHaveLength(15);
+    // The codes are dialled wheel by wheel: 5 + 3 + 1 + 6 taps for the padlock, 7 + 4 + 2 for the briefcase.
+    expect(yaml.match(/padlock-up-/g)).toHaveLength(15 + 13);
+    // The last event of the game is done before the last screen.
+    expect(yaml.indexOf('id: "chapter-end-5"')).toBeGreaterThan(yaml.lastIndexOf('id: "exit-xeraco.mainDoors"'));
   });
 
-  it('checks the seven pins right after the tutorial, and again after the end (AC-35, AC-46)', () => {
+  it('plays every mechanism of chapters 2 to 4 like a player', () => {
+    const yaml = walkthroughYaml();
+    const count = (re: RegExp) => (yaml.match(re) ?? []).length;
+    // Three problems (four moves), then the four pieces of the tray.
+    expect(count(/id: "chess-[a-h][1-8]"/g)).toBe(4 * 2 + 4);
+    expect(count(/id: "tray-[RNBQ]"/g)).toBe(4);
+    expect(count(/id: "stone-[a-e][1-5]"/g)).toBe(4);
+    expect(count(/id: "belt-\w+"/g)).toBe(6);
+    expect(count(/id: "clock-h"/g)).toBe(3);
+    expect(count(/id: "clock-m"/g)).toBe(8);
+    expect(count(/id: "ring-bell-[lms]"/g)).toBe(3);
+    expect(count(/id: "ring-piece"/g)).toBe(2);
+    expect(count(/id: "ring-h"/g)).toBe(3);
+    expect(count(/id: "ring-m"/g)).toBe(8);
+    // Each topic is asked in a dialogue opened by talking.
+    expect(count(/id: "topic-(?!bye)\w+"/g)).toBe(8);
+    expect(count(/id: "verb-talk"/g)).toBe(8);
+    for (const view of ['chess', 'stone', 'belts', 'clock', 'briefcase', 'rings', 'oldPhoto', 'diploma', 'register']) expect([view, yaml.includes(`id: "view-${view}"`)]).toEqual([view, true]);
+    // Over a board the lines are passed beside it, never on a square.
+    expect(yaml).toContain('point: "99%,50%"');
+  });
+
+  it('checks the seven pins right after the tutorial, and the twelve after the end (AC-35, AC-46)', () => {
     const yaml = walkthroughYaml();
     const pins = ['street', 'centre', 'lavoir', 'mediaOut', 'music', 'school', 'church'];
     const visible = (text: string) => [...text.matchAll(/- assertVisible:\n {4}id: "pin-(\w+)"/g)].map((m) => m[1]);
     const open = yaml.indexOf('takeScreenshot: walk-00-open-town');
     const firstTravel = yaml.indexOf('- tapOn:\n    id: "pin-');
-    const end = yaml.indexOf('id: "chapter-end-1"');
+    const end = yaml.indexOf('id: "chapter-end-5"');
     expect(open).toBeGreaterThan(0);
     // Before any travel, and before the first event of the town.
     expect(open).toBeLessThan(firstTravel);
     expect(visible(yaml.slice(0, open)).sort()).toEqual([...pins].sort());
-    expect(visible(yaml.slice(end)).sort()).toEqual([...pins].sort());
-    expect(yaml.slice(end)).toContain('id: "home-continue"');
+    // After the last screen « Continuer » returns to the game: the twelve pins are on the map.
+    expect(visible(yaml.slice(end)).sort()).toEqual([...pins, 'park', 'bellevue', 'stadium', 'bruyeres', 'xeraco'].sort());
+    expect(yaml.slice(end)).not.toContain('home-');
   });
 
   it('the telemetry flow accepts the statistics and stops once the tutorial is over', () => {

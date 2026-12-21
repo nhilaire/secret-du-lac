@@ -69,7 +69,13 @@ export const fr = {
     done: 'Chapitre terminé',
     time: (h: number, min: number) => f(`Temps de jeu : ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`),
     next: "Continuer l'aventure",
-    home: "Retour à l'accueil",
+  },
+  end: {
+    total: (h: number, min: number) => f(`Temps de jeu total : ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`),
+    next: 'Continuer',
+  },
+  rings: {
+    bell: { l: 'Grosse cloche', m: 'Cloche moyenne', s: 'Petite cloche' },
   },
   // « À propos ». The story comes from the discovery brief (docs/BRIEF.md, "Story (About screen)"), quoted in the PRD.
   about: {

@@ -181,6 +181,45 @@ function metalClick(rate, seconds, base) {
   return ring.map((v, i) => v * 0.5 + tick[i] * 0.8);
 }
 
+// A sine whose frequency moves: fAt(t, p) in Hz is integrated into a phase, so that glides and warbles stay smooth.
+// shape(phase in turns) defaults to a sine; gain(t, p) is the envelope.
+function glide(rate, seconds, fAt, gain, shape = (turns) => Math.sin(2 * Math.PI * turns)) {
+  let turns = 0;
+  return render(rate, seconds, (t, p) => {
+    turns += fAt(t, p) / rate;
+    return shape(turns) * gain(t, p);
+  });
+}
+
+// A two-pole resonator: keeps a band of `width` Hz around f (noise becomes a breath, a voice, a rattle).
+function resonate(samples, rate, f, width) {
+  const r = Math.exp((-Math.PI * width) / rate);
+  const a = 2 * r * Math.cos((2 * Math.PI * f) / rate);
+  let y1 = 0;
+  let y2 = 0;
+  return samples.map((x) => {
+    const y = x + a * y1 - r * r * y2;
+    y2 = y1;
+    y1 = y;
+    return y;
+  });
+}
+
+// Removes the mean, so that no file carries a DC offset.
+function centre(samples) {
+  const mean = samples.reduce((s, v) => s + v, 0) / (samples.length || 1);
+  return samples.map((v) => v - mean);
+}
+
+// A struck metal bar: inharmonic partials [ratio, gain, decay per second] over the base frequency.
+function metalRing(rate, seconds, f, partials) {
+  return render(rate, seconds, (t, p) => {
+    let s = 0;
+    for (const [ratio, gain, decay] of partials) s += gain * sine(f * ratio, t) * expDecay(t, decay);
+    return s * Math.min(1, t / 0.001) * fadeOut(p, 0.2);
+  });
+}
+
 export const SOUNDS = {
   // A soft footstep on a path: one short muffled knock.
   step: { make: () => thud(SFX_RATE, 0.11, 95, 1.6), peak: 0.8 },
@@ -242,6 +281,110 @@ export const SOUNDS = {
       return mix(SFX_RATE, [0, note(NOTE('G3'), 0.15)], [0.14, note(NOTE('D3'), 0.22)]);
     },
     peak: 0.75,
+  },
+  // A chess piece put down on stone: a dry clack (the felt-less wooden base, two short resonances) and its tick.
+  piece: {
+    make: () => {
+      const seconds = 0.12;
+      const wood = render(SFX_RATE, seconds, (t, p) => (sine(940, t) * expDecay(t, 75) + 0.6 * sine(1530, t) * expDecay(t, 110) + 0.5 * sine(260 * (1 - 0.2 * p), t) * expDecay(t, 55)) * fadeOut(p, 0.2));
+      const tick = hiss(render(SFX_RATE, seconds, (t) => noise() * expDecay(t, 220)), 0.45);
+      const stone = resonate(render(SFX_RATE, seconds, (t) => noise() * expDecay(t, 90)), SFX_RATE, 2100, 900);
+      // Half a millisecond of attack: the file starts from silence.
+      return wood.map((v, i) => (v + tick[i] * 0.9 + stone[i] * 0.05 * fadeOut(i / wood.length, 0.2)) * Math.min(1, i / 11));
+    },
+    peak: 0.8,
+  },
+  // The shutter of an instant camera: the release click, the shutter closing, then the motor pushing the print out.
+  shutter: {
+    make: () => {
+      const motorSeconds = 0.39;
+      const env = (t, p) => Math.min(1, t / 0.03) * fadeOut(p, 0.25);
+      // The motor spins up and holds; its gears add a rattle on top of the hum.
+      const hum = glide(SFX_RATE, motorSeconds, (t, p) => 150 + 110 * Math.min(1, p * 3) + 6 * sine(27, t), (t, p) => env(t, p) * 0.5, (turns) => 2 * (turns % 1) - 1);
+      const whine = glide(SFX_RATE, motorSeconds, (t, p) => 4 * (150 + 110 * Math.min(1, p * 3)), (t, p) => env(t, p) * 0.18, (turns) => 2 * Math.abs(2 * (turns % 1) - 1) - 1);
+      const gears = resonate(render(SFX_RATE, motorSeconds, (t, p) => noise() * env(t, p) * (0.55 + 0.45 * square(46, t))), SFX_RATE, 2600, 1400);
+      const motor = lowpass(hum.map((v, i) => v + whine[i] + gears[i] * 0.05), 0.55);
+      return mix(SFX_RATE, [0, metalClick(SFX_RATE, 0.035, 3100)], [0.05, metalClick(SFX_RATE, 0.05, 2200).map((v) => v * 0.75)], [0.11, motor.map((v) => v * 0.8)]);
+    },
+    peak: 0.8,
+  },
+  // A referee whistle: a bright tone that the pea chops into a trill, with the breath around it.
+  whistle: {
+    make: () => {
+      const seconds = 0.6;
+      const env = (t, p) => Math.min(1, t / 0.012) * fadeOut(p, 0.12);
+      // The pea: about 38 warbles a second, a little faster as the blow settles; it bends the pitch and cuts the level.
+      const pea = (t, p) => sine(34 + 6 * Math.min(1, p * 4), t);
+      const pitch = (t, p) => 2750 * (1 - 0.06 * expDecay(t, 60)) + 170 * pea(t, p);
+      const level = (t, p) => env(t, p) * (0.62 + 0.38 * pea(t, p));
+      const tone = glide(SFX_RATE, seconds, pitch, level);
+      const second = glide(SFX_RATE, seconds, (t, p) => 1.07 * pitch(t, p), (t, p) => 0.45 * level(t, p));
+      const octave = glide(SFX_RATE, seconds, (t, p) => 2 * pitch(t, p), (t, p) => 0.16 * level(t, p));
+      const breath = resonate(render(SFX_RATE, seconds, (t, p) => noise() * env(t, p)), SFX_RATE, 2900, 1800);
+      return tone.map((v, i) => v + second[i] + octave[i] + breath[i] * 0.035);
+    },
+    peak: 0.6,
+  },
+  // A basketball on a metal rim: the rubbery bounce of the ball, the rim that rings, then a second, weaker touch.
+  rim: {
+    make: () => {
+      // The ball: a low note that drops fast, with the slap of rubber.
+      const bounce = (seconds, f) => {
+        const body = glide(SFX_RATE, seconds, (t) => f * (0.55 + 0.45 * expDecay(t, 22)), (t, p) => expDecay(t, 20) * Math.min(1, t / 0.002) * fadeOut(p, 0.3));
+        const slap = lowpass(render(SFX_RATE, seconds, (t) => noise() * expDecay(t, 70)), 0.3);
+        return body.map((v, i) => v + slap[i] * 0.7);
+      };
+      // The rim: a steel ring, far from harmonic, the low partials lasting longest.
+      const dong = (seconds, gain) =>
+        metalRing(SFX_RATE, seconds, 587, [
+          [1, 1, 7],
+          [1.007, 0.5, 7],
+          [2.32, 0.55, 10],
+          [3.86, 0.3, 14],
+          [5.71, 0.16, 20],
+        ]).map((v) => v * gain);
+      return mix(SFX_RATE, [0, bounce(0.2, 210).map((v) => v * 1.1)], [0.006, dong(0.494, 0.6)], [0.23, bounce(0.14, 240).map((v) => v * 0.45)], [0.235, dong(0.265, 0.22)]);
+    },
+  },
+  // An old iron valve turning: the wheel sticks and slips (a low, uneven creak ringing in the metal), then squeaks.
+  valve: {
+    make: () => {
+      const seconds = 0.6;
+      const swell = (p) => Math.sin(Math.PI * Math.min(1, p * 1.05)) ** 0.6;
+      // Stick-slip: narrow pulses whose rate wanders between about 45 and 95 a second.
+      const slip = glide(SFX_RATE, seconds, (t, p) => 48 + 34 * p + 12 * sine(5.3, t) + 7 * sine(13, t), (t, p) => swell(p) * (0.7 + 0.3 * sine(9, t)), (turns) => (turns % 1 < 0.12 ? 1 : -0.14));
+      const creak = centre(resonate(slip, SFX_RATE, 410, 160)).map((v, i) => v * 0.05 + slip[i] * 0.25);
+      const iron = centre(resonate(slip, SFX_RATE, 1180, 220)).map((v) => v * 0.02);
+      const squeak = glide(SFX_RATE, 0.26, (t, p) => 1350 + 420 * p + 40 * sine(31, t), (t, p) => Math.sin(Math.PI * p) ** 1.5 * (0.6 + 0.4 * sine(47, t)), (turns) => 2 * Math.abs(2 * (turns % 1) - 1) - 1);
+      const grit = lowpass(render(SFX_RATE, seconds, (t, p) => noise() * swell(p)), 0.12);
+      return mix(SFX_RATE, [0, creak.map((v, i) => (v + iron[i] + grit[i] * 0.25) * fadeOut(i / creak.length, 0.15))], [0.3, squeak.map((v) => v * 0.16)]);
+    },
+    peak: 0.8,
+  },
+  // The murmur of an audience in a hall: a dozen blurred "voices" (noise in a narrow band, each with its own slow
+  // rhythm) over the rumble of the room, swelling then fading. Nothing intelligible.
+  hall: {
+    make: () => {
+      const seconds = 1.45;
+      const n = Math.round(seconds * TONE_RATE);
+      const out = new Float32Array(n);
+      for (let v = 0; v < 12; v++) {
+        const f = 240 + (noise() + 1) * 330;
+        const beat = 2.4 + (noise() + 1) * 1.7;
+        const phase = (noise() + 1) * Math.PI;
+        const gain = 0.6 + (noise() + 1) * 0.2;
+        const breath = render(TONE_RATE, seconds, (t) => noise() * (0.25 + 0.75 * Math.abs(Math.sin(Math.PI * beat * t + phase)) ** 1.5));
+        const voiced = resonate(breath, TONE_RATE, f, 90 + 0.12 * f);
+        const upper = resonate(breath, TONE_RATE, f * 2.6, 260);
+        for (let i = 0; i < n; i++) out[i] += gain * (voiced[i] + 0.22 * upper[i]);
+      }
+      const room = lowpass(render(TONE_RATE, seconds, () => noise()), 0.03);
+      const level = out.reduce((m, x) => Math.max(m, Math.abs(x)), 0) || 1;
+      const murmur = lowpass(out.map((x, i) => x / level + room[i] * 0.5), 0.5);
+      return centre(murmur).map((x, i) => x * Math.sin(Math.PI * (i / n)) ** 0.7);
+    },
+    rate: TONE_RATE,
+    peak: 0.6,
   },
   bellL: { make: () => bell(NOTE(BELL_NOTES.bellL), 1.5), rate: TONE_RATE },
   bellS: { make: () => bell(NOTE(BELL_NOTES.bellS), 0.8), rate: TONE_RATE },

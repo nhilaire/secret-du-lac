@@ -26,6 +26,10 @@ export function inventoryPage(inventory: readonly ItemId[], page: number): Inven
   return { items: inventory.slice(p * per, p * per + per), page: p, pages };
 }
 
+// The side of a square of a board that takes the full height of the screen (chessboard: 8 squares, carved stone:
+// 5). On a 360 dp-high phone a chess square is 45 dp, above the 44 dp minimum (PRD AC-60).
+export const boardCell = (screenH: number, squares: number, max = 72) => Math.min(max, Math.floor(screenH / squares));
+
 // Play time as shown on the chapter end screen: "1 h 05 min" or "12 min".
 export function playTimeParts(ms: number): { h: number; min: number } {
   const total = Math.floor(Math.max(0, ms) / 60000);

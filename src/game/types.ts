@@ -27,11 +27,29 @@ export type PlaceId =
   | 'music'
   | 'school'
   | 'church'
-  | 'belfry';
+  | 'belfry'
+  // Chapter 2
+  | 'park'
+  | 'chess'
+  | 'lake'
+  | 'island'
+  | 'bellevue'
+  // Chapter 3
+  | 'stadium'
+  | 'gym'
+  | 'dojo'
+  | 'bruyeres'
+  | 'xeraco'
+  | 'backroom'
+  // Chapter 4 and the epilogue
+  | 'gallery'
+  | 'guardians'
+  | 'chamber'
+  | 'hall';
 
-export type CharacterId = 'pognon' | 'bernard' | 'baker' | 'tampon' | 'archibald' | 'bemol' | 'balai';
+export type CharacterId = 'pognon' | 'bernard' | 'baker' | 'tampon' | 'archibald' | 'bemol' | 'balai' | 'zoe' | 'gerard' | 'loulou' | 'niveau' | 'sifflet' | 'tatami' | 'gazon';
 
-export type Speaker = 'hero' | CharacterId | 'zoe' | 'narrator';
+export type Speaker = 'hero' | CharacterId | 'narrator';
 
 export type ItemId =
   | 'envelope'
@@ -73,7 +91,59 @@ export type ItemId =
   | 'note3'
   | 'note4'
   | 'fragmentTower'
-  | 'planFull';
+  | 'planFull'
+  // Chapter 2
+  | 'seeds'
+  | 'queen'
+  | 'pebble'
+  | 'report'
+  | 'camera'
+  | 'snapshot'
+  | 'ribbon'
+  | 'rake'
+  | 'pole'
+  | 'rakeRibbon'
+  | 'poleRibbon'
+  | 'longRake'
+  | 'kioskKeys'
+  | 'piece1'
+  | 'piece2'
+  | 'piece3'
+  | 'photoPartial'
+  | 'oldPhoto'
+  | 'brassPawn'
+  | 'chessNote'
+  | 'fragmentBoard'
+  | 'iceStick'
+  | 'pinecone'
+  | 'lifebuoy'
+  | 'glove'
+  | 'limeBlossom'
+  | 'megaphone'
+  // Chapter 3
+  | 'thermos'
+  | 'thermosHot'
+  | 'tea'
+  | 'badge'
+  | 'sandRake'
+  | 'whistle'
+  | 'elecKey'
+  | 'fuse'
+  | 'minuteHand'
+  | 'ball'
+  | 'trophyKey'
+  | 'registerPhoto'
+  | 'fragmentStar'
+  | 'dossier'
+  | 'torch'
+  | 'cone'
+  | 'resin'
+  | 'judoFlyer'
+  | 'goldPen'
+  // Chapter 4 and the epilogue
+  | 'torchLit'
+  | 'deed'
+  | 'petition';
 
 export type EventId =
   | 'e01'
@@ -95,7 +165,9 @@ export type EventId =
   | 'e17'
   | 'e18'
   | 'e19'
-  | 'e20';
+  | 'e20'
+  | `e${2 | 3 | 4}${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`
+  | `e5${0 | 1 | 2 | 3 | 4 | 5}`;
 
 export type ClueId =
   | 'photoBack'
@@ -114,17 +186,90 @@ export type ClueId =
   | 'poster'
   | 'noteNames'
   | 'balaiWater'
-  | 'drawing';
+  | 'drawing'
+  // Chapter 2
+  | 'queenGone'
+  | 'nestWhite'
+  | 'seedsBirds'
+  | 'zoeProof'
+  | 'caseReport'
+  | 'cavity'
+  | 'rookCheat'
+  | 'photoProof'
+  | 'magpie'
+  | 'lampGlint'
+  | 'poleBalai'
+  | 'niveauLevel'
+  | 'niveauCoffee'
+  | 'grandSaying'
+  | 'oldPhoto'
+  | 'chessNote'
+  | 'knightMove'
+  | 'stoneSymbols'
+  | 'islandSentence'
+  // Chapter 3
+  | 'hiccupTea'
+  | 'limeTree'
+  | 'kettle'
+  | 'thermosEmpty'
+  | 'codeOrder'
+  | 'whistleLost'
+  | 'fuses'
+  | 'score70'
+  | 'tactics'
+  | 'cup4'
+  | 'gradesBoard'
+  | 'gradesEnds'
+  | 'diploma2'
+  | 'plaque'
+  | 'register'
+  | 'limo'
+  // Chapter 4
+  | 'torchBatteries'
+  | 'megaBatteries'
+  | 'gallerySentenceA'
+  | 'gallerySentenceB'
+  | 'pedestal';
 
 export type Verb = 'look' | 'take' | 'use' | 'talk';
 
 // Sub-views opened over the scene.
-export type ViewId = 'cabinet' | 'piano' | 'padlock' | 'ropes' | 'photo' | 'letter' | 'plan' | 'planFull' | 'inscription' | 'score' | 'poster' | 'drawing';
+export type ViewId =
+  | 'cabinet'
+  | 'piano'
+  | 'padlock'
+  | 'ropes'
+  | 'photo'
+  | 'letter'
+  | 'plan'
+  | 'planFull'
+  | 'inscription'
+  | 'score'
+  | 'poster'
+  | 'drawing'
+  // Interactive views of chapters 2 to 4
+  | 'chess'
+  | 'stone'
+  | 'belts'
+  | 'clock'
+  | 'briefcase'
+  | 'rings'
+  // Documents of chapters 2 to 4
+  | 'oldPhoto'
+  | 'report'
+  | 'chessNote'
+  | 'tactics'
+  | 'grades'
+  | 'register'
+  | 'diploma'
+  | 'deed';
 
 // Blocking scenes: cutscenes and chapter end screens. Queued in the state so that an unfinished one is replayed.
-export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'end1';
+export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'cut05' | 'cut06' | 'cut07' | 'cut08' | 'cut09' | 'cut10' | 'end1' | 'end2' | 'end3' | 'end4' | 'end5';
 
-export type SoundId = 'step' | 'take' | 'door' | 'drawer' | 'padlock' | 'water' | 'success' | 'wrong' | 'bellL' | 'bellS' | 'bellM' | `piano${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
+export type Chapter = 1 | 2 | 3 | 4 | 5;
+
+export type SoundId = 'step' | 'take' | 'door' | 'drawer' | 'padlock' | 'water' | 'success' | 'wrong' | 'bellL' | 'bellS' | 'bellM' | `piano${0 | 1 | 2 | 3 | 4 | 5 | 6}` | 'piece' | 'shutter' | 'whistle' | 'rim' | 'valve' | 'hall';
 
 export type RopeId = 'l' | 's' | 'm';
 
@@ -134,6 +279,8 @@ export interface Cond {
   not?: readonly string[];
   has?: readonly ItemId[];
   lacks?: readonly ItemId[];
+  // At least `min` of the flags `of` are set.
+  count?: { of: readonly string[]; min: number };
 }
 
 // What a rule does. Applied in order.
@@ -142,6 +289,11 @@ export type Fx =
   | { give: ItemId }
   | { drop: ItemId }
   | { set: string }
+  | { unset: string }
+  // One more touch in the sequence puzzle of the current place (valves).
+  | { touch: string }
+  // Nico is put back at the entry of the current place.
+  | { back: true }
   | { event: EventId }
   | { unlock: PlaceId }
   | { clue: ClueId }
@@ -163,6 +315,13 @@ export interface Rule {
   do: readonly Fx[];
 }
 
+// A consequence: applied once as soon as its condition holds, whatever the player did (`flag` marks it done).
+export interface Auto {
+  flag: string;
+  if: Cond;
+  do: readonly Fx[];
+}
+
 export interface Hotspot {
   id: string;
   place: PlaceId;
@@ -176,6 +335,8 @@ export interface Hotspot {
   keep?: boolean;
   // Offers the Use verb.
   use?: boolean;
+  // Offers the Take verb without an item: a rule answers it (the copper bucket).
+  grab?: boolean;
   // Visible only when the condition holds.
   if?: Cond;
   // Exit: destination, and the condition that opens it (always open when absent).
@@ -236,6 +397,32 @@ export interface GameState {
   wrong: number;
   playMs: number;
   lastSolvedMs: number;
+  // Play time at the last chapter end: the time of the current chapter is counted from there.
+  chapterStartMs: number;
+  // Play time of the last chapter finished, shown on its end screen.
+  lastChapterMs: number;
+  puz: Puzzles;
+}
+
+export type RingPiece = 'pawn' | 'rook' | 'knight' | 'bishop' | 'queen' | 'king';
+export type TrayPiece = 'R' | 'N' | 'B' | 'Q';
+
+// The settings of the puzzles of chapters 2 to 4.
+export interface Puzzles {
+  // Problem 3: 0 while it waits for Nico's first move, 1 once the key and Black's reply are played.
+  chess: 0 | 1;
+  // The pieces of the tray standing on the board (placing view).
+  placed: Partial<Record<TrayPiece, string>>;
+  // The squares pressed on the carved stone, in order (the tower square a1 is the start and is not listed).
+  stone: string[];
+  // Last touches of the sequence puzzle of the current place (belts, valves).
+  seq: string[];
+  // The clock of Les Bruyeres: hour and minute hands, twelve steps each.
+  clock: [number, number];
+  // The three rings of the door: last bells touched, index of the chess piece, small clock.
+  ringBells: RopeId[];
+  ringPiece: number;
+  ringClock: [number, number];
 }
 
 export type Action =
@@ -250,6 +437,14 @@ export type Action =
   | { type: 'pianoKey'; key: number }
   | { type: 'padlock'; code: string }
   | { type: 'rope'; rope: RopeId }
+  | { type: 'chessMove'; from: string; to: string }
+  | { type: 'chessReset' }
+  | { type: 'chessPlace'; piece: TrayPiece; square: string | null }
+  | { type: 'stone'; square: string }
+  | { type: 'seq'; id: string }
+  | { type: 'clock'; hand: 'h' | 'm' }
+  | { type: 'ring'; part: 'bell'; bell: RopeId }
+  | { type: 'ring'; part: 'piece' | 'h' | 'm' }
   | { type: 'moved'; pos: Point; facing: Facing }
   | { type: 'sceneDone' }
   | { type: 'tick'; ms: number };
@@ -262,9 +457,9 @@ export type Out =
   | { t: 'dialogue'; who: CharacterId }
   | { t: 'scene'; id: SceneId }
   | { t: 'place'; id: PlaceId }
-  | { t: 'solved'; event: EventId; chapter: 1; playS: number; sincePrevS: number }
+  | { t: 'solved'; event: EventId; chapter: Chapter; playS: number; sincePrevS: number }
   | { t: 'tutorialDone'; playS: number }
-  | { t: 'chapterDone'; chapter: 1; playS: number };
+  | { t: 'chapterDone'; chapter: Chapter; playS: number; chapterS: number };
 
 export interface Result {
   state: GameState;

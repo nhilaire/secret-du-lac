@@ -6,10 +6,10 @@ export type TelemetryEvents = {
   game_start: Record<string, never>;
   // E05: the tutorial is over.
   tutorial_complete: { play_s: number };
-  // Each event E01 to E20, once.
+  // Each event E01 to E55, once.
   puzzle_solved: { puzzle: string; chapter: number; play_s: number; since_prev_s: number };
-  // E20, the end of the act.
-  chapter_complete: { chapter: number; play_s: number };
+  // E20, E34, E45, E51 and E55: the end of a chapter, with the play time of that chapter alone.
+  chapter_complete: { chapter: number; play_s: number; chapter_s: number };
 };
 
 export type EventName = keyof TelemetryEvents;

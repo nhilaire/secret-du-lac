@@ -31,6 +31,7 @@ const SCRIPT = path.join(process.cwd(), 'scripts', 'generate-audio.mjs');
 // Every SoundId, written out: a sound added to the type without a file fails the typecheck or this list.
 const ALL: Record<SoundId, true> = {
   step: true, take: true, door: true, drawer: true, padlock: true, water: true, success: true, wrong: true,
+  piece: true, shutter: true, whistle: true, rim: true, valve: true, hall: true,
   bellL: true, bellS: true, bellM: true,
   piano0: true, piano1: true, piano2: true, piano3: true, piano4: true, piano5: true, piano6: true,
 };
@@ -254,6 +255,44 @@ describe('sound (AC-52)', () => {
       }
       expect(pitch.bellL).toBeLessThan(pitch.bellM - 50);
       expect(pitch.bellM).toBeLessThan(pitch.bellS - 50);
+    });
+
+    it('the sounds of the second chapter have their length, carry no DC offset and never clip', () => {
+      // [shortest, longest] in seconds: a clack, a camera, a whistle, a rim, a valve, the murmur of a hall.
+      const SECONDS: Partial<Record<SoundId, [number, number]>> = {
+        piece: [0.08, 0.16],
+        shutter: [0.4, 0.6],
+        whistle: [0.5, 0.7],
+        rim: [0.4, 0.6],
+        valve: [0.5, 0.7],
+        hall: [1.2, 1.5],
+      };
+      for (const id of Object.keys(SECONDS) as SoundId[]) {
+        const wav = readWav(id);
+        const seconds = wav.samples.length / wav.rate;
+        const [min, max] = SECONDS[id] ?? [0, 0];
+        expect([id, seconds >= min && seconds <= max]).toEqual([id, true]);
+        const mean = wav.samples.reduce((s, v) => s + v, 0) / wav.samples.length;
+        expect([id, Math.abs(mean) < 200]).toEqual([id, true]);
+        expect([id, wav.samples.some((v) => v >= 32767 || v <= -32767)]).toEqual([id, false]);
+      }
+    });
+
+    it('the whistle is bright and the murmur of the hall is low and swells before it fades', () => {
+      const zeroCrossingsHz = (wav: Wav) => {
+        let n = 0;
+        for (let i = 1; i < wav.samples.length; i++) if (wav.samples[i] >= 0 !== wav.samples[i - 1] >= 0) n++;
+        return (n / 2) * (wav.rate / wav.samples.length);
+      };
+      const rms = (wav: Wav, from: number, to: number) => {
+        const part = wav.samples.slice(Math.round(from * wav.samples.length), Math.round(to * wav.samples.length));
+        return Math.sqrt(part.reduce((s, v) => s + v * v, 0) / part.length);
+      };
+      expect(zeroCrossingsHz(readWav('whistle'))).toBeGreaterThan(2000);
+      const hall = readWav('hall');
+      expect(zeroCrossingsHz(hall)).toBeLessThan(900);
+      expect(rms(hall, 0.4, 0.6)).toBeGreaterThan(2 * rms(hall, 0, 0.1));
+      expect(rms(hall, 0.4, 0.6)).toBeGreaterThan(2 * rms(hall, 0.9, 1));
     });
 
     it('the generator is deterministic: a second run writes the same bytes as the files of the repository', () => {

@@ -11,7 +11,7 @@ export function eventsFor(out: readonly Out[]): GameEvent[] {
   for (const o of out) {
     if (o.t === 'solved') events.push({ name: 'puzzle_solved', params: { puzzle: o.event, chapter: o.chapter, play_s: o.playS, since_prev_s: o.sincePrevS } });
     else if (o.t === 'tutorialDone') events.push({ name: 'tutorial_complete', params: { play_s: o.playS } });
-    else if (o.t === 'chapterDone') events.push({ name: 'chapter_complete', params: { chapter: o.chapter, play_s: o.playS } });
+    else if (o.t === 'chapterDone') events.push({ name: 'chapter_complete', params: { chapter: o.chapter, play_s: o.playS, chapter_s: o.chapterS } });
   }
   return events;
 }

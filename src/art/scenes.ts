@@ -1,4 +1,4 @@
-// The 13 places painted in code on a 320x180 buffer: the scene on rows 0..151, the plain inventory band below.
+// The 28 places painted in code on a 320x180 buffer: the scene on rows 0..151, the plain inventory band below.
 // Every hotspot is drawn from its own rect (src/game/data/places.ts) and only while it is visible in the given
 // state, so the art, the touch areas and the story cannot drift apart. Characters are not painted here: the
 // renderer draws their sprites at their rects.
@@ -6,22 +6,25 @@ import { visibleHotspots } from '../game/core';
 import { HOTSPOTS } from '../game/data/places';
 import { GameState, PlaceId } from '../game/types';
 import { INDOOR_BACKDROPS, INDOOR_PROPS } from './indoor';
+import { INDOOR2_BACKDROPS, INDOOR2_PROPS } from './indoor2';
 import { Backdrop, band, H, on, Prop, W } from './kit';
 import { OUTDOOR_BACKDROPS, OUTDOOR_PROPS } from './outdoor';
+import { OUTDOOR2_BACKDROPS, OUTDOOR2_PROPS } from './outdoor2';
 import { PixelBuffer } from './pixels';
 
 export { paintTitle, paintTown, paintView } from './views';
 
-const BACKDROPS: Partial<Record<PlaceId, Backdrop>> = { ...OUTDOOR_BACKDROPS, ...INDOOR_BACKDROPS };
-const PROPS: Record<string, Prop> = { ...OUTDOOR_PROPS, ...INDOOR_PROPS };
+const BACKDROPS: Partial<Record<PlaceId, Backdrop>> = { ...OUTDOOR_BACKDROPS, ...INDOOR_BACKDROPS, ...OUTDOOR2_BACKDROPS, ...INDOOR2_BACKDROPS };
+const PROPS: Record<string, Prop> = { ...OUTDOOR_PROPS, ...INDOOR_PROPS, ...OUTDOOR2_PROPS, ...INDOOR2_PROPS };
 
 // The story flags each scene depends on (besides the `taken.*` flags of its own takeable hotspots).
 export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   street: [],
   // The glint under the wardrobe (E03), the chest open (E04).
   home: ['e03', 'e04'],
-  // The key glinting at the bottom of the fountain, until it is fished out (E17).
-  centre: ['e17'],
+  // The key glinting at the bottom of the fountain, until it is fished out (E17); from chapter 2 on (E20), the
+  // businessman's stand is gone and the caretaker's crate stands by the fountain.
+  centre: ['e17', 'e20'],
   // The oven lit, the chouquette tray filled (E06).
   bakery: ['e06'],
   // The "on a break" card on the desk, the archives door open (E07).
@@ -29,7 +32,8 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   // The stepladder against the cabinet (E08), drawer 21 left ajar (E09).
   archives: ['e08', 'e09'],
   // The moss scrubbed off (E11); the sluice open, the trough drained, the lower line and the two stones (E15).
-  lavoir: ['e11', 'e15'],
+  // After chapter 3 (E45) the passage behind the sluice shows.
+  lavoir: ['e11', 'e15', 'e45'],
   mediaOut: [],
   mediaIn: [],
   // The professor's locker open (E14).
@@ -40,6 +44,37 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   church: ['belfry_open'],
   // The pigeon gone, the stone slid aside (E18).
   belfry: ['pigeon_gone', 'e18'],
+  // The kiosk shutter up (E29).
+  park: ['e29'],
+  // The white queen back on the board (E21), the drawer of the table open (E32), Bernard gone from the bush
+  // (E34), Gérard's thermos lent.
+  chess: ['e21', 'e32', 'e34', 'got_thermos'],
+  // The duck gone from the pontoon, the case fished out (E30).
+  lake: ['duck_gone', 'e30'],
+  // The stone turned (E33), the fragment taken from under it (E34).
+  island: ['e33', 'e34'],
+  // The keys gone from the magpie's nest on the lamp post.
+  bellevue: ['got_keys'],
+  // The power back: the scoreboard and the floodlights lit (E37).
+  stadium: ['e37'],
+  // The key fallen from the hoop (E38), the trophy cabinet open, the sticker scrubbed off the cup (E39), the
+  // electric cabinet open.
+  gym: ['e38', 'trophies_open', 'e39', 'elec_open'],
+  // The belts hung in the order of the grades (E40).
+  dojo: ['e40'],
+  // The minute hand back on the clock, the clock set: the plaque open (E42).
+  bruyeres: ['hand_on', 'e42'],
+  // The stage door open; the evening of the vote (E51).
+  xeraco: ['stage_open', 'e51'],
+  // The briefcase open (E44).
+  backroom: ['e44'],
+  // The three valves turned in order: the water out of the gallery (E47).
+  gallery: ['e47'],
+  // The three fragments in their sockets, the door of the guardians open (E49).
+  guardians: ['socket.tower', 'socket.board', 'socket.star', 'e49'],
+  // The pedestal turned (E50), the deed taken (E51).
+  chamber: ['e50', 'e51'],
+  hall: [],
 };
 
 // The `taken.*` flags that change a scene: one per takeable hotspot of the place.

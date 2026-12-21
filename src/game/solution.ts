@@ -1,7 +1,8 @@
-// One complete solution of the act, as engine actions. Used by the tests and to generate the Maestro
+// One complete solution of the game, chapter by chapter, as engine actions. Used by the tests and to generate the Maestro
 // walkthrough, so that the scripted player and the engine can never drift apart.
 import { apply, newGame } from './core';
-import { Action, ItemId, PlaceId, RopeId } from './types';
+import { BELTS, VALVES } from './data/story';
+import { Action, CharacterId, ItemId, PlaceId, RopeId, TrayPiece } from './types';
 
 const exit = (hotspot: string): Action => ({ type: 'exit', hotspot });
 const take = (hotspot: string): Action => ({ type: 'verb', verb: 'take', hotspot });
@@ -119,4 +120,161 @@ export function compact(actions: readonly Action[], start = newGame()): Action[]
   });
 }
 
-export const SOLUTION: readonly Action[] = compact([...TUTORIAL, ...LEAD_ORDER.flatMap((lead) => LEADS[lead]), ...ENDING]);
+// Chapter 1 alone (version 0.1.0).
+export const ACT1: readonly Action[] = compact([...TUTORIAL, ...LEAD_ORDER.flatMap((lead) => LEADS[lead]), ...ENDING]);
+
+const ask = (who: CharacterId, topic: string): Action => ({ type: 'topic', who, topic });
+const move = (from: string, to: string): Action => ({ type: 'chessMove', from, to });
+const place = (piece: TrayPiece, square: string): Action => ({ type: 'chessPlace', piece, square });
+const press = (square: string): Action => ({ type: 'stone', square });
+const times = (n: number, a: Action): Action[] => Array.from({ length: n }, () => a);
+const toChess: readonly Action[] = [travel('park'), done, exit('park.pathChess')];
+const toLake: readonly Action[] = [travel('park'), done, exit('park.pathLake')];
+
+// Chapter 2 (E21 to E34). Each lead is written to stand on its own; `needs` in LEADS2_NEEDS says what it waits for.
+export const LEADS2: Readonly<Record<'queen' | 'niveau' | 'cheat' | 'keys' | 'pontoon' | 'photo' | 'table' | 'island', readonly Action[]>> = {
+  // E21 to E23: the seeds, the duck, the queen, the two mates in one.
+  queen: [
+    ...toChess,
+    take('chess.bench'),
+    ...toLake,
+    give('seeds', 'lake.duck'),
+    take('lake.nest'),
+    ...toChess,
+    give('queen', 'chess.gerard'),
+    open('chess.table'),
+    move('a1', 'a8'),
+    move('g5', 'f7'),
+  ],
+  // E24 and E25: the pebble, the report, the camera.
+  niveau: [...toLake, take('lake.pebbles'), give('pebble', 'lake.tripod'), take('lake.case'), give('report', 'lake.zoe')],
+  // E26 to E28: the photo of the honest position, then the mate in two.
+  cheat: [...toChess, give('camera', 'chess.table'), give('snapshot', 'chess.gerard'), open('chess.table'), move('c4', 'g8'), move('h6', 'f7')],
+  // E29: the pole, the ribbon, the rake, the keys.
+  keys: [
+    travel('school'),
+    ask('balai', 'pole'),
+    travel('park'),
+    done,
+    take('park.stakes'),
+    travel('bellevue'),
+    take('bellevue.rake'),
+    combine('rake', 'ribbon'),
+    combine('rakeRibbon', 'pole'),
+    give('longRake', 'bellevue.lamp'),
+    travel('park'),
+    give('kioskKeys', 'park.loulou'),
+  ],
+  // E30: the coffee of Monsieur Niveau.
+  pontoon: [...toLake, ask('niveau', 'coffee')],
+  // E31: the three pieces of the old photo.
+  photo: [travel('park'), done, take('park.mapBoard'), travel('bellevue'), give('longRake', 'bellevue.hut'), combine('piece1', 'piece2'), combine('photoPartial', 'piece3')],
+  // E32: the four pieces on the board.
+  table: [...toChess, open('chess.table'), place('R', 'h1'), place('N', 'f3'), place('B', 'c4'), place('Q', 'd8')],
+  // E33 and E34: the brass pawn, the knight's path.
+  island: [...toLake, exit('lake.boat'), give('brassPawn', 'island.stone'), press('b3'), press('d4'), press('b5'), press('c3'), done, done],
+};
+export const LEAD_ORDER2 = ['queen', 'niveau', 'cheat', 'keys', 'pontoon', 'photo', 'table', 'island'] as const;
+
+// Chapter 3 (E35 to E45).
+export const LEADS3: Readonly<Record<'tea' | 'power' | 'cup' | 'belts' | 'clock' | 'briefcase', readonly Action[]>> = {
+  // E35: the thermos, the hot water, the lime blossom.
+  tea: [
+    ...toChess,
+    ask('gerard', 'thermos'),
+    exit('chess.path'),
+    give('thermos', 'park.kiosk'),
+    travel('bellevue'),
+    take('bellevue.lime'),
+    combine('thermosHot', 'limeBlossom'),
+    travel('stadium'),
+    give('tea', 'stadium.bernard'),
+  ],
+  // E36 and E37: the whistle, the fuse, the scoreboard.
+  power: [
+    travel('stadium'),
+    take('stadium.sandRake'),
+    give('sandRake', 'stadium.sandpit'),
+    exit('stadium.gymDoor'),
+    give('whistle', 'gym.sifflet'),
+    give('elecKey', 'gym.elecCabinet'),
+    exit('gym.door'),
+    give('fuse', 'stadium.box'),
+  ],
+  // E38 and E39: the hoop, the trophy cabinet, the cup.
+  cup: [travel('stadium'), exit('stadium.gymDoor'), take('gym.balls'), give('ball', 'gym.markSquare'), give('trophyKey', 'gym.trophies'), give('brush', 'gym.trophies')],
+  // E40: the belts.
+  belts: [travel('stadium'), exit('stadium.dojoDoor'), open('dojo.rack'), ...BELTS.map((id): Action => ({ type: 'seq', id }))],
+  // E41 and E42: the register, the minute hand, twenty to four.
+  clock: [
+    travel('xeraco'),
+    give('camera', 'xeraco.window'),
+    travel('bruyeres'),
+    give('minuteHand', 'bruyeres.clock'),
+    ...times(3, { type: 'clock', hand: 'h' }),
+    ...times(8, { type: 'clock', hand: 'm' }),
+  ],
+  // E43 and E44: the microphone, the badge, the briefcase.
+  briefcase: [travel('stadium'), open('stadium.mic'), travel('xeraco'), give('badge', 'xeraco.stageDoor'), exit('xeraco.stageDoor'), open('backroom.briefcase'), { type: 'padlock', code: '742' }],
+};
+export const LEAD_ORDER3 = ['tea', 'power', 'cup', 'belts', 'clock', 'briefcase'] as const;
+// E45: the dossier for Archibald.
+export const ENDING3: readonly Action[] = [travel('mediaOut'), exit('mediaOut.entrance'), give('dossier', 'mediaIn.archibald'), done, done];
+
+// Chapter 4 (E46 to E51): one way down.
+export const CHAPTER4: readonly Action[] = [
+  travel('stadium'),
+  take('stadium.megaphone'),
+  combine('megaphone', 'torch'),
+  travel('lavoir'),
+  exit('lavoir.passage'),
+  ...VALVES.map((v): Action => open(`gallery.valve${v[0].toUpperCase()}${v.slice(1)}`)),
+  exit('gallery.passage'),
+  give('fragmentTower', 'guardians.socketTower'),
+  give('fragmentBoard', 'guardians.socketBoard'),
+  give('fragmentStar', 'guardians.socketStar'),
+  open('guardians.rings'),
+  { type: 'ring', part: 'bell', bell: 'l' },
+  { type: 'ring', part: 'bell', bell: 's' },
+  { type: 'ring', part: 'bell', bell: 'm' },
+  ...times(2, { type: 'ring', part: 'piece' }),
+  ...times(3, { type: 'ring', part: 'h' }),
+  ...times(8, { type: 'ring', part: 'm' }),
+  exit('guardians.door'),
+  give('bucketSoapy', 'chamber.pedestal'),
+  done, // CUT08
+  give('loupe', 'chamber.base'),
+  done, // CUT09
+  done, // end screen
+];
+
+// The epilogue (E52 to E55): five signatures, then the three claims.
+export const EPILOGUE: readonly Action[] = [
+  travel('school'),
+  ask('balai', 'sign'),
+  travel('music'),
+  ask('bemol', 'sign'),
+  travel('park'),
+  ask('loulou', 'sign'),
+  exit('park.pathChess'),
+  ask('gerard', 'sign'),
+  travel('centre'),
+  exit('centre.bakeryDoor'),
+  ask('baker', 'sign'),
+  travel('xeraco'),
+  exit('xeraco.mainDoors'),
+  give('dossier', 'hall.pognon'),
+  give('deed', 'hall.pognon'),
+  give('petition', 'hall.pognon'),
+  done, // CUT10
+  done, // end of the game
+];
+
+export const SOLUTION: readonly Action[] = compact([
+  ...ACT1,
+  ...LEAD_ORDER2.flatMap((lead) => LEADS2[lead]),
+  ...LEAD_ORDER3.flatMap((lead) => LEADS3[lead]),
+  ...ENDING3,
+  ...CHAPTER4,
+  ...EPILOGUE,
+]);

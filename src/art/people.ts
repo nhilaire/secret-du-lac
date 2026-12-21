@@ -1,13 +1,17 @@
 // Character sprites (24x48 px), built from a few parameters per person so that everyone shares one style.
 // Poses: front (down), back (up) and side (right; left is the mirror), idle / blink / talk / asleep, a 4-frame walk
 // and an activity frame (arms raised), from the front or from the back.
+// Every optional field is off by default: adding one never changes the people who do not use it.
 import { C } from './palette';
 import { Color, PixelBuffer } from './pixels';
 
 export const SPRITE_W = 24;
 export const SPRITE_H = 48;
 
-export type HairStyle = 'messy' | 'slick' | 'bun' | 'cap' | 'bald' | 'ponytail' | 'spiky';
+// 'cap', 'beret', 'hat' (wide-brimmed sun hat) and 'helmet' (hard hat) are headwear, painted in `cap`.
+export type HairStyle = 'messy' | 'slick' | 'bun' | 'cap' | 'bald' | 'ponytail' | 'spiky' | 'beret' | 'hat' | 'helmet';
+
+const HEADWEAR: readonly HairStyle[] = ['cap', 'beret', 'hat', 'helmet'];
 
 export interface PersonSpec {
   height: number;
@@ -38,6 +42,17 @@ export interface PersonSpec {
   pocket?: Color;
   // A pencil behind each ear.
   pencils?: Color;
+  // A sleeveless vest over the top (waistcoat, hi-vis vest); `vestBand` adds two reflective bands.
+  vest?: Color;
+  vestBand?: Color;
+  // A belt tied at the waist (judo).
+  belt?: Color;
+  // A band across the forehead.
+  headband?: Color;
+  // Bare legs below the knee.
+  shorts?: boolean;
+  // Shoes that climb up the shin.
+  boots?: boolean;
 }
 
 export type Dir = 'down' | 'up' | 'side';
@@ -80,6 +95,8 @@ function drawFront(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: nu
   for (const [lx, side] of legs) {
     const up = lift === side ? 1 : 0;
     b.rect(lx, ly, legW, 46 - ly - up, s.skirt ? C.ink : s.bottom);
+    if (s.shorts) b.rect(lx, kneeOf(ly), legW, 46 - up - kneeOf(ly), s.skin);
+    if (s.boots) b.rect(lx, BOOT_TOP - up, legW, 46 - BOOT_TOP, s.shoes);
     b.rect(lx - (side === 'left' ? 1 : 0), 46 - up, legW + 1, 2, s.shoes);
   }
   if (s.skirt) {
@@ -91,6 +108,10 @@ function drawFront(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: nu
   b.rect(tx, ty, tw, th, s.top);
   b.vline(tx + tw - 1, ty, ty + th - 1, s.topShade);
   if (s.stripes !== undefined) for (let j = ty + 1; j < ty + th; j += 3) b.hline(tx, tx + tw - 1, j, s.stripes);
+  if (s.vest !== undefined) {
+    b.rect(tx, ty, tw, th, s.vest).vline(tx + tw - 1, ty, ty + th - 1, shade(s.vest));
+    if (s.vestBand !== undefined) b.hline(tx, tx + tw - 1, ty + th - 3, s.vestBand).hline(tx, tx + tw - 1, ty + th - 7, s.vestBand);
+  }
   if (!back && s.shirt !== undefined) b.rect(10, ty, 4, Math.min(5, th), s.shirt);
   if (!back && s.tie !== undefined) b.vline(11, ty, ty + 4, s.tie).vline(12, ty, ty + 3, s.tie);
   if (!back && s.apron !== undefined) b.rect(tx + 2, ty + 3, tw - 4, th - 3, s.apron).rect(tx + 1, ly, tw - 2, Math.round((46 - ly) * 0.55), s.apron);
@@ -102,6 +123,11 @@ function drawFront(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: nu
   }
   if (!back && s.bowTie !== undefined) b.rect(9, ty, 2, 2, s.bowTie).rect(13, ty, 2, 2, s.bowTie).rect(11, ty, 2, 1, shade(s.bowTie));
   if (!back && s.pocket !== undefined) b.hline(tx + tw - 4, tx + tw - 3, ty + 4, s.pocket);
+  if (s.belt !== undefined) {
+    b.rect(tx, ty + th - 3, tw, 2, s.belt);
+    // The knot and its two ends.
+    if (!back) b.set(10, ty + th - 1, s.belt).set(13, ty + th - 1, s.belt).set(10, ty + th, s.belt).set(13, ty + th, s.belt);
+  }
   if (s.backpack !== undefined) {
     if (back) b.rect(tx + 1, ty + 1, tw - 2, th - 3, s.backpack).rect(tx + 3, ty + th - 6, tw - 6, 3, shade(s.backpack)).hline(tx + 1, tx + tw - 2, ty + 1, shade(s.backpack));
     else b.vline(tx + 1, ty, ty + th - 4, s.backpack).vline(tx + tw - 2, ty, ty + th - 4, s.backpack);
@@ -130,6 +156,7 @@ function drawFront(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: nu
   b.set(hx, y0 + 9, -1);
   b.set(hx + 9, y0 + 9, -1);
   hair(b, s, hx, y0, back);
+  if (s.headband !== undefined) b.hline(hx, hx + 9, y0 + 2, s.headband);
   if (s.pencils !== undefined) b.vline(hx - 1, y0 + 2, y0 + 5, s.pencils).vline(hx + 10, y0 + 2, y0 + 5, s.pencils);
   if (back) return;
 
@@ -157,7 +184,8 @@ function drawSide(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: num
     const color = s.skirt ? C.ink : k === 0 ? shade(s.bottom) : s.bottom;
     for (let y = ly; y < 46; y++) {
       const x = Math.round(hip + ((fx - hip) * (y - ly)) / Math.max(1, 45 - ly)) - 1;
-      b.hline(x, x + 2, y, color);
+      const part = s.boots && y >= BOOT_TOP ? s.shoes : s.shorts && y >= kneeOf(ly) ? s.skin : null;
+      b.hline(x, x + 2, y, part === null ? color : k === 0 ? shade(part) : part);
     }
     b.rect(fx - 2, 46, 5, 2, k === 0 ? shade(s.shoes) : s.shoes);
   });
@@ -168,6 +196,11 @@ function drawSide(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: num
   b.rect(tx, ty, tw, th, s.top);
   b.vline(tx, ty, ty + th - 1, s.topShade);
   if (s.stripes !== undefined) for (let j = ty + 1; j < ty + th; j += 3) b.hline(tx, tx + tw - 1, j, s.stripes);
+  if (s.vest !== undefined) {
+    b.rect(tx, ty, tw, th, s.vest).vline(tx, ty, ty + th - 1, shade(s.vest));
+    if (s.vestBand !== undefined) b.hline(tx, tx + tw - 1, ty + th - 3, s.vestBand).hline(tx, tx + tw - 1, ty + th - 7, s.vestBand);
+  }
+  if (s.belt !== undefined) b.rect(tx, ty + th - 3, tw, 2, s.belt).vline(tx + tw - 1, ty + th - 1, ty + th, s.belt);
   if (s.apron !== undefined) b.rect(tx + tw - 2, ty + 3, 2, th - 3, s.apron);
   if (s.bib !== undefined) b.rect(tx + tw - 3, ty + 4, 3, th - 4, s.bib).line(tx + 2, ty, tx + tw - 2, ty + 4, s.bib);
   if (s.backpack !== undefined) b.rect(tx - 3, ty + 1, 3, th - 3, s.backpack).vline(tx - 3, ty + 2, ty + th - 4, shade(s.backpack)).line(tx + 1, ty, tx + tw - 2, ty + 3, s.backpack);
@@ -186,6 +219,7 @@ function drawSide(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: num
   b.rect(9, y0, 7, 1, s.skin);
   b.rect(17, y0 + 5, 1, 2, s.skin);
   hairSide(b, s, y0);
+  if (s.headband !== undefined) b.hline(8, 16, y0 + 2, s.headband);
   b.set(14, y0 + 5, pose.frame === -2 ? C.skinShade : C.ink);
   if (s.goggles) b.rect(12, y0 + 1, 5, 2, C.brass).set(16, y0 + 1, C.glassHi);
   if (s.glasses) b.frame(13, y0 + 4, 3, 3, C.ink).hline(10, 12, y0 + 5, C.ink);
@@ -198,6 +232,7 @@ function drawSide(b: PixelBuffer, s: PersonSpec, pose: Pose, y0: number, ty: num
 
 function hair(b: PixelBuffer, s: PersonSpec, hx: number, y0: number, back: boolean) {
   const h = s.hair;
+  const hat = s.cap ?? h;
   switch (s.hairStyle) {
     case 'messy':
       b.rect(hx, y0, 10, 3, h).vline(hx, y0, y0 + 4, h).vline(hx + 9, y0, y0 + 4, h);
@@ -222,16 +257,34 @@ function hair(b: PixelBuffer, s: PersonSpec, hx: number, y0: number, back: boole
       b.rect(hx, y0, 10, 2, h).vline(hx, y0, y0 + 3, h).vline(hx + 9, y0, y0 + 3, h);
       for (let i = 0; i < 5; i++) b.set(hx + 1 + i * 2, y0 - 1, h).set(hx + 1 + i * 2, y0 - 2, h);
       break;
+    case 'beret':
+      // A soft flat cap wider than the head, drooping to one side, with its little stalk.
+      b.rect(hx, y0 + 1, 10, 2, h).vline(hx, y0 + 1, y0 + 4, h).vline(hx + 9, y0 + 1, y0 + 4, h);
+      b.rect(hx - 1, y0 - 1, 12, 2, hat).hline(hx + 1, hx + 9, y0 - 2, hat).rect(hx + 9, y0 + 1, 2, 1, hat).set(hx + 5, y0 - 3, hat);
+      break;
+    case 'hat':
+      // A sun hat: round crown with a ribbon, wide brim.
+      b.rect(hx, y0 + 1, 10, 2, h);
+      b.rect(hx + 1, y0 - 2, 8, 3, hat).hline(hx + 1, hx + 8, y0, shade(hat)).hline(hx - 3, hx + 12, y0 + 1, hat);
+      break;
+    case 'helmet':
+      // A hard hat: dome, ridge and a short brim all around.
+      b.rect(hx, y0 + 2, 10, 2, h);
+      b.rect(hx, y0 - 1, 10, 3, hat).hline(hx + 1, hx + 8, y0 - 2, hat).hline(hx - 1, hx + 10, y0 + 2, hat).vline(hx + 4, y0 - 2, y0 + 1, shade(hat)).vline(hx + 5, y0 - 2, y0 + 1, shade(hat));
+      break;
   }
   if (back) {
+    const worn = HEADWEAR.includes(s.hairStyle);
     if (s.hairStyle === 'bald') b.rect(hx + 1, y0 + 2, 8, 6, s.skin).rect(hx, y0 + 3, 10, 5, h);
-    else b.rect(hx, y0, 10, s.hairStyle === 'cap' ? 4 : 8, s.hairStyle === 'cap' ? (s.cap ?? h) : h);
-    if (s.hairStyle === 'cap') b.rect(hx, y0 + 4, 10, 3, h);
+    else b.rect(hx, y0, 10, worn ? 4 : 8, worn ? hat : h);
+    if (worn) b.rect(hx, y0 + 4, 10, 3, h);
+    if (s.hairStyle === 'hat') b.rect(hx, y0 + 2, 10, 2, h).hline(hx - 3, hx + 12, y0 + 1, hat).hline(hx + 1, hx + 8, y0, shade(hat));
   }
 }
 
 function hairSide(b: PixelBuffer, s: PersonSpec, y0: number) {
   const h = s.hair;
+  const hat = s.cap ?? h;
   switch (s.hairStyle) {
     case 'messy':
       b.rect(8, y0, 9, 3, h).rect(8, y0, 4, 7, h).set(10, y0 - 1, h).set(14, y0 - 1, h);
@@ -255,8 +308,21 @@ function hairSide(b: PixelBuffer, s: PersonSpec, y0: number) {
       b.rect(8, y0, 9, 2, h).rect(8, y0, 3, 5, h);
       for (let i = 0; i < 4; i++) b.set(9 + i * 2, y0 - 1, h).set(9 + i * 2, y0 - 2, h);
       break;
+    case 'beret':
+      b.rect(8, y0 + 1, 4, 5, h).rect(7, y0 - 1, 11, 2, hat).hline(8, 16, y0 - 2, hat).rect(7, y0 + 1, 2, 1, hat).set(12, y0 - 3, hat);
+      break;
+    case 'hat':
+      b.rect(8, y0 + 1, 4, 5, h).rect(9, y0 - 2, 7, 3, hat).hline(9, 15, y0, shade(hat)).hline(5, 20, y0 + 1, hat);
+      break;
+    case 'helmet':
+      b.rect(8, y0 + 2, 4, 4, h).rect(8, y0 - 1, 9, 3, hat).hline(9, 15, y0 - 2, hat).hline(7, 19, y0 + 2, hat).hline(9, 15, y0 - 1, shade(hat));
+      break;
   }
 }
+
+// Where the shorts stop and where the boots start.
+const kneeOf = (ly: number) => ly + Math.round((46 - ly) * 0.45);
+const BOOT_TOP = 42;
 
 function shade(c: Color): Color {
   const r = (c >> 16) & 0xff;

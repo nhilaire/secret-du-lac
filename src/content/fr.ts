@@ -1,8 +1,11 @@
 // French story content (the reference). Written with plain spaces for readability: `typoAll` puts the no-break
 // spaces of French typography before ! ? : ; and inside « ».
+import { storyFr2 } from './fr2';
+import { storyFr3 } from './fr3';
+import { storyFr4 } from './fr4';
 import { typoAll } from './typo';
 
-export const storyFr = typoAll({
+export const storyFr1 = typoAll({
   // ---- Names ----
   'who.hero': 'Nico',
   'who.pognon': 'Monsieur Pognon',
@@ -12,7 +15,7 @@ export const storyFr = typoAll({
   'who.archibald': 'Professeur Archibald',
   'who.bemol': 'Monsieur Bémol',
   'who.balai': 'Monsieur Balai',
-  'who.zoe': '???',
+  'who.zoe': 'Zoé',
   'who.narrator': '',
 
   'place.street': 'Devant chez Nico',
@@ -30,7 +33,7 @@ export const storyFr = typoAll({
   'place.belfry': 'Le clocher',
 
   'chapter.1.title': "Chapitre 1 : L'enveloppe mystérieuse",
-  'chapter.toBeContinued': 'À suivre… Le chapitre 2 arrive bientôt : rendez-vous à la table d’échecs du lac.',
+  'chapter.toBeContinued': 'À suivre…',
 
   // ---- Tutorial ----
   'tutorial.walk': 'Touche le sol pour marcher.',
@@ -625,3 +628,6 @@ export const storyFr = typoAll({
   'line.belfryOpen': 'La vieille clé tourne. La porte du clocher s’ouvre en grinçant.',
   'line.gag.baguette': 'Je tends la baguette au pigeon. Il la regarde, me regarde, et reste assis. Il a sa fierté.',
 });
+
+// The whole story: chapter 1 above, the later chapters in their own files.
+export const storyFr = { ...storyFr1, ...storyFr2, ...storyFr3, ...storyFr4 };

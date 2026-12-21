@@ -1,5 +1,5 @@
 appId: io.github.nhilaire.secretdulac
-name: Walkthrough - the whole act from a new game to the end screen (generated from src/game/solution.ts)
+name: Walkthrough - the whole game from a new game to the last screen (generated from src/game/solution.ts)
 tags:
   - walkthrough
 ---
@@ -323,12 +323,6 @@ tags:
       - tapOn:
           point: "50%,99%"
 - takeScreenshot: walk-02-cabinet
-- tapOn:
-    id: "view-close"
-- extendedWaitUntil:
-    visible:
-      id: "scene-calm"
-    timeout: 20000
 - tapOn:
     id: "inv-compass"
 - extendedWaitUntil:
@@ -661,12 +655,6 @@ tags:
     commands:
       - tapOn:
           point: "50%,99%"
-- tapOn:
-    id: "view-close"
-- extendedWaitUntil:
-    visible:
-      id: "scene-calm"
-    timeout: 20000
 - tapOn:
     id: "hs-music.lockers"
 - tapOn:
@@ -1017,12 +1005,6 @@ tags:
       - tapOn:
           point: "50%,99%"
 - tapOn:
-    id: "view-close"
-- extendedWaitUntil:
-    visible:
-      id: "scene-calm"
-    timeout: 20000
-- tapOn:
     id: "hs-belfry.sill"
 - tapOn:
     id: "verb-take"
@@ -1093,20 +1075,2221 @@ tags:
     timeout: 20000
 - assertVisible:
     id: "chapter-time"
-- takeScreenshot: readme-3-chapter-end
+- assertVisible:
+    id: "chapter-note-0"
+- takeScreenshot: walk-end-1
 - tapOn:
     id: "chapter-next"
 - extendedWaitUntil:
     visible:
-      id: "home-screen"
+      id: "game-pause"
     timeout: 20000
-- assertVisible:
-    id: "home-continue"
-- tapOn:
-    id: "home-continue"
 - extendedWaitUntil:
     visible:
-      id: "game-screen"
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-chess.bench"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathLake"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-seeds"
+- extendedWaitUntil:
+    visible:
+      id: "selected-seeds"
+    timeout: 5000
+- tapOn:
+    id: "hs-lake.duck"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-lake.nest"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-queen"
+- extendedWaitUntil:
+    visible:
+      id: "selected-queen"
+    timeout: 5000
+- tapOn:
+    id: "hs-chess.gerard"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-chess.table"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-chess"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "chess-a1"
+- tapOn:
+    id: "chess-a8"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-chess.table"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-chess"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "chess-g5"
+- tapOn:
+    id: "chess-f7"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathLake"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-lake.pebbles"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-pebble"
+- extendedWaitUntil:
+    visible:
+      id: "selected-pebble"
+    timeout: 5000
+- tapOn:
+    id: "hs-lake.tripod"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-lake.case"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-report"
+- extendedWaitUntil:
+    visible:
+      id: "selected-report"
+    timeout: 5000
+- tapOn:
+    id: "hs-lake.zoe"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-camera"
+- extendedWaitUntil:
+    visible:
+      id: "selected-camera"
+    timeout: 5000
+- tapOn:
+    id: "hs-chess.table"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-snapshot"
+- extendedWaitUntil:
+    visible:
+      id: "selected-snapshot"
+    timeout: 5000
+- tapOn:
+    id: "hs-chess.gerard"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-chess.table"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-chess"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "chess-c4"
+- tapOn:
+    id: "chess-g8"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "99%,50%"
+- takeScreenshot: walk-06-chess-problem
+- tapOn:
+    id: "chess-h6"
+- tapOn:
+    id: "chess-f7"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-school"
+- tapOn:
+    id: "pin-school"
+- extendedWaitUntil:
+    visible:
+      id: "place-school"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-school.balai"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-pole"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-park.stakes"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-bellevue"
+- tapOn:
+    id: "pin-bellevue"
+- extendedWaitUntil:
+    visible:
+      id: "place-bellevue"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-bellevue.rake"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-rake"
+- extendedWaitUntil:
+    visible:
+      id: "selected-rake"
+    timeout: 5000
+- tapOn:
+    id: "inv-ribbon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-rakeRibbon"
+- extendedWaitUntil:
+    visible:
+      id: "selected-rakeRibbon"
+    timeout: 5000
+- tapOn:
+    id: "inv-pole"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-longRake"
+- extendedWaitUntil:
+    visible:
+      id: "selected-longRake"
+    timeout: 5000
+- tapOn:
+    id: "hs-bellevue.lamp"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-kioskKeys"
+- extendedWaitUntil:
+    visible:
+      id: "selected-kioskKeys"
+    timeout: 5000
+- tapOn:
+    id: "hs-park.loulou"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-park.pathLake"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-lake.niveau"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-coffee"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-park.mapBoard"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-bellevue"
+- tapOn:
+    id: "pin-bellevue"
+- extendedWaitUntil:
+    visible:
+      id: "place-bellevue"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-longRake"
+- extendedWaitUntil:
+    visible:
+      id: "selected-longRake"
+    timeout: 5000
+- tapOn:
+    id: "hs-bellevue.hut"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-piece1"
+- extendedWaitUntil:
+    visible:
+      id: "selected-piece1"
+    timeout: 5000
+- tapOn:
+    id: "inv-piece2"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-photoPartial"
+- extendedWaitUntil:
+    visible:
+      id: "selected-photoPartial"
+    timeout: 5000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-piece3"
+- extendedWaitUntil:
+    visible:
+      id: "view-oldPhoto"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-chess.table"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-chess"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "tray-R"
+- tapOn:
+    id: "chess-h1"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "tray-N"
+- tapOn:
+    id: "chess-f3"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "tray-B"
+- tapOn:
+    id: "chess-c4"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-07-chess-placing
+- tapOn:
+    id: "tray-Q"
+- tapOn:
+    id: "chess-d8"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathLake"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-lake.boat"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-brassPawn"
+- extendedWaitUntil:
+    visible:
+      id: "selected-brassPawn"
+    timeout: 5000
+- tapOn:
+    id: "hs-island.stone"
+- extendedWaitUntil:
+    visible:
+      id: "view-stone"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "99%,50%"
+- tapOn:
+    id: "stone-b3"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "stone-d4"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "stone-b5"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-08-stone
+- tapOn:
+    id: "stone-c3"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-2"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- assertVisible:
+    id: "chapter-note-0"
+- takeScreenshot: walk-end-2
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-pause"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-chess.gerard"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-thermos"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-chess.path"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-thermos"
+- extendedWaitUntil:
+    visible:
+      id: "selected-thermos"
+    timeout: 5000
+- tapOn:
+    id: "hs-park.kiosk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-bellevue"
+- tapOn:
+    id: "pin-bellevue"
+- extendedWaitUntil:
+    visible:
+      id: "place-bellevue"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-bellevue.lime"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-thermosHot"
+- extendedWaitUntil:
+    visible:
+      id: "selected-thermosHot"
+    timeout: 5000
+- tapOn:
+    id: "inv-limeBlossom"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-stadium"
+- tapOn:
+    id: "pin-stadium"
+- extendedWaitUntil:
+    visible:
+      id: "place-stadium"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-tea"
+- extendedWaitUntil:
+    visible:
+      id: "selected-tea"
+    timeout: 5000
+- tapOn:
+    id: "hs-stadium.bernard"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-stadium.sandRake"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-sandRake"
+- extendedWaitUntil:
+    visible:
+      id: "selected-sandRake"
+    timeout: 5000
+- tapOn:
+    id: "hs-stadium.sandpit"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-stadium.gymDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-whistle"
+- extendedWaitUntil:
+    visible:
+      id: "selected-whistle"
+    timeout: 5000
+- tapOn:
+    id: "hs-gym.sifflet"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-elecKey"
+- extendedWaitUntil:
+    visible:
+      id: "selected-elecKey"
+    timeout: 5000
+- tapOn:
+    id: "hs-gym.elecCabinet"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-gym.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-fuse"
+- extendedWaitUntil:
+    visible:
+      id: "selected-fuse"
+    timeout: 5000
+- tapOn:
+    id: "hs-stadium.box"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-stadium.gymDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-gym.balls"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-ball"
+- extendedWaitUntil:
+    visible:
+      id: "selected-ball"
+    timeout: 5000
+- tapOn:
+    id: "hs-gym.markSquare"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-trophyKey"
+- extendedWaitUntil:
+    visible:
+      id: "selected-trophyKey"
+    timeout: 5000
+- tapOn:
+    id: "hs-gym.trophies"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-brush"
+- extendedWaitUntil:
+    visible:
+      id: "selected-brush"
+    timeout: 5000
+- tapOn:
+    id: "hs-gym.trophies"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-stadium"
+- tapOn:
+    id: "pin-stadium"
+- extendedWaitUntil:
+    visible:
+      id: "place-stadium"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-stadium.dojoDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-dojo.rack"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-belts"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "belt-wave"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "belt-leaf"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "belt-sun"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "belt-moon"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-09-belts
+- tapOn:
+    id: "belt-mountain"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "belt-crane"
+- extendedWaitUntil:
+    visible:
+      id: "view-diploma"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-xeraco"
+- tapOn:
+    id: "pin-xeraco"
+- extendedWaitUntil:
+    visible:
+      id: "place-xeraco"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-camera"
+- extendedWaitUntil:
+    visible:
+      id: "selected-camera"
+    timeout: 5000
+- tapOn:
+    id: "hs-xeraco.window"
+- extendedWaitUntil:
+    visible:
+      id: "view-register"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "view-close"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-bruyeres"
+- tapOn:
+    id: "pin-bruyeres"
+- extendedWaitUntil:
+    visible:
+      id: "place-bruyeres"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-minuteHand"
+- extendedWaitUntil:
+    visible:
+      id: "selected-minuteHand"
+    timeout: 5000
+- tapOn:
+    id: "hs-bruyeres.clock"
+- extendedWaitUntil:
+    visible:
+      id: "view-clock"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- takeScreenshot: walk-10-clock
+- tapOn:
+    id: "clock-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "clock-m"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-stadium"
+- tapOn:
+    id: "pin-stadium"
+- extendedWaitUntil:
+    visible:
+      id: "place-stadium"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-stadium.mic"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-xeraco"
+- tapOn:
+    id: "pin-xeraco"
+- extendedWaitUntil:
+    visible:
+      id: "place-xeraco"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-badge"
+- extendedWaitUntil:
+    visible:
+      id: "selected-badge"
+    timeout: 5000
+- tapOn:
+    id: "exit-xeraco.stageDoor"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-xeraco.stageDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-backroom.briefcase"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-briefcase"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-11-briefcase
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-0"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-1"
+- tapOn:
+    id: "padlock-up-2"
+- tapOn:
+    id: "padlock-up-2"
+- tapOn:
+    id: "padlock-open"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-mediaOut"
+- tapOn:
+    id: "pin-mediaOut"
+- extendedWaitUntil:
+    visible:
+      id: "place-mediaOut"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-mediaOut.entrance"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-dossier"
+- extendedWaitUntil:
+    visible:
+      id: "selected-dossier"
+    timeout: 5000
+- tapOn:
+    id: "hs-mediaIn.archibald"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-3"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- assertVisible:
+    id: "chapter-note-0"
+- takeScreenshot: walk-end-3
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-pause"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-stadium"
+- tapOn:
+    id: "pin-stadium"
+- extendedWaitUntil:
+    visible:
+      id: "place-stadium"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-stadium.megaphone"
+- tapOn:
+    id: "verb-take"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-megaphone"
+- extendedWaitUntil:
+    visible:
+      id: "selected-megaphone"
+    timeout: 5000
+- tapOn:
+    id: "inv-torch"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-lavoir"
+- tapOn:
+    id: "pin-lavoir"
+- extendedWaitUntil:
+    visible:
+      id: "place-lavoir"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-lavoir.passage"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-gallery.valveBoard"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-gallery.valveStar"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-gallery.valveTower"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-gallery.passage"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-fragmentTower"
+- extendedWaitUntil:
+    visible:
+      id: "selected-fragmentTower"
+    timeout: 5000
+- tapOn:
+    id: "hs-guardians.socketTower"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-fragmentBoard"
+- extendedWaitUntil:
+    visible:
+      id: "selected-fragmentBoard"
+    timeout: 5000
+- tapOn:
+    id: "hs-guardians.socketBoard"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-fragmentStar"
+- extendedWaitUntil:
+    visible:
+      id: "selected-fragmentStar"
+    timeout: 5000
+- tapOn:
+    id: "hs-guardians.socketStar"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- takeScreenshot: walk-13-guardians
+- tapOn:
+    id: "hs-guardians.rings"
+- tapOn:
+    id: "verb-use"
+- extendedWaitUntil:
+    visible:
+      id: "view-rings"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-bell-l"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-bell-s"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-bell-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-piece"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- takeScreenshot: walk-12-rings
+- tapOn:
+    id: "ring-piece"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-h"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "ring-m"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-guardians.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-bucketSoapy"
+- extendedWaitUntil:
+    visible:
+      id: "selected-bucketSoapy"
+    timeout: 5000
+- tapOn:
+    id: "hs-chamber.pedestal"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-loupe"
+- extendedWaitUntil:
+    visible:
+      id: "selected-loupe"
+    timeout: 5000
+- tapOn:
+    id: "hs-chamber.base"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-4"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- assertVisible:
+    id: "chapter-note-0"
+- takeScreenshot: walk-end-4
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-pause"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-school"
+- tapOn:
+    id: "pin-school"
+- extendedWaitUntil:
+    visible:
+      id: "place-school"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-school.balai"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-sign"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-music"
+- tapOn:
+    id: "pin-music"
+- extendedWaitUntil:
+    visible:
+      id: "place-music"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-music.bemol"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-sign"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-park.loulou"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-sign"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-chess.gerard"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-sign"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-centre"
+- tapOn:
+    id: "pin-centre"
+- extendedWaitUntil:
+    visible:
+      id: "place-centre"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-centre.bakeryDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-bakery.baker"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-sign"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-xeraco"
+- tapOn:
+    id: "pin-xeraco"
+- extendedWaitUntil:
+    visible:
+      id: "place-xeraco"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-xeraco.mainDoors"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-dossier"
+- extendedWaitUntil:
+    visible:
+      id: "selected-dossier"
+    timeout: 5000
+- tapOn:
+    id: "hs-hall.pognon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-deed"
+- extendedWaitUntil:
+    visible:
+      id: "selected-deed"
+    timeout: 5000
+- tapOn:
+    id: "hs-hall.pognon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-petition"
+- extendedWaitUntil:
+    visible:
+      id: "selected-petition"
+    timeout: 5000
+- tapOn:
+    id: "hs-hall.pognon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "chapter-end-5"
+    timeout: 20000
+- assertVisible:
+    id: "chapter-time"
+- assertVisible:
+    id: "chapter-note-0"
+- takeScreenshot: readme-3-the-end
+- tapOn:
+    id: "chapter-next"
+- extendedWaitUntil:
+    visible:
+      id: "game-pause"
     timeout: 20000
 - extendedWaitUntil:
     visible:
@@ -1132,4 +3315,14 @@ tags:
     id: "pin-school"
 - assertVisible:
     id: "pin-church"
+- assertVisible:
+    id: "pin-park"
+- assertVisible:
+    id: "pin-bellevue"
+- assertVisible:
+    id: "pin-stadium"
+- assertVisible:
+    id: "pin-bruyeres"
+- assertVisible:
+    id: "pin-xeraco"
 - takeScreenshot: walk-after-end-map

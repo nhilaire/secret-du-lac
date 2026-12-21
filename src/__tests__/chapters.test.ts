@@ -1,0 +1,642 @@
+// Chapters 2 to 4 and the epilogue (AC-58, AC-61 to AC-77): each event fires with its needs, and only with them.
+import { isMate, legalMoves, play as playMove } from '../game/chess';
+import { apply, chessCheat, chessPlacing, chessPosition, chessProblem, currentChapter, findRule, goalsOf, hasFlag, hasItem, isFinished, isVisible, newGame, newPuzzles, topicsOf, visibleHotspots } from '../game/core';
+import { HOTSPOTS, hotspotOf } from '../game/data/places';
+import { BELTS, DECOYS, DECOYS1, RULES, STONE } from '../game/data/story';
+import { SIGNATURES_NEEDED, SIGNERS, signatureFlag } from '../game/data/story4';
+import { deserialize, serialize } from '../game/save';
+import { CHAPTER4, LEADS2, LEADS3, SOLUTION } from '../game/solution';
+import { Action, CharacterId, EventId, GameState, Hotspot, ItemId, Out, PlaceId } from '../game/types';
+
+const lines = (out: Out[]) => out.filter((o) => o.t === 'line').map((o) => (o as { key: string }).key);
+const run = (s: GameState, actions: readonly Action[]) => actions.reduce((st, a) => apply(st, a).state, s);
+function drain(s: GameState): GameState {
+  let st = s;
+  while (st.scenes.length) st = apply(st, { type: 'sceneDone' }).state;
+  return st;
+}
+// The solution played until the given event, its scenes watched.
+function until(event: EventId): GameState {
+  let s = newGame();
+  for (const a of SOLUTION) {
+    s = apply(s, a).state;
+    if (hasFlag(s, event)) return drain(s);
+  }
+  throw new Error(`event ${event} never happens`);
+}
+const chapter2 = (...leads: (keyof typeof LEADS2)[]) => run(until('e20'), leads.flatMap((l) => LEADS2[l]));
+const chapter3 = (...leads: (keyof typeof LEADS3)[]) => run(until('e34'), leads.flatMap((l) => LEADS3[l]));
+const at = (s: GameState, place: PlaceId): GameState => ({ ...s, place });
+const give = (item: ItemId, hotspot: string): Action => ({ type: 'use', item, hotspot });
+const verb = (v: 'look' | 'take' | 'use' | 'talk', hotspot: string): Action => ({ type: 'verb', verb: v, hotspot });
+const combine = (a: ItemId, b: ItemId): Action => ({ type: 'combine', a, b });
+const ask = (who: CharacterId, topic: string): Action => ({ type: 'topic', who, topic });
+const travel = (place: PlaceId): Action => ({ type: 'travel', place });
+const exit = (hotspot: string): Action => ({ type: 'exit', hotspot });
+const move = (from: string, to: string): Action => ({ type: 'chessMove', from, to });
+const seen = (s: GameState, id: string) => visibleHotspots(s).some((h) => h.id === id);
+const topics = (s: GameState, who: CharacterId) => topicsOf(s, who).map((t) => t.id);
+const claims = (s: GameState) => topics(s, 'pognon').filter((t) => t.startsWith('claim'));
+// The answer is the given lines, and neither the flags nor the inventory change.
+function refused(s: GameState, a: Action, ...expected: string[]) {
+  const r = apply(s, a);
+  expect(lines(r.out)).toEqual(expected);
+  expect([r.state.flags, r.state.inventory]).toEqual([s.flags, s.inventory]);
+}
+
+describe('a save of version 0.1.0 (AC-58)', () => {
+  // What 0.1.0 wrote: no puzzle settings, no chapter clock, and the map of chapter 1.
+  const old = (s: GameState): string => {
+    const { puz: _puz, chapterStartMs: _start, lastChapterMs: _last, ...rest } = s;
+    return JSON.stringify({ ...rest, unlocked: rest.unlocked.filter((p) => p !== 'park' && p !== 'bellevue') });
+  };
+  it('saved after E20, it continues in chapter 2 with the park and Bellevue on the map', () => {
+    const saved = until('e20');
+    const s = deserialize(old(saved)) as GameState;
+    expect(s).toEqual({ ...saved, chapterStartMs: saved.lastSolvedMs, lastChapterMs: saved.lastSolvedMs, puz: newPuzzles() });
+    expect(s.unlocked).toEqual(expect.arrayContaining(['park', 'bellevue']));
+    expect(currentChapter(s)).toBe(2);
+    expect(goalsOf(s).filter((g) => !g.done).map((g) => g.id)).toEqual(['gerard', 'zoe', 'kiosk', 'island']);
+    // And it plays on: the first walk in the park.
+    expect(apply(s, travel('park')).state.scenes).toEqual(['cut05']);
+  });
+  it('saved before E20, it continues unchanged', () => {
+    const saved = until('e12');
+    const s = deserialize(old(saved)) as GameState;
+    expect(s).toEqual({ ...saved, chapterStartMs: 0, lastChapterMs: 0, puz: newPuzzles() });
+    expect(s.unlocked).not.toContain('park');
+  });
+  it('a save of this version comes back as it was, puzzle settings included', () => {
+    const s = { ...until('e33'), puz: { ...newPuzzles(), stone: ['b3'], clock: [2, 5] as [number, number], ringPiece: 3 } };
+    expect(deserialize(serialize(s))).toEqual(s);
+    expect(deserialize(serialize({ ...s, puz: { ...s.puz, clock: [12, 0] } } as GameState))).toBeNull();
+  });
+});
+
+describe('chapter 2: the chess table (AC-61, AC-63)', () => {
+  it('the first walk in the park plays CUT05, once', () => {
+    const first = apply(until('e20'), travel('park'));
+    expect(first.state.scenes).toEqual(['cut05']);
+    const back = run(drain(first.state), [travel('bellevue'), travel('park')]);
+    expect(back.scenes).toEqual([]);
+  });
+  it('E21: the duck keeps the queen until it gets the seeds, then the nest is free for good', () => {
+    let s = at(until('e20'), 'lake');
+    expect([seen(s, 'lake.duck'), seen(s, 'lake.nest')]).toEqual([true, false]);
+    expect(apply(s, verb('take', 'lake.nest')).state).toBe(s);
+    s = apply(at(s, 'chess'), verb('take', 'chess.bench')).state;
+    expect(hasItem(s, 'seeds')).toBe(true);
+    // Without the queen Gérard does not play.
+    refused(s, verb('use', 'chess.table'), 'line.chessNoQueen');
+    expect(chessProblem(s)).toBe(0);
+    s = apply(at(s, 'lake'), give('seeds', 'lake.duck')).state;
+    expect([hasItem(s, 'seeds'), seen(s, 'lake.duck'), seen(s, 'lake.nest')]).toEqual([false, false, true]);
+    s = apply(s, verb('take', 'lake.nest')).state;
+    expect(hasItem(s, 'queen')).toBe(true);
+    expect(seen(run(s, [exit('lake.path'), exit('park.pathLake')]), 'lake.duck')).toBe(false);
+    s = apply(at(s, 'chess'), give('queen', 'chess.gerard')).state;
+    expect([hasFlag(s, 'e21'), hasItem(s, 'queen'), chessProblem(s)]).toEqual([true, false, 1]);
+    expect(apply(s, verb('use', 'chess.table')).out).toContainEqual({ t: 'view', id: 'chess' });
+  });
+  it('E22 and E23: only the mating move counts, any other move sets the position again', () => {
+    let s = at(chapter2('queen'), 'chess');
+    expect(hasFlag(s, 'e23')).toBe(true);
+    s = run(until('e21'), []);
+    for (const [event, from, to] of [['e22', 'a1', 'a8'], ['e23', 'g5', 'f7']] as const) {
+      const pos = chessPosition(s) as NonNullable<ReturnType<typeof chessPosition>>;
+      for (const wrong of legalMoves(pos, 'w').filter((m) => !isMate(playMove(pos, m), 'b'))) {
+        const r = apply(s, move(wrong.from, wrong.to));
+        expect(lines(r.out)).toEqual(['line.chessMiss']);
+        expect(r.state).toEqual(s);
+      }
+      // A move that is not legal does nothing at all.
+      expect(apply(s, move(from, from)).state).toBe(s);
+      s = apply(s, move(from, to)).state;
+      expect(hasFlag(s, event)).toBe(true);
+    }
+    expect(chessProblem(s)).toBe(3);
+  });
+  it('E26 to E28: Gérard cheats until he sees the photo of the honest position', () => {
+    // The camera before the second mate: nothing to prove yet.
+    refused(at(chapter2('niveau'), 'chess'), give('camera', 'chess.table'), 'line.cameraNothing');
+    let s = at(chapter2('queen', 'niveau'), 'chess');
+    expect([chessProblem(s), chessCheat(s)]).toEqual([3, true]);
+    const honest = chessPosition(s);
+    // The key, then the rook that was not there: the problem cannot be won.
+    const key = apply(s, move('c4', 'g8'));
+    expect(lines(key.out)).toEqual(['line.heron']);
+    expect(hasFlag(key.state, 'rook_seen')).toBe(true);
+    const cheated = chessPosition(key.state) as NonNullable<ReturnType<typeof chessPosition>>;
+    for (const m of legalMoves(cheated, 'w')) {
+      const r = apply(key.state, move(m.from, m.to));
+      expect(hasFlag(r.state, 'e28')).toBe(false);
+      expect(chessPosition(r.state)).toEqual(honest);
+    }
+    expect(lines(apply(key.state, move('h6', 'f7')).out)).toEqual(['line.chessRigged.a', 'line.chessRigged.b']);
+    // The photo of the honest position, once.
+    s = apply(s, give('camera', 'chess.table')).state;
+    expect([hasItem(s, 'snapshot'), hasItem(s, 'camera'), hasFlag(s, 'e26')]).toEqual([true, true, true]);
+    refused(s, give('camera', 'chess.table'), 'line.cameraAgain');
+    s = apply(s, give('snapshot', 'chess.gerard')).state;
+    expect([hasFlag(s, 'e27'), hasItem(s, 'snapshot'), chessCheat(s)]).toEqual([true, false, false]);
+    refused(s, give('camera', 'chess.table'), 'line.cameraAgain');
+    // The honest game: the key, Black's reply, the mate.
+    const reply = apply(s, move('c4', 'g8'));
+    expect(lines(reply.out)).toEqual(['line.chessReply']);
+    expect(chessPlacing(reply.state)).toBe(false);
+    s = apply(reply.state, move('h6', 'f7')).state;
+    expect([hasFlag(s, 'e28'), hasItem(s, 'piece3'), chessPlacing(s), chessPosition(s)]).toEqual([true, true, true, null]);
+  });
+});
+
+describe('chapter 2: the lake (AC-62, AC-64)', () => {
+  it('E24 and E25: the pebble sends Niveau away, the report brings him back', () => {
+    let s = at(until('e20'), 'lake');
+    expect(apply(s, verb('talk', 'lake.niveau')).out.some((o) => o.t === 'dialogue')).toBe(true);
+    refused(s, verb('take', 'lake.case'), 'line.caseNo');
+    s = apply(s, verb('take', 'lake.pebbles')).state;
+    expect(hasItem(s, 'pebble')).toBe(true);
+    refused(s, verb('take', 'lake.pebbles'), 'line.pebbleEnough');
+    s = apply(s, give('pebble', 'lake.tripod')).state;
+    expect([hasFlag(s, 'e24'), hasItem(s, 'pebble'), seen(s, 'lake.niveau')]).toEqual([true, false, false]);
+    expect(apply(s, verb('talk', 'lake.niveau')).state).toBe(s);
+    s = apply(s, verb('take', 'lake.case')).state;
+    expect([hasItem(s, 'report'), seen(s, 'lake.niveau')]).toEqual([true, true]);
+    // A second pebble: he does not fall for it twice.
+    const again = apply(s, verb('take', 'lake.pebbles')).state;
+    refused(again, give('pebble', 'lake.tripod'), 'line.pebbleAgain');
+    refused(s, give('report', 'lake.niveau'), 'line.reportNiveau');
+    const r = apply(s, give('report', 'lake.zoe'));
+    expect([hasFlag(r.state, 'e25'), hasItem(r.state, 'camera'), hasItem(r.state, 'report')]).toEqual([true, true, false]);
+    expect(r.state.clues).toEqual(expect.arrayContaining(['cavity', 'photoProof']));
+  });
+  it('E29: rake, ribbon and pole make the long rake in any order, and nothing shorter reaches the keys', () => {
+    let s = at(until('e20'), 'school');
+    expect(topics(s, 'balai')).toContain('pole');
+    s = apply(s, ask('balai', 'pole')).state;
+    expect([hasItem(s, 'pole'), topics(s, 'balai').includes('pole')]).toEqual([true, false]);
+    s = apply(at(s, 'park'), verb('take', 'park.stakes')).state;
+    s = apply(at(s, 'bellevue'), verb('take', 'bellevue.rake')).state;
+    expect(s.inventory).toEqual(expect.arrayContaining(['pole', 'ribbon', 'rake']));
+    refused(s, give('rake', 'bellevue.lamp'), 'line.rakeShort');
+    refused(s, give('pole', 'bellevue.lamp'), 'line.poleNoHook');
+    refused(s, combine('rake', 'pole'), 'line.needTie');
+    const rakeFirst = apply(s, combine('ribbon', 'rake')).state;
+    refused(rakeFirst, give('rakeRibbon', 'bellevue.lamp'), 'line.rakeShort');
+    const poleFirst = apply(s, combine('pole', 'ribbon')).state;
+    refused(poleFirst, give('poleRibbon', 'bellevue.lamp'), 'line.poleNoHook');
+    const a = apply(rakeFirst, combine('pole', 'rakeRibbon')).state;
+    const b = apply(poleFirst, combine('poleRibbon', 'rake')).state;
+    for (const long of [a, b]) {
+      expect(hasItem(long, 'longRake')).toBe(true);
+      expect(long.inventory.filter((i) => ['rake', 'pole', 'ribbon', 'rakeRibbon', 'poleRibbon'].includes(i))).toEqual([]);
+    }
+    s = apply(a, give('longRake', 'bellevue.lamp')).state;
+    expect([hasItem(s, 'kioskKeys'), hasItem(s, 'longRake')]).toEqual([true, true]);
+    refused(at(s, 'park'), verb('use', 'park.kiosk'), 'line.kioskClosed');
+    s = apply(at(s, 'park'), give('kioskKeys', 'park.loulou')).state;
+    expect([hasFlag(s, 'e29'), hasItem(s, 'kioskKeys')]).toEqual([true, false]);
+    expect(lines(apply(s, verb('use', 'park.kiosk')).out)).toEqual(['line.kettle']);
+  });
+  it('E30: the coffee only once the kiosk is open and the report taken; then Niveau is gone for good', () => {
+    // His two reasons to leave are told from the start (second-exit rule).
+    const start = at(until('e20'), 'lake');
+    expect(topics(start, 'niveau')).toEqual(['level', 'break']);
+    // The pedal boat is there, and Niveau's tripod bars the pontoon.
+    expect(apply(start, exit('lake.boat')).state.place).toBe('lake');
+    // The kiosk open, the report still in its case: he stays.
+    const early = at(chapter2('keys'), 'lake');
+    expect(topics(early, 'niveau')).toEqual(['level', 'break', 'coffeeEarly']);
+    const stays = apply(early, ask('niveau', 'coffeeEarly'));
+    expect(lines(stays.out)).toEqual(['dlg.niveau.coffeeEarly.a1']);
+    expect([stays.state.flags, seen(stays.state, 'lake.niveau')]).toEqual([early.flags, true]);
+    // The report taken, the kiosk still closed: no coffee to go to.
+    expect(topics(at(chapter2('niveau'), 'lake'), 'niveau')).toEqual(['level', 'break']);
+    let s = at(chapter2('niveau', 'keys'), 'lake');
+    expect(topics(s, 'niveau')).toEqual(['level', 'break', 'coffee']);
+    s = apply(s, ask('niveau', 'coffee')).state;
+    expect([hasFlag(s, 'e30'), seen(s, 'lake.niveau'), seen(s, 'lake.tripod')]).toEqual([true, false, false]);
+    expect(apply(s, exit('lake.boat')).state.place).toBe('island');
+    expect(seen(run(s, [exit('lake.path'), exit('park.pathLake')]), 'lake.niveau')).toBe(false);
+  });
+});
+
+describe('chapter 2: the old photo, the board and the island (AC-65, AC-66)', () => {
+  it('E31: the piece of the hut needs a rake, the three pieces make the photo in any order', () => {
+    const base = apply(at(chapter2('queen', 'niveau', 'cheat'), 'park'), verb('take', 'park.mapBoard')).state;
+    expect(base.inventory).toEqual(expect.arrayContaining(['piece1', 'piece3']));
+    const hut = (s: GameState, tool: ItemId) => apply(at(s, 'bellevue'), give(tool, 'bellevue.hut'));
+    const withPole = apply(at(base, 'school'), ask('balai', 'pole')).state;
+    refused(at(withPole, 'bellevue'), give('pole', 'bellevue.hut'), 'line.poleSlips');
+    const withRake = apply(at(apply(at(withPole, 'park'), verb('take', 'park.stakes')).state, 'bellevue'), verb('take', 'bellevue.rake')).state;
+    const tools: [GameState, ItemId][] = [
+      [withRake, 'rake'],
+      [apply(withRake, combine('rake', 'ribbon')).state, 'rakeRibbon'],
+      [run(withRake, [combine('rake', 'ribbon'), combine('rakeRibbon', 'pole')]), 'longRake'],
+    ];
+    for (const [s, tool] of tools) {
+      const r = hut(s, tool);
+      expect([tool, hasItem(r.state, 'piece2'), hasItem(r.state, tool)]).toEqual([tool, true, true]);
+      // Only once.
+      expect(hut(r.state, tool).state.inventory.filter((i) => i === 'piece2')).toHaveLength(1);
+    }
+    const three = hut(withRake, 'rake').state;
+    for (const [x, y, z] of [['piece1', 'piece2', 'piece3'], ['piece1', 'piece3', 'piece2'], ['piece3', 'piece2', 'piece1']] as const) {
+      const partial = apply(three, combine(x, y)).state;
+      expect([hasItem(partial, 'photoPartial'), hasFlag(partial, 'e31')]).toEqual([true, false]);
+      const whole = apply(partial, combine(z, 'photoPartial'));
+      expect([hasItem(whole.state, 'oldPhoto'), hasFlag(whole.state, 'e31')]).toEqual([true, true]);
+      expect(whole.state.inventory.filter((i) => i.startsWith('piece') || i === 'photoPartial')).toEqual([]);
+      expect(whole.out).toContainEqual({ t: 'view', id: 'oldPhoto' });
+    }
+  });
+  it('E32: rook h1, knight f3, bishop c4 and queen d8, from E28 on, with or without the photo', () => {
+    const place = (piece: 'R' | 'N' | 'B' | 'Q', square: string | null): Action => ({ type: 'chessPlace', piece, square });
+    // Before the third mate the board is Gérard's.
+    const before = at(chapter2('queen', 'niveau'), 'chess');
+    expect(apply(before, place('R', 'h1')).state).toBe(before);
+    const s = at(chapter2('queen', 'niveau', 'cheat'), 'chess');
+    expect(hasItem(s, 'oldPhoto')).toBe(false);
+    // Three right and one wrong, in every way: nothing.
+    const right = { R: 'h1', N: 'f3', B: 'c4', Q: 'd8' } as const;
+    const pieces = ['R', 'N', 'B', 'Q'] as const;
+    for (const off of pieces) {
+      const st = run(s, pieces.map((p) => place(p, p === off ? 'a5' : right[p])));
+      expect([off, hasFlag(st, 'e32')]).toEqual([off, false]);
+      // The piece moved to its square: the drawer opens.
+      expect(hasFlag(apply(st, place(off, right[off])).state, 'e32')).toBe(true);
+    }
+    // Two pieces swapped, a piece taken back to the tray.
+    expect(hasFlag(run(s, [place('R', 'f3'), place('N', 'h1'), place('B', 'c4'), place('Q', 'd8')]), 'e32')).toBe(false);
+    const back = run(s, [place('R', 'h1'), place('N', 'f3'), place('B', 'c4'), place('N', null), place('Q', 'd8')]);
+    expect([hasFlag(back, 'e32'), back.puz.placed]).toEqual([false, { R: 'h1', B: 'c4', Q: 'd8' }]);
+    // A square holds one piece.
+    expect(run(s, [place('R', 'h1'), place('Q', 'h1')]).puz.placed).toEqual({ Q: 'h1' });
+    const done = run(s, pieces.map((p) => place(p, right[p])));
+    expect([hasFlag(done, 'e32'), hasItem(done, 'brassPawn'), hasItem(done, 'chessNote')]).toEqual([true, true, true]);
+    expect(apply(done, place('R', 'a1')).state).toBe(done);
+  });
+  it('E33 and E34: every knight path from the tower to the star opens the stone, a wrong press releases it', () => {
+    const press = (square: string): Action => ({ type: 'stone', square });
+    const locked = at(chapter2('queen', 'niveau', 'cheat', 'keys', 'pontoon'), 'island');
+    refused(locked, verb('use', 'island.stone'), 'line.stoneLocked');
+    refused(locked, press('b3'), 'line.stoneLocked');
+    const s = apply(at(chapter2('queen', 'niveau', 'cheat', 'keys', 'pontoon', 'table'), 'island'), give('brassPawn', 'island.stone')).state;
+    expect([hasFlag(s, 'e33'), hasItem(s, 'brassPawn')]).toEqual([true, false]);
+    // A press that is not a knight move, or on a square already pressed, releases everything.
+    for (const wrong of [['b2'], ['b3', 'b4'], ['b3', 'a1'], ['b3', 'd4', 'b3']]) {
+      const r = run(s, wrong.map(press));
+      expect([wrong, r.puz.stone, hasFlag(r, 'e34')]).toEqual([wrong, [], false]);
+      expect(lines(apply(run(s, wrong.slice(0, -1).map(press)), press(wrong[wrong.length - 1])).out)).toEqual(['line.stoneRelease']);
+    }
+    // Every knight path of at most six jumps that ends on the star.
+    const squares = Array.from({ length: STONE.size * STONE.size }, (_, i) => `${'abcde'[i % STONE.size]}${Math.floor(i / STONE.size) + 1}`);
+    const jump = (a: string, b: string) => {
+      const dx = Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
+      const dy = Math.abs(Number(a[1]) - Number(b[1]));
+      return (dx === 1 && dy === 2) || (dx === 2 && dy === 1);
+    };
+    const paths: string[][] = [];
+    const walk = (path: string[]) => {
+      const here = path[path.length - 1];
+      if (here === STONE.goal) {
+        paths.push(path.slice(1));
+        return;
+      }
+      if (path.length > 6) return;
+      for (const next of squares) if (jump(here, next) && !path.includes(next)) walk([...path, next]);
+    };
+    walk([STONE.start]);
+    expect(paths.length).toBeGreaterThan(3);
+    expect(paths).toContainEqual(['b3', 'd4', 'b5', 'c3']);
+    for (const path of paths) expect([path, hasFlag(run(s, path.map(press)), 'e34')]).toEqual([path, true]);
+    const end = run(s, paths[0].map(press));
+    expect([hasItem(end, 'fragmentBoard'), end.scenes]).toEqual([true, ['cut06', 'end2']]);
+    expect(end.unlocked).toEqual(expect.arrayContaining(['stadium', 'bruyeres', 'xeraco']));
+    expect(end.clues).toContain('islandSentence');
+    expect(currentChapter(drain(end))).toBe(3);
+    refused(drain(end), verb('use', 'island.stone'), 'line.stoneDone');
+  });
+});
+
+describe('chapter 3 (AC-67 to AC-72)', () => {
+  it('E35: empty thermos, hot water and lime blossom make the tea; anything less is refused', () => {
+    let s = at(until('e34'), 'stadium');
+    expect(lines(apply(s, verb('talk', 'stadium.bernard')).out)).toEqual(['line.hiccup.a', 'line.hiccup.b']);
+    s = apply(at(s, 'chess'), ask('gerard', 'thermos')).state;
+    expect([hasItem(s, 'thermos'), topics(s, 'gerard').includes('thermos'), seen(s, 'chess.thermos')]).toEqual([true, false, false]);
+    refused(at(s, 'stadium'), give('thermos', 'stadium.bernard'), 'line.teaEmpty');
+    s = apply(at(s, 'bellevue'), verb('take', 'bellevue.lime')).state;
+    refused(at(s, 'stadium'), give('limeBlossom', 'stadium.bernard'), 'line.teaDry');
+    refused(s, combine('thermos', 'limeBlossom'), 'line.teaNoWater');
+    s = apply(at(s, 'park'), give('thermos', 'park.kiosk')).state;
+    expect([hasItem(s, 'thermosHot'), hasItem(s, 'thermos')]).toEqual([true, false]);
+    refused(at(s, 'stadium'), give('thermosHot', 'stadium.bernard'), 'line.teaPlain');
+    s = apply(s, combine('limeBlossom', 'thermosHot')).state;
+    expect(s.inventory.filter((i) => ['tea', 'thermosHot', 'limeBlossom'].includes(i))).toEqual(['tea']);
+    const r = apply(at(s, 'stadium'), give('tea', 'stadium.bernard'));
+    expect([hasFlag(r.state, 'e35'), hasItem(r.state, 'badge'), hasItem(r.state, 'tea'), hasFlag(r.state, 'hiccup')]).toEqual([true, true, false, false]);
+    expect(r.state.clues).toContain('codeOrder');
+    expect(lines(r.out)).toContain('bernard.code');
+    expect(apply(r.state, verb('talk', 'stadium.bernard')).out.some((o) => o.t === 'dialogue')).toBe(true);
+  });
+  it('E36 and E37: the whistle, the key, the fuse, the power', () => {
+    let s = at(until('e34'), 'stadium');
+    refused(s, verb('use', 'stadium.mic'), 'line.noPower');
+    expect(apply(s, verb('look', 'stadium.scoreboard')).state.clues).not.toContain('score70');
+    s = run(s, [verb('take', 'stadium.sandRake'), give('sandRake', 'stadium.sandpit')]);
+    expect([hasItem(s, 'whistle'), hasItem(s, 'sandRake')]).toEqual([true, false]);
+    refused(at(s, 'gym'), verb('use', 'gym.elecCabinet'), 'line.elecLocked');
+    s = apply(at(s, 'gym'), give('whistle', 'gym.sifflet')).state;
+    expect([hasFlag(s, 'e36'), hasItem(s, 'elecKey'), hasItem(s, 'whistle')]).toEqual([true, true, false]);
+    s = apply(s, give('elecKey', 'gym.elecCabinet')).state;
+    expect([hasItem(s, 'fuse'), hasItem(s, 'elecKey')]).toEqual([true, false]);
+    s = apply(at(s, 'stadium'), give('fuse', 'stadium.box')).state;
+    expect([hasFlag(s, 'e37'), hasItem(s, 'minuteHand'), hasItem(s, 'fuse')]).toEqual([true, true, false]);
+    expect(s.clues).toContain('score70');
+    expect(lines(apply(s, verb('look', 'stadium.scoreboard')).out)).toEqual(['look.stadium.scoreboard.on', 'stadium.score']);
+  });
+  it('E38 and E39: the ball from the square mark, the cabinet, the soapy brush on the cup', () => {
+    let s = apply(at(until('e34'), 'gym'), verb('take', 'gym.balls')).state;
+    refused(s, verb('use', 'gym.trophies'), 'line.trophiesLocked');
+    refused(s, give('ball', 'gym.markTriangle'), 'line.ballRim');
+    refused(s, give('ball', 'gym.markCircle'), 'line.ballRim');
+    s = apply(s, give('ball', 'gym.markSquare')).state;
+    expect([hasFlag(s, 'e38'), hasItem(s, 'trophyKey'), hasItem(s, 'ball')]).toEqual([true, true, false]);
+    s = apply(s, give('trophyKey', 'gym.trophies')).state;
+    expect([hasFlag(s, 'trophies_open'), hasItem(s, 'trophyKey')]).toEqual([true, false]);
+    expect(hasFlag(s, 'brush_soapy')).toBe(true);
+    const without = (flag: string, ...more: string[]): GameState => ({ ...s, flags: [...s.flags.filter((f) => f !== flag), ...more] });
+    refused(without('brush_soapy'), give('brush', 'gym.trophies'), 'line.brushDryCup');
+    refused(without('brush_soapy', 'brush_wet'), give('brush', 'gym.trophies'), 'line.brushDryCup');
+    const r = apply(s, give('brush', 'gym.trophies'));
+    expect([hasFlag(r.state, 'e39'), hasItem(r.state, 'brush')]).toEqual([true, true]);
+    expect(r.state.clues).toContain('cup4');
+    expect(lines(r.out)).toEqual(['line.e39', 'gym.cup']);
+  });
+  it('E40: the last six belts touched in the order of the grades, and no other order', () => {
+    const s = at(until('e34'), 'dojo');
+    const touch = (ids: readonly string[]) => run(s, ids.map((id): Action => ({ type: 'seq', id })));
+    expect(BELTS).toEqual(['wave', 'leaf', 'sun', 'moon', 'mountain', 'crane']);
+    expect(hasFlag(touch([...BELTS].reverse()), 'e40')).toBe(false);
+    expect(hasFlag(touch(BELTS.slice(0, 5)), 'e40')).toBe(false);
+    expect(hasFlag(touch(['wave', 'leaf', 'moon', 'sun', 'mountain', 'crane']), 'e40')).toBe(false);
+    // Every order that is not the right one: nothing (all the 720 orders).
+    const orders = (list: readonly string[]): string[][] => (list.length <= 1 ? [[...list]] : list.flatMap((x, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [x, ...rest])));
+    const firing = orders(BELTS).filter((o) => hasFlag(touch(o), 'e40'));
+    expect(firing).toEqual([[...BELTS]]);
+    // Wrong touches first do not matter: only the last six count.
+    const r = apply(touch(['crane', 'sun', ...BELTS.slice(0, 5)]), { type: 'seq', id: 'crane' });
+    expect(hasFlag(r.state, 'e40')).toBe(true);
+    expect(r.out).toContainEqual({ t: 'view', id: 'diploma' });
+    expect(r.state.clues).toContain('diploma2');
+  });
+  it('E41 and E42: the register, the minute hand, twenty to four', () => {
+    let s = at(chapter3('power'), 'xeraco');
+    const photo = apply(s, give('camera', 'xeraco.window'));
+    expect([hasFlag(photo.state, 'e41'), hasItem(photo.state, 'registerPhoto'), hasItem(photo.state, 'camera')]).toEqual([true, true, true]);
+    expect(lines(photo.out)).toContain('register.line');
+    refused(photo.state, give('camera', 'xeraco.window'), 'line.cameraAgain');
+    s = at(photo.state, 'bruyeres');
+    const hour: Action = { type: 'clock', hand: 'h' };
+    const minute: Action = { type: 'clock', hand: 'm' };
+    // Without the minute hand: the hour hand turns, the other one is missing, and the right hour alone opens nothing.
+    refused(s, minute, 'line.clockNoHand');
+    const three = run(s, [hour, hour, hour]);
+    expect([three.puz.clock, hasFlag(three, 'e42')]).toEqual([[3, 0], false]);
+    s = apply(s, give('minuteHand', 'bruyeres.clock')).state;
+    expect([hasFlag(s, 'hand_on'), hasItem(s, 'minuteHand')]).toEqual([true, false]);
+    // Every setting of the two hands: only twenty to four opens the plaque.
+    const opening: number[][] = [];
+    for (let h = 0; h < 12; h++) {
+      for (let m = 0; m < 12; m++) {
+        // Minutes first for hour 3, so that 3:40 is the last setting reached.
+        const st = run(s, [...Array.from({ length: h }, () => hour), ...Array.from({ length: m }, () => minute)]);
+        if (hasFlag(st, 'e42')) opening.push([h, m]);
+      }
+    }
+    // Hours first: 3:40 is reached at hour 3 and minute 8, and every later minute setting passed through it.
+    expect(opening).toEqual([[3, 8], [3, 9], [3, 10], [3, 11]]);
+    const done = run(s, [hour, hour, hour, ...Array.from({ length: 8 }, () => minute)]);
+    expect([hasFlag(done, 'e42'), hasItem(done, 'fragmentStar'), done.puz.clock]).toEqual([true, true, [3, 8]]);
+    expect(run(s, [hour, hour, hour, ...Array.from({ length: 7 }, () => minute)]).inventory).not.toContain('fragmentStar');
+    // Once.
+    expect(apply(done, minute).state).toBe(done);
+    refused(done, verb('use', 'bruyeres.clock'), 'line.clockDone');
+  });
+  it('E43 and E44: the microphone, the badge, the briefcase', () => {
+    const tea = at(chapter3('tea'), 'xeraco');
+    expect(seen(tea, 'xeraco.pognon')).toBe(true);
+    refused(tea, give('badge', 'xeraco.stageDoor'), 'line.stageNo');
+    refused(at(tea, 'stadium'), verb('use', 'stadium.mic'), 'line.noPower');
+    let s = apply(at(chapter3('tea', 'power'), 'stadium'), verb('use', 'stadium.mic')).state;
+    expect(hasFlag(s, 'e43')).toBe(true);
+    refused(s, verb('use', 'stadium.mic'), 'line.micDone');
+    s = at(s, 'xeraco');
+    expect(seen(s, 'xeraco.pognon')).toBe(false);
+    // The door stays shut without the badge.
+    expect(apply(s, exit('xeraco.stageDoor')).state.place).toBe('xeraco');
+    s = apply(s, give('badge', 'xeraco.stageDoor')).state;
+    expect([hasFlag(s, 'stage_open'), hasItem(s, 'badge')]).toEqual([true, false]);
+    s = apply(s, exit('xeraco.stageDoor')).state;
+    expect(s.place).toBe('backroom');
+    for (const code of ['247', '724', '472', '427', '274', '000']) refused(s, { type: 'padlock', code }, 'line.briefcaseWrong');
+    s = apply(s, { type: 'padlock', code: '742' }).state;
+    expect([hasFlag(s, 'e44'), hasItem(s, 'dossier')]).toEqual([true, true]);
+    refused(s, verb('use', 'backroom.briefcase'), 'line.briefcaseDone');
+  });
+  it('E45: the dossier and the three fragments end chapter 3; without the star nothing is given', () => {
+    const noStar = at(chapter3('tea', 'power', 'briefcase'), 'mediaIn');
+    refused(noStar, give('dossier', 'mediaIn.archibald'), 'line.archNeedStar');
+    const s = at(chapter3('tea', 'power', 'cup', 'belts', 'clock', 'briefcase'), 'mediaIn');
+    const r = apply(s, give('dossier', 'mediaIn.archibald'));
+    expect([hasFlag(r.state, 'e45'), hasItem(r.state, 'torch'), hasItem(r.state, 'dossier'), r.state.scenes]).toEqual([true, true, true, ['cut07', 'end3']]);
+    expect(r.state.inventory).toEqual(expect.arrayContaining(['fragmentTower', 'fragmentBoard', 'fragmentStar']));
+    expect(currentChapter(drain(r.state))).toBe(4);
+  });
+});
+
+describe('chapter 4 (AC-73 to AC-75)', () => {
+  const start = () => until('e45');
+  const valve = (name: 'Tower' | 'Board' | 'Star') => verb('use', `gallery.valve${name}`);
+  const inGallery = () => run(start(), [travel('stadium'), verb('take', 'stadium.megaphone'), combine('megaphone', 'torch'), travel('lavoir'), exit('lavoir.passage')]);
+  const inGuardians = () => run(inGallery(), [valve('Board'), valve('Star'), valve('Tower'), exit('gallery.passage')]);
+
+  it('E46: megaphone and torch give the lit torch; without it the passage is refused', () => {
+    let s = at(start(), 'lavoir');
+    expect(seen(s, 'lavoir.passage')).toBe(true);
+    expect(apply(s, exit('lavoir.passage')).state.place).toBe('lavoir');
+    refused(s, give('torch', 'lavoir.passage'), 'line.torchDead');
+    s = apply(at(s, 'stadium'), verb('take', 'stadium.megaphone')).state;
+    s = apply(s, combine('torch', 'megaphone')).state;
+    expect([hasFlag(s, 'e46'), hasItem(s, 'torchLit'), hasItem(s, 'torch'), hasItem(s, 'megaphone')]).toEqual([true, true, false, true]);
+    expect(apply(at(s, 'lavoir'), exit('lavoir.passage')).state.place).toBe('gallery');
+    // Before the end of chapter 3 there is no passage.
+    expect(seen(at(until('e44'), 'lavoir'), 'lavoir.passage')).toBe(false);
+  });
+  it('E47: chessboard, star, tower; a wrong third turn sends Nico back and starts the count again', () => {
+    const s = inGallery();
+    expect([s.place, seen(s, 'gallery.passage')]).toEqual(['gallery', true]);
+    expect(apply(s, exit('gallery.passage')).state.place).toBe('gallery');
+    const names = ['Tower', 'Board', 'Star'] as const;
+    const firing: string[] = [];
+    for (const a of names) {
+      for (const b of names) {
+        for (const c of names) {
+          const before = run(s, [valve(a), valve(b)]);
+          const r = apply(before, valve(c));
+          if (hasFlag(r.state, 'e47')) {
+            firing.push(a + b + c);
+            continue;
+          }
+          // A wrong third turn: back at the entrance, the count starts again, nothing else changes.
+          expect(lines(r.out)).toEqual(['line.valveTurn', 'line.valvesFail']);
+          expect([r.state.flags, r.state.inventory, r.state.puz.seq, r.state.place]).toEqual([s.flags, s.inventory, [], 'gallery']);
+          expect(r.state.pos).toEqual(s.pos);
+        }
+      }
+    }
+    expect(firing).toEqual(['BoardStarTower']);
+    // Star, chessboard, star, tower does not open: the failed third turn cleared the count.
+    expect(hasFlag(run(s, [valve('Star'), valve('Board'), valve('Star'), valve('Tower')]), 'e47')).toBe(false);
+    const open = run(s, [valve('Board'), valve('Star'), valve('Tower')]);
+    refused(open, valve('Star'), 'line.valvesDone');
+    expect(apply(open, exit('gallery.passage')).state.place).toBe('guardians');
+  });
+  it('E48: each fragment in its own socket only', () => {
+    let s = inGuardians();
+    refused(s, { type: 'ring', part: 'piece' }, 'line.ringsLocked');
+    const sockets = [['fragmentTower', 'Tower'], ['fragmentBoard', 'Board'], ['fragmentStar', 'Star']] as const;
+    for (const [item] of sockets) for (const [, name] of sockets) if (!name.toLowerCase().includes(item.slice(8).toLowerCase())) refused(s, give(item, `guardians.socket${name}`), 'line.socketWrong');
+    for (const [item, name] of sockets) {
+      expect(hasFlag(s, 'e48')).toBe(false);
+      s = apply(s, give(item, `guardians.socket${name}`)).state;
+      expect([hasItem(s, item), hasFlag(s, `socket.${name.toLowerCase()}`)]).toEqual([false, true]);
+    }
+    expect(hasFlag(s, 'e48')).toBe(true);
+  });
+  it('E49: large, small, medium bells, the knight and twenty to four; the rings keep their setting', () => {
+    const s = run(inGuardians(), [give('fragmentTower', 'guardians.socketTower'), give('fragmentBoard', 'guardians.socketBoard'), give('fragmentStar', 'guardians.socketStar')]);
+    const bell = (b: 'l' | 's' | 'm'): Action => ({ type: 'ring', part: 'bell', bell: b });
+    const turn = (part: 'piece' | 'h' | 'm', n: number): Action[] => Array.from({ length: n }, (): Action => ({ type: 'ring', part }));
+    const set = (bells: string, piece: number, h: number, m: number) => run(s, [...turn('piece', piece), ...turn('h', h), ...turn('m', m), ...[...bells].map((b) => bell(b as 'l' | 's' | 'm'))]);
+    expect(hasFlag(set('lsm', 2, 3, 8), 'e49')).toBe(true);
+    // One ring wrong at a time.
+    for (const wrong of [set('lms', 2, 3, 8), set('sml', 2, 3, 8), set('lsm', 1, 3, 8), set('lsm', 3, 3, 8), set('lsm', 2, 4, 8), set('lsm', 2, 3, 7), set('ls', 2, 3, 8)]) expect(hasFlag(wrong, 'e49')).toBe(false);
+    // Earlier bells do not matter: the last three count.
+    expect(hasFlag(set('mmlsm', 2, 3, 8), 'e49')).toBe(true);
+    // The rings stay as they were left.
+    const left = run(s, [...turn('piece', 2), ...turn('h', 3), exit('guardians.back'), exit('gallery.passage')]);
+    expect([left.place, left.puz.ringPiece, left.puz.ringClock]).toEqual(['guardians', 2, [3, 0]]);
+    const open = run(left, [...turn('m', 8), bell('l'), bell('s'), bell('m')]);
+    expect(hasFlag(open, 'e49')).toBe(true);
+    expect(apply(open, exit('guardians.door')).state.place).toBe('chamber');
+    refused(open, verb('use', 'guardians.rings'), 'line.ringsDone');
+    expect(apply(open, bell('l')).state).toBe(open);
+  });
+  it('E50 and E51: only the bucket of soapy water stands in for the copper bucket; the magnifying glass finds the deed', () => {
+    let s = at(until('e49'), 'chamber');
+    const copper = apply(s, verb('take', 'chamber.copper'));
+    expect(lines(copper.out)).toEqual(['line.copperBack.a', 'line.copperBack.b']);
+    expect([copper.state.flags, copper.state.inventory]).toEqual([s.flags, s.inventory]);
+    for (const item of s.inventory.filter((i) => i !== 'bucketSoapy')) refused(s, give(item, 'chamber.pedestal'), 'line.tooLight');
+    refused(s, give('loupe', 'chamber.base'), 'line.baseNotNow');
+    s = apply(s, give('bucketSoapy', 'chamber.pedestal')).state;
+    expect([hasFlag(s, 'e50'), hasItem(s, 'bucketSoapy'), s.scenes, seen(s, 'chamber.copper'), seen(s, 'chamber.bucket')]).toEqual([true, false, ['cut08'], false, true]);
+    expect(s.inventory.some((i) => /copper/i.test(i))).toBe(false);
+    s = apply(drain(s), give('loupe', 'chamber.base')).state;
+    expect([hasFlag(s, 'e51'), hasItem(s, 'deed'), hasItem(s, 'petition'), hasItem(s, 'loupe'), s.scenes]).toEqual([true, true, true, true, ['cut09', 'end4']]);
+    expect(currentChapter(drain(s))).toBe(5);
+  });
+  it('the scripted way down plays chapter 4 from its start to E51', () => {
+    expect(hasFlag(run(start(), CHAPTER4), 'e51')).toBe(true);
+  });
+});
+
+describe('the epilogue (AC-76)', () => {
+  const start = () => until('e51');
+  const spot = (who: CharacterId, s: GameState) => HOTSPOTS.find((h) => h.who === who && isVisible({ ...s, place: h.place }, h)) as Hotspot;
+  const sign = (s: GameState, who: CharacterId) => apply(at(s, spot(who, s).place), ask(who, 'sign')).state;
+
+  it('each of the eight characters signs once, and the fifth signature completes the petition (E52)', () => {
+    expect(SIGNERS).toHaveLength(8);
+    expect(SIGNATURES_NEEDED).toBe(5);
+    // Nobody signs before the deed is found.
+    for (const who of SIGNERS) expect([who, topics(until('e50'), who).includes('sign')]).toEqual([who, false]);
+    let s = start();
+    SIGNERS.forEach((who, i) => {
+      expect([who, topics(s, who).includes('sign')]).toEqual([who, true]);
+      s = sign(s, who);
+      expect([who, hasFlag(s, signatureFlag(who)), topics(s, who).includes('sign')]).toEqual([who, true, false]);
+      expect([i, hasFlag(s, 'e52')]).toEqual([i, i + 1 >= SIGNATURES_NEEDED]);
+    });
+    // Any five of them do: the last five too.
+    let last = start();
+    for (const who of SIGNERS.slice(3)) last = sign(last, who);
+    expect(hasFlag(last, 'e52')).toBe(true);
+  });
+  it('E53 to E55: the dossier, the deed, then the complete petition, in that order', () => {
+    const four = SIGNERS.slice(0, 4).reduce(sign, start());
+    let s = at(four, 'hall');
+    expect(claims(s)).toEqual(['claim1']);
+    // Anything but the dossier against the first claim.
+    for (const item of s.inventory.filter((i) => i !== 'dossier')) refused(s, give(item, 'hall.pognon'), 'line.claimWrong');
+    s = apply(s, give('dossier', 'hall.pognon')).state;
+    expect([hasFlag(s, 'e53'), hasItem(s, 'dossier'), claims(s)]).toEqual([true, true, ['claim2']]);
+    for (const item of s.inventory.filter((i) => i !== 'deed')) refused(s, give(item, 'hall.pognon'), 'line.claimWrong');
+    s = apply(s, give('deed', 'hall.pognon')).state;
+    expect([hasFlag(s, 'e54'), hasItem(s, 'deed'), claims(s)]).toEqual([true, true, ['claim3']]);
+    // Four signatures are not enough.
+    refused(s, give('petition', 'hall.pognon'), 'line.petitionShort');
+    for (const item of s.inventory.filter((i) => i !== 'petition')) refused(s, give(item, 'hall.pognon'), 'line.claimWrong');
+    s = at(sign(s, SIGNERS[4]), 'hall');
+    const end = apply(s, give('petition', 'hall.pognon'));
+    expect([hasFlag(end.state, 'e55'), end.state.scenes, isFinished(end.state)]).toEqual([true, ['cut10', 'end5'], true]);
+    expect(end.out).toContainEqual(expect.objectContaining({ t: 'chapterDone', chapter: 5 }));
+    expect(seen(drain(end.state), 'hall.pognon')).toBe(false);
+  });
+  it('the hall opens on the evening of the vote only', () => {
+    expect(apply(at(until('e50'), 'xeraco'), exit('xeraco.mainDoors')).state.place).toBe('xeraco');
+    expect(apply(at(start(), 'xeraco'), exit('xeraco.mainDoors')).state.place).toBe('hall');
+  });
+});
+
+describe('decoys of chapters 2 and 3 (AC-77)', () => {
+  const decoys = DECOYS.filter((d) => !DECOYS1.includes(d));
+  const spots = HOTSPOTS.filter((h) => h.take && decoys.includes(h.take));
+  const uses = (item: ItemId) =>
+    RULES.filter(
+      (r) => ('use' in r.on && r.on.use === item) || ('combine' in r.on && r.on.combine.includes(item)) || ('inspect' in r.on && r.on.inspect === item) || (r.if?.has ?? []).includes(item),
+    );
+  const holding = () => spots.reduce((s, h) => apply(at(s, h.place), verb('take', h.id)).state, until('e34'));
+
+  it('there are eight of them, four per chapter, each one can be picked up', () => {
+    expect([...decoys].sort()).toEqual(['cone', 'glove', 'goldPen', 'iceStick', 'judoFlyer', 'lifebuoy', 'pinecone', 'resin']);
+    expect(spots.map((h) => h.take).sort()).toEqual([...decoys].sort());
+    expect(holding().inventory).toEqual(expect.arrayContaining(decoys));
+    expect(DECOYS).not.toContain('limeBlossom');
+    expect(DECOYS).not.toContain('megaphone');
+  });
+  it.each(decoys)('%s has a look line and one dedicated gag, and no rule changes the state with it', (item) => {
+    const s = holding();
+    expect(lines(apply(s, { type: 'inspect', item }).out)).toEqual([`item.${item}.look`]);
+    const rules = uses(item);
+    expect(rules).toHaveLength(1);
+    const rule = rules[0];
+    expect(rule.do.every((fx) => 'say' in fx)).toBe(true);
+    if (!('use' in rule.on)) throw new Error('a gag is a use on a hotspot');
+    const there = at(s, (hotspotOf(rule.on.on) as Hotspot).place);
+    expect(findRule(there, rule.on)).toBe(rule);
+    refused(there, give(item, rule.on.on), `line.gag.${item}`);
+  });
+  it('the scripted solution uses the lime blossom and the megaphone, and never holds a decoy', () => {
+    let s = newGame();
+    const held = new Set<ItemId>();
+    for (const a of SOLUTION) {
+      s = apply(s, a).state;
+      for (const i of s.inventory) held.add(i);
+    }
+    expect([held.has('limeBlossom'), held.has('megaphone')]).toEqual([true, true]);
+    expect([...held].filter((i) => DECOYS.includes(i))).toEqual([]);
+  });
+});

@@ -3,11 +3,11 @@ import { logEvent } from '@react-native-firebase/analytics';
 import { setCrashlyticsCollectionEnabled } from '@react-native-firebase/crashlytics';
 
 import { apply, newGame } from '../game/core';
-import { EVENTS } from '../game/data/story';
+import { chapterOf, EVENTS } from '../game/data/story';
 import { inventoryPage, playTimeParts, slotRect, SLOTS } from '../game/layout';
 import { serialize } from '../game/save';
 import { SOLUTION } from '../game/solution';
-import { GameState, ItemId } from '../game/types';
+import { EventId, GameState, ItemId } from '../game/types';
 import { clearGame, loadGame, SAVE_KEY, saveGame } from '../storage/saveGame';
 import { loadSoundSetting, saveSoundSetting } from '../storage/soundSetting';
 import { sanitizeParams } from '../telemetry/events';
@@ -33,7 +33,7 @@ function playAll(): { events: GameEvent[]; state: GameState } {
   return { events, state: s };
 }
 
-describe('game telemetry (AC-50)', () => {
+describe('game telemetry (AC-50, AC-81)', () => {
   const { events } = playAll();
   const named = <N extends GameEvent['name']>(name: N) => events.filter((e): e is Extract<GameEvent, { name: N }> => e.name === name);
 
@@ -41,7 +41,7 @@ describe('game telemetry (AC-50)', () => {
     const solved = named('puzzle_solved');
     expect(solved.map((e) => e.params.puzzle).sort()).toEqual([...EVENTS]);
     for (const e of solved) {
-      expect(e.params.chapter).toBe(1);
+      expect(e.params.chapter).toBe(chapterOf(e.params.puzzle as EventId));
       expect(e.params.play_s).toBeGreaterThan(0);
       expect(e.params.since_prev_s).toBeGreaterThan(0);
       expect(e.params.since_prev_s).toBeLessThanOrEqual(e.params.play_s);
@@ -50,11 +50,21 @@ describe('game telemetry (AC-50)', () => {
 
   it('sends tutorial_complete once and chapter_complete once per chapter', () => {
     expect(named('tutorial_complete')).toHaveLength(1);
-    // One act in this version: its end (E20) is the only chapter end.
-    expect(named('chapter_complete').map((e) => e.params.chapter)).toEqual([1]);
+    const ends = named('chapter_complete');
+    expect(ends.map((e) => e.params.chapter)).toEqual([1, 2, 3, 4, 5]);
+    // Each chapter end is sent with the event that ends it: same play time.
     const solved = named('puzzle_solved');
-    expect(named('chapter_complete')[0].params.play_s).toBe(solved[solved.length - 1].params.play_s);
-    expect(solved[solved.length - 1].params.puzzle).toBe('e20');
+    const playAt = (puzzle: string) => (solved.find((e) => e.params.puzzle === puzzle) as (typeof solved)[number]).params.play_s;
+    expect(ends.map((e) => e.params.play_s)).toEqual(['e20', 'e34', 'e45', 'e51', 'e55'].map(playAt));
+    // chapter_s is the time of the chapter alone: the chapters add up to the whole game.
+    expect(ends[0].params.chapter_s).toBe(ends[0].params.play_s);
+    for (let i = 1; i < ends.length; i++) expect(ends[i].params.chapter_s).toBe(ends[i].params.play_s - ends[i - 1].params.play_s);
+    for (const e of ends) expect(e.params.chapter_s).toBeGreaterThan(0);
+    expect(solved[solved.length - 1].params.puzzle).toBe('e55');
+  });
+
+  it('the chapters of the events: 1 to E20, 2 to E34, 3 to E45, 4 to E51, 5 for the epilogue', () => {
+    expect(EVENTS.map(chapterOf).join('')).toBe('1'.repeat(20) + '2'.repeat(14) + '3'.repeat(11) + '4'.repeat(6) + '5'.repeat(4));
   });
 
   it('sends nothing again for what is already done', () => {

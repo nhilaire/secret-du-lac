@@ -1,6 +1,11 @@
 // The story of version 0.1.0 (one act: the tutorial, then the open town) as data: rules (PRD "Puzzle chain"), dialogues, notebook and cutscenes.
 // Rules are tried in order: the first one whose trigger and condition match is applied.
-import { Dialogue, EventId, Fx, Goal, ItemId, PlaceId, Rule, SceneId, Speaker, ViewId } from '../types';
+import { Auto, Chapter, CharacterId, Dialogue, EventId, Fx, Goal, ItemId, PlaceId, RingPiece, Rule, SceneId, SoundId, Speaker, Topic, TrayPiece, ViewId } from '../types';
+import { AUTOS2, CUTSCENES2, DECOYS2, DIALOGUES2, GOALS2, ITEM_VIEWS2, PINS_AT_E34, RULES2, TOPICS2 } from './story2';
+import { AUTOS3, CUTSCENES3, DECOYS3, DIALOGUES3, GOALS3, ITEM_VIEWS3, RULES3, TOPICS3 } from './story3';
+import { AUTOS4, CUTSCENES4, GOALS4, ITEM_VIEWS4, RULES4, TOPICS4 } from './story4';
+
+export { PINS_AT_E34 };
 
 export const MELODY = [4, 2, 0, 5] as const; // sol, mi, do, la (0 = do)
 export const PADLOCK_CODE = '5316';
@@ -10,18 +15,53 @@ export const DRAWER_CARD = 12;
 export const DRAWER_PLAN = 21;
 export const WRONG_LINES = 6;
 
-export const EVENTS: readonly EventId[] = ['e01', 'e02', 'e03', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09', 'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18', 'e19', 'e20'];
-export const chapterOf = (_e: EventId): 1 => 1;
+export const LAST_EVENT = 55;
+export const EVENTS: readonly EventId[] = Array.from({ length: LAST_EVENT }, (_, i) => `e${String(i + 1).padStart(2, '0')}` as EventId);
+// Chapters 1 to 4, then the epilogue (5).
+export function chapterOf(e: EventId): Chapter {
+  const n = Number(e.slice(1));
+  if (n <= 20) return 1;
+  if (n <= 34) return 2;
+  if (n <= 45) return 3;
+  return n <= 51 ? 4 : 5;
+}
 export const TUTORIAL_END: EventId = 'e05';
-export const CHAPTER_END: Partial<Record<EventId, 1>> = { e20: 1 };
+export const CHAPTER_END: Partial<Record<EventId, Chapter>> = { e20: 1, e34: 2, e45: 3, e51: 4, e55: 5 };
+// The cutscene played the first time a place is entered.
+export const FIRST_ENTRY: Partial<Record<PlaceId, SceneId>> = { centre: 'cut02', park: 'cut05' };
+// Code locks, by place: the specials `<special>:ok` and `<special>:wrong` answer a code.
+export const BRIEFCASE_CODE = '742';
+export const CODES: Partial<Record<PlaceId, { code: string; done: EventId; special: string }>> = {
+  music: { code: PADLOCK_CODE, done: 'e14', special: 'padlock' },
+  backroom: { code: BRIEFCASE_CODE, done: 'e44', special: 'briefcase' },
+};
+// Sequence puzzles, by place: `<special>:order` fires when the last touches are the order; a strict sequence
+// is cleared, with `<special>:fail`, when a full sequence is wrong.
+export const BELTS = ['wave', 'leaf', 'sun', 'moon', 'mountain', 'crane'] as const;
+export const VALVES = ['board', 'star', 'tower'] as const;
+export const SEQUENCES: Partial<Record<PlaceId, { order: readonly string[]; done: EventId; special: string; strict?: boolean; sound?: SoundId }>> = {
+  dojo: { order: BELTS, done: 'e40', special: 'belts' },
+  gallery: { order: VALVES, done: 'e47', special: 'valves', strict: true, sound: 'valve' },
+};
+// Twenty to four: the hour hand on 3, the minute hand on 8 (twelve steps each).
+export const CLOCK_TARGET: readonly [number, number] = [3, 8];
+export const RING_PIECES: readonly RingPiece[] = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'];
+export const RING_PIECE: RingPiece = 'knight';
+// The four pieces of the old photo.
+export const TRAY_TARGET: Readonly<Record<TrayPiece, string>> = { R: 'h1', N: 'f3', B: 'c4', Q: 'd8' };
+// The carved stone of the island: 5 by 5 squares, from the tower to the star.
+export const STONE = { size: 5, start: 'a1', goal: 'c3' } as const;
+export const AUTOS: readonly Auto[] = [...AUTOS2, ...AUTOS3, ...AUTOS4];
 // The cabinet is numbered from the bottom: without the stepladder only the two lower rows are within reach.
 export const DRAWERS_IN_REACH = 12;
 // Objects that serve no puzzle (PRD "Decoys").
-export const DECOYS: readonly ItemId[] = ['flowerpot', 'flyer', 'baguette', 'inkpad', 'pawn', 'fork'];
+export const DECOYS1: readonly ItemId[] = ['flowerpot', 'flyer', 'baguette', 'inkpad', 'pawn', 'fork'];
+export const DECOYS: readonly ItemId[] = [...DECOYS1, ...DECOYS2, ...DECOYS3];
 export const PINS_AT_E05: readonly PlaceId[] = ['centre', 'lavoir', 'mediaOut', 'music', 'school', 'church'];
+export const PINS_AT_E20: readonly PlaceId[] = ['park', 'bellevue'];
 
 // Items whose long press opens a document view instead of a plain line.
-export const ITEM_VIEWS: Partial<Record<ItemId, ViewId>> = { photo: 'photo', letter: 'letter', plan: 'plan', planFull: 'planFull', score: 'score' };
+export const ITEM_VIEWS: Partial<Record<ItemId, ViewId>> = { photo: 'photo', letter: 'letter', plan: 'plan', planFull: 'planFull', score: 'score', ...ITEM_VIEWS2, ...ITEM_VIEWS3, ...ITEM_VIEWS4 };
 
 const say = (key: string, who: Speaker = 'hero'): Fx => ({ say: key, who });
 const NOTES: readonly ItemId[] = ['note1', 'note2', 'note3', 'note4'];
@@ -40,6 +80,7 @@ const completePlan: readonly Fx[] = [
 
 const finale: readonly Fx[] = [
   { event: 'e20' },
+  ...PINS_AT_E20.map((place): Fx => ({ unlock: place })),
   say('line.e20.a', 'archibald'),
   say('line.e20.b', 'archibald'),
   say('line.e20.c', 'archibald'),
@@ -52,7 +93,7 @@ const finale: readonly Fx[] = [
 const asleep = (item: ItemId): Rule => ({ on: { use: item, on: 'mediaIn.archibald' }, if: { not: ['e12'] }, do: [say('line.archSnore', 'archibald')] });
 const WATER: readonly string[] = ['lavoir.basin', 'centre.fountain'];
 
-export const RULES: readonly Rule[] = [
+const RULES1: readonly Rule[] = [
   // ---- Tutorial ----
   // E01: the envelope
   {
@@ -60,9 +101,11 @@ export const RULES: readonly Rule[] = [
     do: [{ drop: 'envelope' }, { give: 'photo' }, { give: 'letter' }, { event: 'e01' }, { clue: 'photoBack' }, { sound: 'success' }, say('line.e01.a'), say('line.e01.b')],
   },
   // E02: coat hanger + fridge magnet
-  { on: { combine: ['hanger', 'magnet'] }, do: [{ drop: 'hanger' }, { drop: 'magnet' }, { give: 'hook' }, { event: 'e02' }, say('line.e02')] },
+  // (the line names the wardrobe only once Nico has looked under it)
+  { on: { combine: ['hanger', 'magnet'] }, if: { flags: ['tut_wardrobe'] }, do: [{ drop: 'hanger' }, { drop: 'magnet' }, { give: 'hook' }, { event: 'e02' }, say('line.e02')] },
+  { on: { combine: ['hanger', 'magnet'] }, do: [{ drop: 'hanger' }, { drop: 'magnet' }, { give: 'hook' }, { event: 'e02' }, say('line.hookVague')] },
   // E03: the key under the wardrobe (the hook is kept: it serves again at the fountain)
-  { on: { verb: 'look', on: 'home.wardrobe' }, if: { not: ['e03'] }, do: [say('look.home.wardrobe.key')] },
+  { on: { verb: 'look', on: 'home.wardrobe' }, if: { not: ['e03'] }, do: [{ set: 'tut_wardrobe' }, say('look.home.wardrobe.key')] },
   { on: { use: 'hook', on: 'home.wardrobe' }, if: { not: ['e03'] }, do: [{ give: 'chestKey' }, { event: 'e03' }, { sound: 'take' }, say('line.e03')] },
   { on: { use: 'hanger', on: 'home.wardrobe' }, if: { not: ['e03'] }, do: [say('line.hangerAlone')] },
   { on: { use: 'magnet', on: 'home.wardrobe' }, if: { not: ['e03'] }, do: [say('line.magnetAlone')] },
@@ -225,13 +268,13 @@ export const RULES: readonly Rule[] = [
 const t = (who: Speaker, key: string) => ({ who, key });
 
 // Question text: `dlg.<who>.<topic>.q`. Every dialogue also offers the closing choice `dialogue.bye`.
-export const DIALOGUES: readonly Dialogue[] = [
+const DIALOGUES1: readonly Dialogue[] = [
   {
     who: 'pognon',
     greet: 'dlg.pognon.greet',
     topics: [
-      { id: 'palace', lines: [t('pognon', 'dlg.pognon.palace.a1'), t('pognon', 'dlg.pognon.palace.a2')] },
-      { id: 'lake', if: { flags: ['e01'] }, lines: [t('pognon', 'dlg.pognon.lake.a1'), t('pognon', 'dlg.pognon.lake.a2')] },
+      { id: 'palace', if: { not: ['e34'] }, lines: [t('pognon', 'dlg.pognon.palace.a1'), t('pognon', 'dlg.pognon.palace.a2')] },
+      { id: 'lake', if: { flags: ['e01'], not: ['e51'] }, lines: [t('pognon', 'dlg.pognon.lake.a1'), t('pognon', 'dlg.pognon.lake.a2')] },
       { id: 'price', lines: [t('pognon', 'pognon.motto'), t('hero', 'dlg.pognon.price.a2')] },
     ],
   },
@@ -239,8 +282,8 @@ export const DIALOGUES: readonly Dialogue[] = [
     who: 'bernard',
     greet: 'dlg.bernard.greet',
     topics: [
-      { id: 'posters', lines: [t('bernard', 'dlg.bernard.posters.a1'), t('bernard', 'dlg.bernard.posters.a2')] },
-      { id: 'crate', lines: [t('bernard', 'dlg.bernard.crate.a1'), t('bernard', 'dlg.bernard.crate.a2')] },
+      { id: 'posters', if: { not: ['e20'] }, lines: [t('bernard', 'dlg.bernard.posters.a1'), t('bernard', 'dlg.bernard.posters.a2')] },
+      { id: 'crate', if: { not: ['e20'] }, lines: [t('bernard', 'dlg.bernard.crate.a1'), t('bernard', 'dlg.bernard.crate.a2')] },
       { id: 'boss', lines: [t('bernard', 'dlg.bernard.boss.a1'), t('bernard', 'dlg.bernard.boss.a2')] },
     ],
   },
@@ -251,7 +294,7 @@ export const DIALOGUES: readonly Dialogue[] = [
       { id: 'chouquettes', if: { not: ['e06'] }, lines: [t('baker', 'dlg.baker.chouquettes.a1'), t('baker', 'dlg.baker.chouquettes.a2')], do: [{ clue: 'bakerCoin' }] },
       { id: 'thanks', if: { flags: ['e06'] }, lines: [t('baker', 'dlg.baker.thanks.a1')] },
       { id: 'string', lines: [t('baker', 'dlg.baker.string.a1'), t('baker', 'dlg.baker.string.a2')] },
-      { id: 'pognon', lines: [t('baker', 'dlg.baker.pognon.a1'), t('baker', 'dlg.baker.pognon.a2')] },
+      { id: 'pognon', if: { not: ['e51'] }, lines: [t('baker', 'dlg.baker.pognon.a1'), t('baker', 'dlg.baker.pognon.a2')] },
     ],
   },
   {
@@ -280,7 +323,7 @@ export const DIALOGUES: readonly Dialogue[] = [
     topics: [
       { id: 'professor', lines: [t('bemol', 'dlg.bemol.professor.a1'), t('bemol', 'dlg.bemol.professor.a2')], do: [{ clue: 'bemolCode' }] },
       { id: 'piano', lines: [t('bemol', 'dlg.bemol.piano.a1'), t('bemol', 'dlg.bemol.piano.a2')] },
-      { id: 'tuba', lines: [t('bemol', 'dlg.bemol.tuba.a1'), t('bemol', 'dlg.bemol.tuba.a2')] },
+      { id: 'tuba', if: { not: ['e51'] }, lines: [t('bemol', 'dlg.bemol.tuba.a1'), t('bemol', 'dlg.bemol.tuba.a2')] },
     ],
   },
   {
@@ -296,7 +339,7 @@ export const DIALOGUES: readonly Dialogue[] = [
 ];
 
 // Notebook objectives (text: `goal.<id>`). They say what to reach, never how. From E05 several are open at once.
-export const GOALS: readonly Goal[] = [
+const GOALS1: readonly Goal[] = [
   { id: 'door', done: 'e01' },
   { id: 'mark', from: 'e01', done: 'e05' },
   { id: 'archives', from: 'e05', done: 'e07' },
@@ -313,9 +356,17 @@ export const GOALS: readonly Goal[] = [
 ];
 
 // Blocking scenes: the lines of the cutscenes (CUT01 is the intro cards, shown by the intro screen).
-export const CUTSCENES: Partial<Record<SceneId, readonly { who: Speaker; key: string }[]>> = {
+const CUTSCENES1: Partial<Record<SceneId, readonly { who: Speaker; key: string }[]>> = {
   cut02: [t('pognon', 'cut02.1'), t('pognon', 'cut02.2'), t('pognon', 'cut02.3'), t('bernard', 'cut02.4'), t('pognon', 'pognon.motto')],
   cut03: [t('narrator', 'cut03.1'), t('pognon', 'cut03.2'), t('bernard', 'cut03.3'), t('pognon', 'cut03.4')],
   cut04: [t('narrator', 'cut04.1'), t('pognon', 'cut04.pognon'), t('narrator', 'cut04.3')],
 };
 export const INTRO_CARDS = ['cut01.1', 'cut01.2', 'cut01.3', 'cut01.4'] as const;
+
+// ---- The whole story: chapter 1 above, chapters 2 to 4 and the epilogue in their own files ----
+
+export const RULES: readonly Rule[] = [...RULES1, ...RULES2, ...RULES3, ...RULES4];
+const EXTRA_TOPICS: readonly Partial<Record<CharacterId, readonly Topic[]>>[] = [TOPICS2, TOPICS3, TOPICS4];
+export const DIALOGUES: readonly Dialogue[] = [...DIALOGUES1, ...DIALOGUES2, ...DIALOGUES3].map((d) => ({ ...d, topics: [...d.topics, ...EXTRA_TOPICS.flatMap((extra) => extra[d.who] ?? [])] }));
+export const GOALS: readonly Goal[] = [...GOALS1, ...GOALS2, ...GOALS3, ...GOALS4];
+export const CUTSCENES: Partial<Record<SceneId, readonly { who: Speaker; key: string }[]>> = { ...CUTSCENES1, ...CUTSCENES2, ...CUTSCENES3, ...CUTSCENES4 };

@@ -106,7 +106,7 @@ function CloseButton({ label, onPress }: { label: string; onPress: () => void })
   );
 }
 
-function Panel({ testID, title, closeLabel, onClose, paper, children }: { testID: string; title?: string; closeLabel: string; onClose: () => void; paper?: boolean; children: ReactNode }) {
+export function Panel({ testID, title, closeLabel, onClose, paper, children }: { testID: string; title?: string; closeLabel: string; onClose: () => void; paper?: boolean; children: ReactNode }) {
   return (
     <View testID={testID} style={[StyleSheet.absoluteFill, styles.shade]}>
       <View style={[styles.panel, paper && styles.paper]}>
@@ -354,7 +354,10 @@ export function PianoView({ title, names, closeLabel, onKey, onClose }: { title:
 
 // ---------- padlock ----------
 
-export function PadlockView({ title, open, upLabel, downLabel, closeLabel, onSubmit, onClose }: {
+export function PadlockView({ testID = 'view-padlock', wheels = 4, title, open, upLabel, downLabel, closeLabel, onSubmit, onClose }: {
+  testID?: string;
+  // Number of wheels (the briefcase has three).
+  wheels?: number;
   title: string;
   open: string;
   upLabel: (wheel: number) => string;
@@ -363,10 +366,10 @@ export function PadlockView({ title, open, upLabel, downLabel, closeLabel, onSub
   onSubmit: (code: string) => void;
   onClose: () => void;
 }) {
-  const [digits, setDigits] = useState([0, 0, 0, 0]);
+  const [digits, setDigits] = useState(() => Array.from({ length: wheels }, () => 0));
   const turn = (i: number, by: number) => setDigits((d) => d.map((v, j) => (j === i ? (v + by + 10) % 10 : v)));
   return (
-    <Panel testID="view-padlock" title={title} closeLabel={closeLabel} onClose={onClose}>
+    <Panel testID={testID} title={title} closeLabel={closeLabel} onClose={onClose}>
       <View style={styles.padlock}>
         {digits.map((d, i) => (
           <View key={i} style={styles.wheel}>
@@ -413,12 +416,13 @@ export function RopesView({ title, names, closeLabel, onPull, onLook, onClose }:
 
 // ---------- chapter end ----------
 
-export function ChapterEnd({ chapter, heading, title, time, note, button, width, height, onNext }: {
+export function ChapterEnd({ chapter, heading, title, time, notes, button, width, height, onNext }: {
   chapter: number;
   heading: string;
   title: string;
   time: string;
-  note?: string;
+  // What comes next (« À suivre » and where), or the thanks of the last screen.
+  notes: readonly string[];
   button: string;
   width: number;
   height: number;
@@ -437,7 +441,11 @@ export function ChapterEnd({ chapter, heading, title, time, note, button, width,
         <Text testID="chapter-time" style={styles.chapterText}>
           {time}
         </Text>
-        {note !== undefined && <Text style={styles.chapterText}>{note}</Text>}
+        {notes.map((note, i) => (
+          <Text key={note} testID={`chapter-note-${i}`} style={styles.chapterText}>
+            {note}
+          </Text>
+        ))}
         <Pressable testID="chapter-next" accessibilityRole="button" accessibilityLabel={button} onPress={onNext} style={({ pressed }) => [styles.bigButton, pressed && styles.pressed]}>
           <Text style={styles.bigButtonText}>{button}</Text>
         </Pressable>

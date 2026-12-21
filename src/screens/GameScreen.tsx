@@ -6,14 +6,14 @@ import { AppState, BackHandler, GestureResponderEvent, Pressable, StatusBar, Sty
 
 import { sounds } from '../audio/sound';
 import { storyText } from '../content';
-import { apply as engineApply, currentChapter, dialogueOf, goalsOf, hasFlag, holds, isHeard, mapPins, mapVisible, topicsOf, tutorialStep, verbsOf, visibleHotspots } from '../game/core';
+import { apply as engineApply, chessPlacing, chessPosition, currentChapter, dialogueOf, goalsOf, hasFlag, holds, isHeard, mapPins, mapVisible, topicsOf, tutorialStep, verbsOf, visibleHotspots } from '../game/core';
 import { FLOOR_BOTTOM, placeOf } from '../game/data/places';
-import { CUTSCENES, EVENTS, MELODY } from '../game/data/story';
+import { BELTS, CUTSCENES, EVENTS, MELODY, RING_PIECES, STONE } from '../game/data/story';
 import { findPath } from '../game/geometry';
 import { inventoryPage, playTimeParts, slotRect, SLOTS } from '../game/layout';
 import { emptyQueue, LineQueue, pushLines, tapLine, tickLines } from '../game/lines';
 import { playDelta } from '../game/save';
-import { Action, CharacterId, Facing, GameState, Hotspot, ItemId, PlaceId, Point, RopeId, SceneId, Speaker, Verb, ViewId } from '../game/types';
+import { Action, CharacterId, Facing, GameState, Hotspot, ItemId, PlaceId, Point, RopeId, SceneId, Speaker, TrayPiece, Verb, ViewId } from '../game/types';
 import { poseAt } from '../game/walker';
 import { useI18n } from '../i18n/I18nProvider';
 import { HeroPose, Scene } from '../render/Scene';
@@ -21,6 +21,7 @@ import { sceneRect, sceneTransform, toLogical, toScreen, toScreenRect } from '..
 import { eventsFor } from '../telemetry/gameTelemetry';
 import { track } from '../telemetry/telemetry';
 import { ActionMenu, CabinetView, ChapterEnd, Choice, DialogueChoices, Doc, DocumentView, LineBanner, MapOverlay, NotebookOverlay, PadlockView, PauseMenu, PianoView, RopesView, TopBanner } from './game/overlays';
+import { BeltsView, ChessView, ClockView, RingsView, StoneView, TRAY } from './game/puzzles';
 
 interface Line {
   who: Speaker;
@@ -48,6 +49,10 @@ const TICK_MS = 33;
 const clockNow = () => Date.now();
 const NOTES = [0, 1, 2, 3, 4, 5, 6];
 const ROPES: readonly RopeId[] = ['l', 's', 'm'];
+// The mechanisms: their view closes by itself when what they guard is solved.
+const MECHANISMS: readonly ViewId[] = ['padlock', 'chess', 'stone', 'belts', 'clock', 'briefcase', 'rings'];
+const ENDINGS: readonly SceneId[] = ['end1', 'end2', 'end3', 'end4', 'end5'];
+const isEvent = (flag: string) => /^e\d\d$/.test(flag);
 // The pin that stands for a place without one (indoors).
 const PIN_OF: Partial<Record<PlaceId, PlaceId>> = { home: 'street', bakery: 'centre', mairie: 'centre', archives: 'centre', mediaIn: 'mediaOut', belfry: 'church' };
 
@@ -72,6 +77,19 @@ export function documentOf(view: ViewId, g: GameState, s: (key: string) => strin
       return { view, image: false, title: s('poster.title'), poster: NOTES.map((n) => ({ note: n, name: s(`note.${n}`), number: n + 1 })), texts: [] };
     case 'drawing':
       return { view, image: true, title: s('school.drawing'), texts: [s('drawing.caption')] };
+    case 'oldPhoto':
+    case 'tactics':
+    case 'grades':
+    case 'diploma':
+      return { view, image: true, texts: [s(`${view}.caption`)] };
+    case 'register':
+      return { view, image: true, texts: [s('register.caption'), s('register.line')] };
+    case 'report':
+      return { view, image: false, texts: [s('report.text')] };
+    case 'chessNote':
+      return { view, image: false, texts: [s('chess.note')] };
+    case 'deed':
+      return { view, image: false, title: s('deed.caption'), texts: [s('deed.text')] };
     default:
       return null;
   }
@@ -131,6 +149,9 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     commit(r.state);
     for (const e of eventsFor(r.out)) track(e.name, e.params as never);
     const said: Line[] = [];
+    // A solved mechanism closes, unless the engine shows something else (the diploma behind the belts).
+    const open = viewRef.current;
+    if (open && MECHANISMS.includes(open) && r.state.flags.some((f) => isEvent(f) && !before.flags.includes(f))) setView(null);
     for (const o of r.out) {
       if (o.t === 'line') said.push({ who: o.who, key: o.key });
       else if (o.t === 'sound') sounds.play(o.id);
@@ -148,7 +169,6 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
         setPage(0);
       }
     }
-    if (action.type === 'padlock' && hasFlag(r.state, 'e14')) setView(null);
     if (selected && !r.state.inventory.includes(selected)) setSelected(null);
     if (said.length) setLines(pushLines(linesRef.current, said));
   };
@@ -214,6 +234,12 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     }
   };
 
+  // Closing the board puts an unfinished problem back to its first move.
+  const closeView = () => {
+    if (viewRef.current === 'chess') act({ type: 'chessReset' });
+    setView(null);
+  };
+
   const pause = () => {
     pausedRef.current = true;
     setPaused(true);
@@ -229,7 +255,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
   const back = () => {
     if (pausedRef.current) resume();
     else if (overlay) setOverlay(null);
-    else if (view) setView(null);
+    else if (view) closeView();
     else if (menu) setMenu(null);
     else pause();
   };
@@ -265,7 +291,8 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
   const hotspots = visibleHotspots(game);
   const talking = dialogue && hotspots.some((h) => h.who === dialogue) && holds(game, dialogueOf(dialogue).if) ? dialogue : null;
   const pendingScene = game.scenes[0];
-  const ending = lines.length === 0 && view === null && !cut && pendingScene === 'end1' ? pendingScene : null;
+  const ending = lines.length === 0 && view === null && !cut && pendingScene !== undefined && ENDINGS.includes(pendingScene) ? pendingScene : null;
+  const endingChapter = ending ? Number(ending.slice(3)) : 0;
   const line = lines[0] ?? null;
   const doc = view ? documentOf(view, game, s) : null;
   const blocked = line !== null || paused || overlay !== null || view !== null || talking !== null || cut !== null || pendingScene !== undefined;
@@ -337,15 +364,13 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     setPicked(place);
   };
 
-  const endChapter = () => {
-    // The end of the act: back to the home screen, the game can still be continued.
-    act({ type: 'sceneDone' });
-    onHome(gameRef.current);
-  };
+  // The end of a chapter, and of the story: the game goes on in the town.
+  const endChapter = () => act({ type: 'sceneDone' });
 
   const herePin = PIN_OF[game.place] ?? game.place;
   const choices: Choice[] = talking ? topicsOf(game, talking).map((topic) => ({ id: topic.id, text: s(`dlg.${talking}.${topic.id}.q`), heard: isHeard(game, talking, topic.id) })) : [];
-  const time = playTimeParts(game.playMs);
+  const time = playTimeParts(endingChapter === 5 ? game.playMs : game.lastChapterMs);
+  const say = (key: string) => line === null && setLines(pushLines(linesRef.current, [{ who: 'hero', key }]));
   const frame = sceneRect(transform);
   const verbLabels: Record<Verb, string> = t.verb;
 
@@ -459,6 +484,88 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
       {cut && <View testID={`cutscene-${cut}`} style={[StyleSheet.absoluteFill, styles.cut]} pointerEvents="none" />}
 
       {doc && <DocumentView doc={doc} closeLabel={t.common.close} onClose={() => setView(null)} />}
+      {view === 'chess' && (
+        <ChessView
+          title={s(chessPosition(game) ? 'chess.title.problem' : 'chess.title.placing')}
+          trayTitle={s('chess.tray')}
+          position={chessPosition(game)}
+          placed={chessPlacing(game) ? game.puz.placed : {}}
+          pieceNames={{ R: s('ring.piece.rook'), N: s('ring.piece.knight'), B: s('ring.piece.bishop'), Q: s('ring.piece.queen') } as Record<TrayPiece, string>}
+          height={height}
+          closeLabel={t.common.close}
+          onMove={(from, to) => line === null && act({ type: 'chessMove', from, to })}
+          onPlace={(piece, square) => line === null && TRAY.includes(piece) && act({ type: 'chessPlace', piece, square })}
+          onClose={closeView}
+        />
+      )}
+      {view === 'stone' && (
+        <StoneView
+          title={s('stone.title')}
+          size={STONE.size}
+          start={STONE.start}
+          goal={STONE.goal}
+          pressed={game.puz.stone}
+          height={height}
+          closeLabel={t.common.close}
+          onPress={(square) => line === null && act({ type: 'stone', square })}
+          onClose={closeView}
+        />
+      )}
+      {view === 'belts' && (
+        <BeltsView
+          title={s('belts.title')}
+          names={Object.fromEntries(BELTS.map((b) => [b, s(`belt.${b}.name`)]))}
+          touched={game.puz.seq}
+          closeLabel={t.common.close}
+          onTouch={(id) => line === null && act({ type: 'seq', id })}
+          onLook={(id) => say(`belt.${id}.look`)}
+          onClose={closeView}
+        />
+      )}
+      {view === 'clock' && (
+        <ClockView
+          title={s('clock.title')}
+          hour={game.puz.clock[0]}
+          minute={hasFlag(game, 'hand_on') ? game.puz.clock[1] : null}
+          hourLabel={s('clock.hour')}
+          minuteLabel={s('clock.minute')}
+          closeLabel={t.common.close}
+          onTurn={(hand) => line === null && act({ type: 'clock', hand })}
+          onClose={closeView}
+        />
+      )}
+      {view === 'briefcase' && (
+        <PadlockView
+          testID="view-briefcase"
+          wheels={3}
+          title={s('briefcase.title')}
+          open={s('padlock.open')}
+          upLabel={t.padlock.up}
+          downLabel={t.padlock.down}
+          closeLabel={t.common.close}
+          onSubmit={(code) => line === null && act({ type: 'padlock', code })}
+          onClose={closeView}
+        />
+      )}
+      {view === 'rings' && (
+        <RingsView
+          title={s('rings.title')}
+          labels={{ bells: s('rings.bells'), piece: s('rings.piece'), clock: s('rings.clock') }}
+          bellNames={t.rings.bell}
+          pieceName={s(`ring.piece.${RING_PIECES[game.puz.ringPiece]}`)}
+          pieceGlyph={RING_PIECES[game.puz.ringPiece]}
+          bells={game.puz.ringBells}
+          hour={game.puz.ringClock[0]}
+          minute={game.puz.ringClock[1]}
+          hourLabel={s('clock.hour')}
+          minuteLabel={s('clock.minute')}
+          closeLabel={t.common.close}
+          onBell={(bell) => line === null && act({ type: 'ring', part: 'bell', bell })}
+          onPiece={() => line === null && act({ type: 'ring', part: 'piece' })}
+          onTurn={(hand) => line === null && act({ type: 'ring', part: hand })}
+          onClose={closeView}
+        />
+      )}
       {view === 'cabinet' && <CabinetView title={s('cabinet.title')} drawerLabel={t.cabinet.drawer} closeLabel={t.common.close} onDrawer={(n) => line === null && act({ type: 'drawer', n })} onClose={() => setView(null)} />}
       {view === 'piano' && <PianoView title={s('piano.title')} names={NOTES.map((n) => s(`note.${n}`))} closeLabel={t.common.close} onKey={(key) => line === null && act({ type: 'pianoKey', key })} onClose={() => setView(null)} />}
       {view === 'padlock' && (
@@ -478,7 +585,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
           names={Object.fromEntries(ROPES.map((r) => [r, s(`rope.${r}.name`)])) as Record<RopeId, string>}
           closeLabel={t.common.close}
           onPull={(rope) => line === null && act({ type: 'rope', rope })}
-          onLook={(rope) => line === null && setLines(pushLines(linesRef.current, [{ who: 'hero', key: `rope.${rope}.look` }]))}
+          onLook={(rope) => say(`rope.${rope}.look`)}
           onClose={() => setView(null)}
         />
       )}
@@ -517,12 +624,12 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
 
       {ending && (
         <ChapterEnd
-          chapter={1}
-          heading={t.chapter.done}
-          title={s('chapter.1.title')}
-          time={t.chapter.time(time.h, time.min)}
-          note={s('chapter.toBeContinued')}
-          button={t.chapter.home}
+          chapter={endingChapter}
+          heading={endingChapter === 5 ? s('end.title') : t.chapter.done}
+          title={s(`chapter.${endingChapter}.title`)}
+          time={endingChapter === 5 ? t.end.total(time.h, time.min) : t.chapter.time(time.h, time.min)}
+          notes={endingChapter === 5 ? [s('end.thanks')] : [s('chapter.toBeContinued'), s(`chapter.${endingChapter}.next`)]}
+          button={endingChapter === 5 ? t.end.next : t.chapter.next}
           width={width}
           height={height}
           onNext={endChapter}

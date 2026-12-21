@@ -1,25 +1,21 @@
 // The 13 scenes of version 0.1.0 (PRD "Places and exits", open town): walkable areas, entries, hotspots and exits.
 // Coordinates are logical pixels of the 320x180 scene; the art is painted to match these rectangles.
-import { CharacterId, Cond, Hotspot, ItemId, Place, PlaceId, Point } from '../types';
+import { Hotspot, Place, PlaceId } from '../types';
+import { exit, floor, person, take, thing, USE } from './kit';
+import { HOTSPOTS2, PLACES2 } from './places2';
+import { HOTSPOTS3, PLACES3 } from './places3';
+import { HOTSPOTS4, PLACES4 } from './places4';
 
-// The scene art uses the top of the screen; the inventory bar covers the strip below FLOOR_BOTTOM.
-export const FLOOR_BOTTOM = 152;
+export { FLOOR_BOTTOM } from './kit';
 
-const floor = (top: number): Point[] => [
-  { x: 8, y: top },
-  { x: 312, y: top },
-  { x: 312, y: FLOOR_BOTTOM - 2 },
-  { x: 8, y: FLOOR_BOTTOM - 2 },
-];
-
-export const PLACES: readonly Place[] = [
+const PLACES1: readonly Place[] = [
   { id: 'street', pin: { x: 44, y: 128 }, walk: floor(118), entry: { map: { x: 30, y: 136 }, home: { x: 158, y: 122 } } },
   { id: 'home', walk: floor(122), entry: { map: { x: 60, y: 134 }, street: { x: 40, y: 128 } } },
   { id: 'centre', pin: { x: 150, y: 96 }, walk: floor(122), entry: { map: { x: 150, y: 142 }, bakery: { x: 34, y: 128 }, mairie: { x: 296, y: 128 } } },
   { id: 'bakery', walk: floor(124), entry: { map: { x: 60, y: 136 }, centre: { x: 40, y: 130 } } },
   { id: 'mairie', walk: floor(124), entry: { map: { x: 60, y: 136 }, centre: { x: 40, y: 130 }, archives: { x: 290, y: 130 } } },
   { id: 'archives', walk: floor(124), entry: { map: { x: 60, y: 136 }, mairie: { x: 40, y: 130 } } },
-  { id: 'lavoir', pin: { x: 40, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
+  { id: 'lavoir', pin: { x: 40, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 }, gallery: { x: 296, y: 134 } } },
   { id: 'mediaOut', pin: { x: 214, y: 132 }, walk: floor(122), entry: { map: { x: 30, y: 140 }, mediaIn: { x: 160, y: 126 } } },
   { id: 'mediaIn', walk: floor(124), entry: { map: { x: 60, y: 136 }, mediaOut: { x: 40, y: 130 } } },
   { id: 'music', pin: { x: 262, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
@@ -28,24 +24,7 @@ export const PLACES: readonly Place[] = [
   { id: 'belfry', walk: floor(124), entry: { map: { x: 60, y: 136 }, church: { x: 40, y: 132 } } },
 ];
 
-type Extra = Partial<Pick<Hotspot, 'take' | 'keep' | 'use' | 'if' | 'openIf'>>;
-
-function thing(place: PlaceId, name: string, x: number, y: number, w: number, h: number, ax: number, ay: number, extra: Extra = {}): Hotspot {
-  return { id: `${place}.${name}`, place, rect: { x, y, w, h }, at: { x: ax, y: ay }, kind: 'thing', ...extra };
-}
-
-function person(place: PlaceId, who: CharacterId, x: number, y: number, ax: number, ay: number, cond?: Cond): Hotspot {
-  return { id: `${place}.${who}`, place, rect: { x, y, w: 24, h: 48 }, at: { x: ax, y: ay }, kind: 'character', who, ...(cond ? { if: cond } : {}) };
-}
-
-function exit(place: PlaceId, name: string, to: PlaceId, x: number, y: number, w: number, h: number, ax: number, ay: number, openIf?: Cond): Hotspot {
-  return { id: `${place}.${name}`, place, rect: { x, y, w, h }, at: { x: ax, y: ay }, kind: 'exit', to, ...(openIf ? { openIf } : {}) };
-}
-
-const take = (item: ItemId, extra: Extra = {}): Extra => ({ take: item, ...extra });
-const USE: Extra = { use: true };
-
-export const HOTSPOTS: readonly Hotspot[] = [
+const HOTSPOTS1: readonly Hotspot[] = [
   // Devant la maison de Nico
   exit('street', 'door', 'home', 140, 52, 36, 60, 158, 122),
   thing('street', 'envelope', 144, 114, 28, 22, 158, 128, take('envelope')),
@@ -72,9 +51,11 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('centre', 'fountain', 96, 84, 64, 36, 128, 134, USE),
   // On the rim of the fountain: listed after it, so that its touch area lies on top where they overlap.
   thing('centre', 'coin', 92, 100, 22, 22, 100, 134, take('coin')),
-  person('centre', 'pognon', 172, 72, 162, 134),
+  person('centre', 'pognon', 172, 72, 162, 134, { not: ['e34'] }),
   thing('centre', 'billboard', 208, 14, 74, 50, 222, 126),
-  person('centre', 'bernard', 236, 70, 222, 128),
+  person('centre', 'bernard', 236, 70, 222, 128, { not: ['e20'] }),
+  // Chapter 2 on: Bernard has left his crate.
+  thing('centre', 'crate', 236, 94, 24, 24, 222, 128, { if: { flags: ['e20'] }, use: true }),
 
   // La boulangerie
   exit('bakery', 'door', 'centre', 8, 50, 30, 70, 30, 128),
@@ -110,6 +91,8 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('lavoir', 'tube', 126, 100, 24, 22, 138, 132, take('note1', { if: { flags: ['e15'] } })),
   thing('lavoir', 'basin', 180, 96, 70, 24, 214, 132),
   thing('lavoir', 'sluice', 262, 72, 30, 36, 276, 130, USE),
+  // Chapter 4: the passage found by the survey (E45), dark without the lit torch.
+  exit('lavoir', 'passage', 'gallery', 294, 70, 24, 50, 302, 132, { has: ['torchLit'] }, { flags: ['e45'] }),
 
   // Devant la médiathèque
   thing('mediaOut', 'bikeRack', 12, 96, 36, 24, 30, 132),
@@ -159,6 +142,9 @@ export const HOTSPOTS: readonly Hotspot[] = [
   thing('belfry', 'sill', 234, 50, 26, 24, 246, 130, take('note4', { if: { flags: ['pigeon_gone'] } })),
   thing('belfry', 'window', 272, 40, 34, 44, 286, 130),
 ];
+
+export const PLACES: readonly Place[] = [...PLACES1, ...PLACES2, ...PLACES3, ...PLACES4];
+export const HOTSPOTS: readonly Hotspot[] = [...HOTSPOTS1, ...HOTSPOTS2, ...HOTSPOTS3, ...HOTSPOTS4];
 
 export const placeOf = (id: PlaceId): Place => PLACES.find((p) => p.id === id) as Place;
 export const hotspotOf = (id: string): Hotspot | undefined => HOTSPOTS.find((h) => h.id === id);

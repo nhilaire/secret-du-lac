@@ -30,8 +30,8 @@ describe('telemetry consent', () => {
 
   it('sends typed events after consent, never ad storage', async () => {
     await applyConsent(true);
-    track('chapter_complete', { chapter: 1, play_s: 10 });
-    expect(logEvent).toHaveBeenCalledWith(expect.anything(), 'chapter_complete', { chapter: 1, play_s: 10 });
+    track('chapter_complete', { chapter: 1, play_s: 10, chapter_s: 10 });
+    expect(logEvent).toHaveBeenCalledWith(expect.anything(), 'chapter_complete', { chapter: 1, play_s: 10, chapter_s: 10 });
     expect(setConsent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ analytics_storage: true, ad_storage: false }));
   });
 });
