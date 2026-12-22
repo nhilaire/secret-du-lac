@@ -4,7 +4,8 @@ import { apply, chessCheat, chessPlacing, chessPosition, chessProblem, currentCh
 import { HOTSPOTS, hotspotOf, PLACES1 } from '../game/data/places';
 import { BELTS, DECOYS, DECOYS1, RULES, STONE } from '../game/data/story';
 import { SIGNATURES_NEEDED, SIGNERS, signatureFlag } from '../game/data/story4';
-import { sceneKey } from '../art/scenes';
+import { paintScene, sceneKey } from '../art/scenes';
+import { C } from '../art/palette';
 import { storyText } from '../content';
 import { deserialize, serialize } from '../game/save';
 import { CHAPTER4, LEADS2, LEADS3, SOLUTION } from '../game/solution';
@@ -713,6 +714,19 @@ describe('one day per chapter (AC-85)', () => {
     expect(lookAt(until('e34'), 'centre.billboard')).toEqual(['look.centre.billboard.e34']);
     const key = (e: EventId) => sceneKey(at(until(e), 'centre'));
     expect(new Set([key('e19'), key('e20'), key('e34')]).size).toBe(3);
+  });
+
+  it('the band of the billboard says two days in orange (E20), then tomorrow evening in red (E34), in both languages', () => {
+    expect(storyText('fr', 'look.centre.billboard.e20')).toMatch(/bande orange.*dans deux jours/);
+    expect(storyText('fr', 'look.centre.billboard.e34')).toMatch(/rouge.*demain soir/);
+    expect(storyText('en', 'look.centre.billboard.e20')).toMatch(/orange band.*in two days/);
+    expect(storyText('en', 'look.centre.billboard.e34')).toMatch(/red.*tomorrow evening/);
+    // A pixel in the middle of the band, left of the white dashes (billboard inner area 211,17 68x44).
+    const bandPixel = (e: EventId) => paintScene(at(until(e), 'centre')).get(212, 52);
+    expect(bandPixel('e19')).not.toBe(C.orange);
+    expect(bandPixel('e19')).not.toBe(C.red);
+    expect(bandPixel('e20')).toBe(C.orange);
+    expect(bandPixel('e34')).toBe(C.red);
   });
 
   it('the heap of leaves raked in the morning lies by the church from chapter 2 on, even once the rake is taken', () => {
