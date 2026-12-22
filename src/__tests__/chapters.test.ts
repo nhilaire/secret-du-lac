@@ -4,6 +4,8 @@ import { apply, chessCheat, chessPlacing, chessPosition, chessProblem, currentCh
 import { HOTSPOTS, hotspotOf, PLACES1 } from '../game/data/places';
 import { BELTS, DECOYS, DECOYS1, RULES, STONE } from '../game/data/story';
 import { SIGNATURES_NEEDED, SIGNERS, signatureFlag } from '../game/data/story4';
+import { sceneKey } from '../art/scenes';
+import { storyText } from '../content';
 import { deserialize, serialize } from '../game/save';
 import { CHAPTER4, LEADS2, LEADS3, SOLUTION } from '../game/solution';
 import { Action, CharacterId, EventId, GameState, Hotspot, ItemId, Out, PlaceId } from '../game/types';
@@ -699,5 +701,53 @@ describe('decoys of chapters 2 and 3 (AC-77)', () => {
     }
     expect([held.has('limeBlossom'), held.has('megaphone')]).toEqual([true, true]);
     expect([...held].filter((i) => DECOYS.includes(i))).toEqual([]);
+  });
+});
+
+describe('one day per chapter (AC-85)', () => {
+  const lookAt = (s: GameState, id: string) => lines(apply(at(s, (hotspotOf(id) as Hotspot).place), verb('look', id)).out);
+
+  it('the billboard of the centre counts the days to the presentation: plain, then orange band (E20), then red band (E34)', () => {
+    expect(lookAt(until('e19'), 'centre.billboard')).toEqual(['look.centre.billboard']);
+    expect(lookAt(until('e20'), 'centre.billboard')).toEqual(['look.centre.billboard.e20']);
+    expect(lookAt(until('e34'), 'centre.billboard')).toEqual(['look.centre.billboard.e34']);
+    const key = (e: EventId) => sceneKey(at(until(e), 'centre'));
+    expect(new Set([key('e19'), key('e20'), key('e34')]).size).toBe(3);
+  });
+
+  it('the heap of leaves raked in the morning lies by the church from chapter 2 on, even once the rake is taken', () => {
+    const before = at(until('e19'), 'church');
+    const after = run(at(until('e20'), 'church'), [verb('take', 'church.rake')]);
+    expect(hasItem(after, 'rake')).toBe(true);
+    expect(sceneKey(after)).not.toBe(sceneKey(before));
+  });
+
+  it('each chapter end tells the day, counting down to the presentation, in both languages', () => {
+    const days = ['chapter.1.day', 'chapter.2.day', 'chapter.3.day', 'chapter.4.day'];
+    expect(days.map((k) => storyText('fr', k))).toEqual([
+      expect.stringMatching(/^Le lendemain matin\..*deux jours/),
+      expect.stringMatching(/^Le surlendemain\..*une journée/),
+      expect.stringMatching(/^La nuit même\..*Demain soir/),
+      expect.stringMatching(/^Le lendemain soir/),
+    ]);
+    expect(days.map((k) => storyText('en', k))).toEqual([
+      expect.stringMatching(/^The next morning\..*two days/),
+      expect.stringMatching(/^The day after\..*One day left/),
+      expect.stringMatching(/^That same night\..*Tomorrow evening/),
+      expect.stringMatching(/^The next evening/),
+    ]);
+    expect(storyText('fr', 'cut01.2')).toMatch(/dans trois jours/);
+    expect(storyText('en', 'cut01.2')).toMatch(/in three days/);
+  });
+
+  it.each([
+    ['church.rake', /ce matin/, /this morning/],
+    ['mairie.ribbon', /hier soir/, /last night/],
+    ['archives.tornPhoto', /hier soir/, /last night/],
+    ['lavoir.slate', /Cette nuit/, /Last night/],
+    ['home.colander', /hier soir/, /Last night/],
+  ] as const)('%s: its look line says why it is there now, in both languages', (id, fr, en) => {
+    expect(storyText('fr', `look.${id}`)).toMatch(fr);
+    expect(storyText('en', `look.${id}`)).toMatch(en);
   });
 });

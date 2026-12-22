@@ -247,13 +247,14 @@ describe('in the game', () => {
     [2, 'e34'],
     [3, 'e45'],
     [4, 'e51'],
-  ] as const)('the end of chapter %i shows the time of that chapter and what comes next, then the game goes on (AC-46)', async (chapter, event) => {
+  ] as const)('the end of chapter %i shows the time of that chapter, the next day and what comes next, then the game goes on (AC-46, AC-85)', async (chapter, event) => {
     const s: GameState = { ...until(event), scenes: [`end${chapter}` as SceneId], playMs: 200 * 60000, lastChapterMs: 47 * 60000 };
     const { last, onHome } = await start(s);
     expect(screen.getByTestId(`chapter-end-${chapter}`)).toBeTruthy();
     expect(screen.getByText(fr(`chapter.${chapter}.title`))).toBeTruthy();
     expect(screen.getByTestId('chapter-time').props.children).toMatch(/^Temps de jeu\u00a0?: 47 min$/);
     expect(screen.getByText(fr('chapter.toBeContinued'))).toBeTruthy();
+    expect(screen.getByText(fr(`chapter.${chapter}.day`))).toBeTruthy();
     expect(screen.getByText(fr(`chapter.${chapter}.next`))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('chapter-next'));
     expect(onHome).not.toHaveBeenCalled();

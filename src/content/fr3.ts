@@ -10,6 +10,7 @@ export const storyFr3 = typoAll({
 
   // ---- Chapter screens ----
   'chapter.3.title': 'Chapitre 3 : Dans les coulisses du Pognon Palace',
+  'chapter.3.day': 'La nuit même. Demain soir, Pognon présente son projet.',
   'chapter.3.next': "La suite t'attend au lavoir, là où tout a commencé.",
 
   // ---- Places ----
@@ -108,7 +109,7 @@ export const storyFr3 = typoAll({
   'line.whistleFound.a': "Je tamise le bac, passoire après passoire. Tac ! Quelque chose reste au fond.",
   'line.whistleFound.b': "Un sifflet, avec son cordon ! La passoire, elle, est pleine de sable. Je la laisse là, je n'aime pas les pâtes au sable.",
   'name.home.colander': "Passoire",
-  'look.home.colander': "La passoire de la cuisine, qui dépasse du tiroir de la commode. Pourquoi dans la commode ? Mystère.",
+  'look.home.colander': "La passoire du dîner d'hier soir, posée à sécher sur la commode. Le rangement selon Nico.",
   'take.home.colander': "Je prends la passoire. Ce soir, ce sera des pâtes sans égoutter.",
   'name.stadium.caravan': 'Caravane de vente',
   'look.stadium.caravan': "La caravane de vente du Pognon Palace. « Réservez votre machine à sous ! » Personne ne fait la queue.",

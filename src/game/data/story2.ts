@@ -28,6 +28,10 @@ const secondFragment: readonly Fx[] = [
 ];
 
 export const RULES2: readonly Rule[] = [
+  // ---- One day per chapter: the band on the billboard counts the days to Pognon's presentation ----
+  { on: { verb: 'look', on: 'centre.billboard' }, if: { flags: ['e34'] }, do: [say('look.centre.billboard.e34')] },
+  { on: { verb: 'look', on: 'centre.billboard' }, if: { flags: ['e20'] }, do: [say('look.centre.billboard.e20')] },
+
   // ---- The white queen (E21) ----
   { on: { verb: 'look', on: 'lake.duck' }, do: [{ clue: 'nestWhite' }, say('look.lake.duck')] },
   { on: { use: 'seeds', on: 'lake.duck' }, do: [{ drop: 'seeds' }, { set: 'duck_gone' }, { sound: 'water' }, ...says('hero', 'line.duckGone', 2)] },

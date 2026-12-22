@@ -7,6 +7,7 @@ export const storyEn4: Record<keyof typeof storyFr4, string> = {
   // ---- Chapter screens ----
   'chapter.4.title': 'Chapter 4: The chamber of the three guardians',
   'chapter.5.title': "Epilogue: Pognon's last move",
+  'chapter.4.day': 'The next evening, at the village hall.',
   'chapter.4.next': 'One thing is left to do: stop Pognon at the village hall.',
   'end.title': 'The end',
   'end.thanks': 'Thank you for playing! The lake of Bruguières thanks you.',

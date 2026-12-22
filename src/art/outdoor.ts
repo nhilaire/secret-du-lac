@@ -288,7 +288,7 @@ const centreProps: Record<string, Prop> = {
       b.hline(x - 5, x - 3, y - 5, C.white).vline(x - 4, y - 6, y - 4, C.white).set(x + 4, y - 4, C.white);
     }
   },
-  'centre.billboard': (b, r) => {
+  'centre.billboard': (b, r, s) => {
     box(b, r.x, r.y, r.w, r.h, C.wood3);
     const x = r.x + 3;
     const y = r.y + 3;
@@ -314,6 +314,12 @@ const centreProps: Record<string, Prop> = {
     // The ragged edge of the fresh sheet, glue still wet.
     for (let yy = y; yy < y + h; yy++) b.set(x + pw + (rnd(yy, 1, 3) < 0.5 ? 0 : 1), yy, C.white);
     b.vline(x + pw - 1, y, y + h - 1, C.purple3);
+    // The band pasted across overnight: orange two days before the presentation, red the day before.
+    if (on(s, 'e20') || on(s, 'e34')) {
+      const band = on(s, 'e34') ? C.red : C.orange;
+      b.rect(x, y + h - 11, w, 7, band).hline(x, x + w - 1, y + h - 11, light(band, 0.4)).hline(x, x + w - 1, y + h - 5, dark(band, 0.3));
+      for (let xx = x + 4; xx < x + w - 4; xx += 4) b.rect(xx, y + h - 9, 2, 3, C.white);
+    }
     b.frame(x - 1, y - 1, w + 2, h + 2, C.outline);
   },
 };
@@ -878,7 +884,13 @@ const churchProps: Record<string, Prop> = {
     });
     shadow(b, r.x + 10, r.x + 18, r.y + r.h - 1, 2);
   },
-  'church.bench': (b, r) => {
+  'church.bench': (b, r, s) => {
+    // From chapter 2 on: the heap of leaves the town gardener raked this morning, by the wall where he left his rake.
+    if (on(s, 'e20')) {
+      b.ellipse(89, 115, 8, 4, C.wood3).ellipse(88, 114, 6, 3, C.orange).ellipse(91, 113, 3, 2, C.ochre2);
+      for (const [dx, dy] of [[-5, 1], [-2, -1], [2, 0], [5, 2], [0, 2], [-7, 3], [7, 3]] as const) b.set(89 + dx, 114 + dy, dy % 2 === 0 ? C.red : C.ochre2);
+      b.set(80, 118, C.orange).set(97, 119, C.ochre2);
+    }
     stamp(b, r, (p) => {
       p.rect(0, 5, r.w, 5, C.stone5).hline(0, r.w - 1, 5, C.white).hline(0, r.w - 1, 9, C.stone3);
       for (const x of [4, r.w - 11]) p.rect(x, 10, 7, r.h - 11, C.stone4).vline(x + 6, 10, r.h - 2, C.stone2);

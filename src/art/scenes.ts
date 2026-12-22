@@ -23,8 +23,9 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   // The glint under the wardrobe (E03), the chest open (E04).
   home: ['e03', 'e04'],
   // The key glinting at the bottom of the fountain, until it is fished out (E17); from chapter 2 on (E20), the
-  // businessman's stand is gone and the caretaker's crate stands by the fountain.
-  centre: ['e17', 'e20'],
+  // businessman's stand is gone and the caretaker's crate stands by the fountain; the band pasted on the billboard
+  // counts the days to Pognon's presentation (orange from E20, red from E34).
+  centre: ['e17', 'e20', 'e34'],
   // The oven lit, the chouquette tray filled (E06).
   bakery: ['e06'],
   // The "on a break" card on the desk, the archives door open (E07).
@@ -41,7 +42,8 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   // The notice board scrubbed: the old drawing (E16).
   school: ['e16'],
   // The belfry door open, once the old key has turned in it.
-  church: ['belfry_open'],
+  // From chapter 2 on (E20), the heap of leaves raked in the morning.
+  church: ['belfry_open', 'e20'],
   // The pigeon gone, the stone slid aside (E18).
   belfry: ['pigeon_gone', 'e18'],
   // The kiosk shutter up (E29).

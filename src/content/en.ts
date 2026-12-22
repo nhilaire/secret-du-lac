@@ -45,7 +45,7 @@ export const storyEn1: Record<keyof typeof storyFr1, string> = {
 
   // ---- Intro and cutscenes ----
   'cut01.1': 'Bruguières. A quiet little town with its lake, its ducks and its games of pétanque.',
-  'cut01.2': 'This morning, an announcement caused quite a stir: a certain Monsieur Pognon wants to buy the leisure park and build the "Pognon Palace" on it.',
+  'cut01.2': 'This morning, an announcement caused quite a stir: a certain Monsieur Pognon wants to buy the leisure park and build the "Pognon Palace" on it. He will present his project in three days, at the village hall.',
   'cut01.3': "That same evening, at Nico's, a noise at the door…",
   'cut01.4': 'Someone has left something.',
   'cut02.1': 'Ladies and gentlemen, I am offering you an exceptional future!',

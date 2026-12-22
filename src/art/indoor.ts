@@ -517,6 +517,8 @@ const archivesProps: Record<string, Prop> = {
     b.frame(x - 1, y - 1, 14, 12, C.outline);
     for (let i = 0; i < 10; i += 2) b.set(x + 12, y + i, C.sepia1);
     b.rect(x + 5, y - 1, 2, 2, C.red);
+    // Archibald's note pinned beside it: found last night while tidying up.
+    b.rect(x, y + 12, 9, 6, C.white).hline(x + 1, x + 7, y + 14, C.ink).hline(x + 1, x + 5, y + 16, C.ink).frame(x - 1, y + 11, 11, 8, C.outline);
   },
   'archives.photos': (b, r) => {
     // Old photos of the lake: families, picnics, ducks. Not a single casino.

@@ -10,6 +10,7 @@ export const storyEn3: Record<keyof typeof storyFr3, string> = {
 
   // ---- Chapter screens ----
   'chapter.3.title': 'Chapter 3: Behind the scenes of the Pognon Palace',
+  'chapter.3.day': 'That same night. Tomorrow evening, Pognon presents his project.',
   'chapter.3.next': 'The story goes on at the lavoir, where it all began.',
 
   // ---- Places ----
@@ -108,7 +109,7 @@ export const storyEn3: Record<keyof typeof storyFr3, string> = {
   'line.whistleFound.a': "I sift the sandpit, colander after colander. Clack! Something stays at the bottom.",
   'line.whistleFound.b': "A whistle, with its cord! The colander is full of sand. I leave it there: I do not like sandy pasta.",
   'name.home.colander': "Colander",
-  'look.home.colander': 'The kitchen colander, sticking out of the drawer of the chest of drawers. Why in there? A mystery.',
+  'look.home.colander': "Last night's colander, left to dry on the chest of drawers. Tidying, Nico style.",
   'take.home.colander': "I take the colander. Tonight it will be pasta without draining.",
   'name.stadium.caravan': 'Sales caravan',
   'look.stadium.caravan': 'The sales caravan of the Pognon Palace. "Book your slot machine!" Nobody is queueing.',

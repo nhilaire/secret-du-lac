@@ -626,7 +626,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
           heading={endingChapter === 5 ? s('end.title') : t.chapter.done}
           title={s(`chapter.${endingChapter}.title`)}
           time={endingChapter === 5 ? t.end.total(time.h, time.min) : t.chapter.time(time.h, time.min)}
-          notes={endingChapter === 5 ? [s('end.thanks')] : [s('chapter.toBeContinued'), s(`chapter.${endingChapter}.next`)]}
+          notes={endingChapter === 5 ? [s('end.thanks')] : [s('chapter.toBeContinued'), s(`chapter.${endingChapter}.day`), s(`chapter.${endingChapter}.next`)]}
           button={endingChapter === 5 ? t.end.next : t.chapter.next}
           width={width}
           height={height}

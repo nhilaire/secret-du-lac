@@ -6,7 +6,8 @@ Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
 Last updated: 2026-12-22 (amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
-2 and 3 come from places already visited, AC-84)
+2 and 3 come from places already visited, AC-84; then, during the replay of 2026-12-22: one day per chapter with a
+countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85)
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
 > (`factory-app.json` "languages"; French is the reference).
@@ -81,8 +82,9 @@ touched piece may go, and Gérard explains what a checkmate is. Text is drawn by
 - **Notebook** (overlay): objectives and clues.
 - **Pause** (overlay): « Reprendre », « Paramètres », « Quitter vers l'accueil ».
 - **Chapter end** (after E20, E34, E45 and E51): chapter title, the play time of that chapter alone (since the
-  previous chapter end, or since the start for chapter 1) and the « À suivre » card that names where the story
-  goes on. After E55 the same screen is the **end of the game**: « Fin », the total play time since the start
+  previous chapter end, or since the start for chapter 1), the « À suivre » card, the line of the next day
+  (`chapter.N.day`, one day per chapter, counting down to Pognon's presentation at the village hall) and the line
+  that names where the story goes on. After E55 the same screen is the **end of the game**: « Fin », the total play time since the start
   of the game and a thank-you line. This screen replaces the usual "game over" screen: the game has no failure. After the
   end, « Continuer » returns to the town, every place open.
 - **Settings**: language (Automatique / Français / English), sound on or off, anonymous statistics on or off,
@@ -345,7 +347,7 @@ Other rules:
 
 | Id | When | Content |
 |---|---|---|
-| CUT01 | new game | 4 cards: the quiet town; the announcement of the Pognon Palace; the evening, a noise at Nico's door; « Quelqu'un a déposé quelque chose… » |
+| CUT01 | new game | 4 cards: the quiet town; the announcement of the Pognon Palace, presented in three days at the village hall; the evening, a noise at Nico's door; « Quelqu'un a déposé quelque chose… » |
 | CUT02 | first entry in `centre` | Pognon's speech in front of his billboard, ending with his motto; Bernard nearly falls from the crate |
 | CUT03 | E10 | In front of the town hall, Pognon sees Nico leave with the plan and tells Bernard to follow « discrètement »; Bernard asks whether discretion counts as overtime |
 | CUT04 | E20 | Pognon, hidden behind a shelf: « Un sceau ? En or, j'espère ! »; a silhouette (Zoé) watches the scene from outside. End screen of chapter 1 |
@@ -916,6 +918,15 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   stone (`lavoir`), the rake (`church`), the ribbon (`mairie`), a piece of the old photo (`archives`), the pole
   and the ball (`school`), the colander (`home`) and the fuse (`music`) come from places of chapter 1, none of
   them is in the place where it is used, and none is shown or given before its chapter.
+- AC-85 [unit] One day per chapter: chapter 1 is the first day, chapter 2 « le lendemain matin », chapter 3 « le
+  surlendemain », chapter 4 the night that follows, the epilogue the next evening. CUT01 says Pognon presents his
+  project in three days at the village hall; each chapter end (1 to 4) shows its day line (`chapter.N.day`) with
+  the days left, in both languages. The billboard of `centre` counts the days: its look line and picture change at
+  E20 (orange band, « dans deux jours ») and at E34 (red band, « demain soir »). Each object that appears with its
+  chapter has a look line that says why it is there now: the rake (leaves raked this morning, a heap of leaves by
+  the church from E20 on), the ribbon (brought back last night from the park), the photo piece (Archibald's note,
+  found last night), the flat stone (the lavoir drained, the stone came loose last night), the colander (left to
+  dry since last night's dinner).
 
 About, content, quality
 
@@ -982,6 +993,10 @@ the dreadful handwriting of the clerk who copied the archives).
 | chapter.2.next | La suite t'attend au complexe sportif. | The story goes on at the sports complex. |
 | chapter.3.next | La suite t'attend au lavoir, là où tout a commencé. | The story goes on at the lavoir, where it all began. |
 | chapter.4.next | Il reste une chose à faire : arrêter Pognon à la salle des fêtes. | One thing is left to do: stop Pognon at the village hall. |
+| chapter.1.day | Le lendemain matin. Pognon présente son projet dans deux jours, à la salle des fêtes. | The next morning. Pognon presents his project in two days, at the village hall. |
+| chapter.2.day | Le surlendemain. Plus qu'une journée avant la présentation de Pognon. | The day after. One day left before Pognon presents his project. |
+| chapter.3.day | La nuit même. Demain soir, Pognon présente son projet. | That same night. Tomorrow evening, Pognon presents his project. |
+| chapter.4.day | Le lendemain soir, à la salle des fêtes. | The next evening, at the village hall. |
 | chapter.2.title | Chapitre 2 : Le secret du lac | Chapter 2: The secret of the lake |
 | chapter.3.title | Chapitre 3 : Dans les coulisses du Pognon Palace | Chapter 3: Behind the scenes of the Pognon Palace |
 | chapter.4.title | Chapitre 4 : La chambre des trois gardiens | Chapter 4: The chamber of the three guardians |

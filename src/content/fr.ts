@@ -45,7 +45,7 @@ export const storyFr1 = typoAll({
 
   // ---- Intro and cutscenes ----
   'cut01.1': 'Bruguières. Une petite ville tranquille, son lac, ses canards, ses parties de pétanque.',
-  'cut01.2': 'Ce matin, une annonce a fait beaucoup de bruit : un certain Monsieur Pognon veut racheter la base de loisirs pour y construire le « Pognon Palace ».',
+  'cut01.2': 'Ce matin, une annonce a fait beaucoup de bruit : un certain Monsieur Pognon veut racheter la base de loisirs pour y construire le « Pognon Palace ». Il présentera son projet dans trois jours, à la salle des fêtes.',
   'cut01.3': 'Le soir même, chez Nico, un bruit devant la porte…',
   'cut01.4': "Quelqu'un a déposé quelque chose.",
   'cut02.1': "Mesdames et messieurs, je vous offre un avenir exceptionnel !",

@@ -6,6 +6,7 @@ export const storyFr4 = typoAll({
   // ---- Chapter screens ----
   'chapter.4.title': 'Chapitre 4 : La chambre des trois gardiens',
   'chapter.5.title': 'Épilogue : Le dernier coup de Pognon',
+  'chapter.4.day': 'Le lendemain soir, à la salle des fêtes.',
   'chapter.4.next': 'Il reste une chose à faire : arrêter Pognon à la salle des fêtes.',
   'end.title': 'Fin',
   'end.thanks': "Merci d'avoir joué ! Le lac de Bruguières te dit merci.",
