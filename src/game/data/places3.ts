@@ -22,7 +22,6 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   thing('stadium', 'mic', 146, 76, 22, 34, 156, 128, USE),
   person('stadium', 'gazon', 176, 68, 166, 132),
   thing('stadium', 'sandpit', 104, 126, 60, 22, 134, 124, USE),
-  thing('stadium', 'sandRake', 184, 122, 22, 26, 196, 136, take('sandRake')),
   thing('stadium', 'caravan', 214, 44, 72, 60, 250, 126),
   person('stadium', 'bernard', 222, 62, 234, 126),
   thing('stadium', 'megaphone', 258, 106, 22, 22, 268, 134, take('megaphone')),
@@ -33,7 +32,7 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   thing('gym', 'elecCabinet', 46, 54, 26, 40, 58, 128, USE),
   person('gym', 'sifflet', 80, 66, 72, 134),
   thing('gym', 'whiteboard', 112, 36, 40, 30, 132, 128),
-  thing('gym', 'balls', 112, 92, 36, 26, 130, 132, take('ball', { keep: true })),
+  thing('gym', 'balls', 112, 92, 36, 26, 130, 132),
   thing('gym', 'hoop', 168, 14, 44, 40, 190, 128),
   thing('gym', 'markTriangle', 158, 126, 24, 22, 170, 138, USE),
   thing('gym', 'markSquare', 192, 126, 24, 22, 204, 138, USE),
@@ -72,4 +71,7 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   thing('backroom', 'model', 112, 70, 70, 46, 146, 132, USE),
   thing('backroom', 'briefcase', 194, 92, 36, 24, 212, 134, USE),
   thing('backroom', 'mirror', 244, 34, 36, 60, 262, 128, USE),
+
+  // What chapter 3 needs from the town of chapter 1: the colander of Nico's kitchen.
+  thing('home', 'colander', 258, 92, 22, 22, 266, 130, take('colander', { if: { flags: ['e34'] } })),
 ];

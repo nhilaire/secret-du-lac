@@ -265,14 +265,6 @@ const stadiumProps: Record<string, Prop> = {
     b.hline(r.x + 6, r.x + r.w - 7, y0 - 1, C.wood5).hline(r.x + 5, r.x + r.w - 6, y0 - 2, C.outline);
     b.hline(r.x + 1, r.x + r.w - 2, y1 + 1, C.wood5).hline(r.x + 1, r.x + r.w - 2, y1 + 2, C.wood3).hline(r.x, r.x + r.w - 1, y1 + 3, C.outline);
   },
-  'stadium.sandRake': (b, r) => {
-    stamp(b, r, (p) => {
-      p.line(17, 1, 9, 19, C.wood5).line(18, 1, 10, 19, C.wood3);
-      p.rect(1, 19, 19, 3, C.wood4).hline(1, 19, 19, C.wood6);
-      for (let x = 2; x < 20; x += 3) p.vline(x, 22, 24, C.wood3);
-    });
-    shadow(b, r.x + 2, r.x + 20, r.y + r.h - 1, 1);
-  },
   'stadium.caravan': (b, r) => {
     stamp(b, r, (p) => {
       // Purple body, a golden stripe, a giant coin on the roof.

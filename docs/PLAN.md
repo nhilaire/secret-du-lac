@@ -58,6 +58,9 @@ Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-
 - [x] T-34 Sound effects of chapters 2 to 4 (chess piece, shutter, whistle, ball, valve, hall) (AC-52) - proof: unit
 - [x] T-35 Maestro walkthrough generated from the scripted solution up to the end of the game, twelve pins after the end (AC-35, AC-46) - proof: e2e
 - [x] T-36 Phone test of chapters 2 to 4 and the epilogue by the user, prepared for /release-apk (AC-83) - proof: device
+- [x] T-37 Chapter 2 objects from the town of chapter 1: seeds from the baker, flat stone at the lavoir, rake at the church, ribbon at the town hall, photo piece at the archives; new clues and dialogue topics (AC-61, AC-62, AC-64, AC-65, AC-84) - proof: unit
+- [x] T-38 Chapter 3 objects away from their use: colander at Nico's, ball from M. Balai, fuse from M. Bémol (AC-68, AC-69, AC-84) - proof: unit
+- [ ] T-39 Phone test of the reworked chapters 2 and 3 by the user (AC-83) - proof: device
 
 ## Notes
 

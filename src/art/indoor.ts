@@ -174,6 +174,15 @@ const homeProps: Record<string, Prop> = {
     b.line(x + 1, y + 6, x + 5, y + 1, C.purple3);
     b.rect(r.x + 12, r.y + r.h - 4, 8, 2, C.iron1).rect(r.x + 8, r.y + r.h - 2, 16, 2, C.iron0).set(r.x + r.w - 4, r.y + r.h - 6, C.green4);
   },
+  'home.colander': (b, r) => {
+    // A metal colander on the chest of drawers, upside down: a dome full of holes.
+    const x = r.x + 4;
+    const y = r.y + 10;
+    b.rect(x, y + 6, 14, 3, C.iron3).hline(x - 1, x + 14, y + 9, C.iron2);
+    b.ellipse(x + 7, y + 6, 7, 5, C.chrome).rect(x, y + 6, 15, 3, C.chrome).hline(x + 2, x + 12, y + 2, C.white);
+    for (const [dx, dy] of [[4, 3], [7, 2], [10, 3], [3, 6], [6, 5], [9, 5], [12, 6], [5, 8], [9, 8]] as const) b.set(x + dx, y + dy, C.iron0);
+    b.frame(x - 1, y, 17, 11, C.outline);
+  },
   'home.magnet': (b, r) => {
     // A souvenir of Bruguières on the fridge door: a tiny postcard of the lake in a red frame.
     const x = r.x + 6;
@@ -427,6 +436,15 @@ const mairieProps: Record<string, Prop> = {
     }
     shadow(b, r.x + 2, r.x + r.w, r.y + r.h, 2);
   },
+  'mairie.ribbon': (b, r) => {
+    // A roll of red and white striped ribbon on a hook, left over from Pognon's ribbon cutting.
+    const x = r.x + 6;
+    const y = r.y + 4;
+    b.vline(x + 5, y - 2, y + 1, C.iron2);
+    b.ellipse(x + 5, y + 6, 5, 5, C.red).ellipse(x + 5, y + 6, 2, 2, C.wood2);
+    for (const [dx, dy] of [[2, 3], [8, 3], [1, 7], [9, 8], [5, 10]] as const) b.set(x + dx, y + dy, C.white);
+    for (let i = 0; i < 7; i++) b.set(x + 9 + (i % 2), y + 9 + i, i % 2 === 0 ? C.red : C.white);
+  },
   'mairie.board': (b, r) => {
     corkBoard(b, r.x, r.y, r.w, r.h);
     // The official notice: nothing is decided yet. Someone added a word in blue pen.
@@ -491,6 +509,15 @@ const archives: Backdrop = (b) => {
 
 const archivesProps: Record<string, Prop> = {
   'archives.door': (b, r) => sideDoor(b, r, FLOOR.archives as number, { color: C.wood2, frame: C.stone4 }),
+  'archives.tornPhoto': (b, r) => {
+    // A torn piece of an old photo pinned under the others: the corner of a stone table and a chessboard.
+    const x = r.x + 5;
+    const y = r.y + 5;
+    b.rect(x, y, 12, 10, C.sepia3).rect(x + 1, y + 4, 7, 5, C.sepia2).hline(x + 2, x + 7, y + 7, C.sepia0).rect(x + 3, y + 5, 2, 2, C.sepia1);
+    b.frame(x - 1, y - 1, 14, 12, C.outline);
+    for (let i = 0; i < 10; i += 2) b.set(x + 12, y + i, C.sepia1);
+    b.rect(x + 5, y - 1, 2, 2, C.red);
+  },
   'archives.photos': (b, r) => {
     // Old photos of the lake: families, picnics, ducks. Not a single casino.
     const frames: [number, number, number, number][] = [

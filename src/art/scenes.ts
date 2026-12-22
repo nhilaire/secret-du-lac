@@ -77,13 +77,16 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   hall: [],
 };
 
-// The `taken.*` flags that change a scene: one per takeable hotspot of the place.
-const takenFlags = (place: PlaceId): string[] => HOTSPOTS.filter((h) => h.place === place && h.take).map((h) => `taken.${h.id}`);
+// The `taken.*` flags that change a scene: one per takeable hotspot of the place. A thing shown only from some point of
+// the story and gone once taken counts through its `show.*` part of the key instead (taken, it looks as before it came).
+const takenFlags = (place: PlaceId): string[] => HOTSPOTS.filter((h) => h.place === place && h.take && !(h.if && !h.keep)).map((h) => `taken.${h.id}`);
 
 // Cache key of the painted scene: equal keys mean identical images.
 export function sceneKey(s: GameState): string {
   const flags = [...VISUAL_FLAGS[s.place], ...takenFlags(s.place)].filter((f) => on(s, f));
-  return [s.place, ...flags].join('|');
+  // A takeable thing that appears later in the story (chapter 2 or 3 objects in the town of chapter 1) while it is shown.
+  const later = visibleHotspots(s).filter((h) => h.take && h.if && !on(s, `taken.${h.id}`)).map((h) => `show.${h.id}`);
+  return [s.place, ...flags, ...later].join('|');
 }
 
 export function paintScene(s: GameState): PixelBuffer {

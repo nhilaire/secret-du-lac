@@ -14,11 +14,11 @@ export const PLACES2: readonly Place[] = [
 export const HOTSPOTS2: readonly Hotspot[] = [
   // Entrée du parc de loisirs
   thing('park', 'gate', 8, 40, 34, 76, 30, 128, USE),
-  thing('park', 'mapBoard', 52, 52, 40, 40, 72, 128, take('piece1', { keep: true })),
+  thing('park', 'mapBoard', 52, 52, 40, 40, 72, 128),
   thing('park', 'kiosk', 96, 28, 44, 38, 120, 126, USE),
   person('park', 'loulou', 104, 68, 94, 134),
   exit('park', 'pathLake', 'lake', 146, 56, 36, 60, 164, 124),
-  thing('park', 'stakes', 190, 92, 26, 26, 202, 132, take('ribbon', { keep: true })),
+  thing('park', 'stakes', 190, 92, 26, 26, 202, 132),
   thing('park', 'van', 224, 58, 54, 46, 250, 128, USE),
   thing('park', 'table', 224, 112, 36, 22, 242, 140),
   thing('park', 'stick', 262, 110, 22, 22, 272, 140, take('iceStick')),
@@ -27,7 +27,7 @@ export const HOTSPOTS2: readonly Hotspot[] = [
   // La table d'échecs
   exit('chess', 'path', 'park', 8, 56, 28, 62, 26, 128),
   thing('chess', 'bush', 44, 78, 40, 40, 64, 130, USE),
-  thing('chess', 'bench', 92, 96, 40, 24, 112, 134, take('seeds', { keep: true })),
+  thing('chess', 'bench', 92, 96, 40, 24, 112, 134),
   thing('chess', 'table', 146, 84, 56, 36, 174, 134, USE),
   person('chess', 'gerard', 210, 68, 200, 134),
   thing('chess', 'thermos', 240, 98, 22, 22, 250, 134, { if: { not: ['got_thermos'] } }),
@@ -59,7 +59,12 @@ export const HOTSPOTS2: readonly Hotspot[] = [
   thing('bellevue', 'lamp', 74, 10, 26, 104, 88, 130, USE),
   thing('bellevue', 'lime', 112, 14, 60, 80, 140, 128, take('limeBlossom', { keep: true })),
   thing('bellevue', 'hut', 190, 44, 36, 36, 208, 128, USE),
-  thing('bellevue', 'rake', 236, 66, 22, 50, 246, 130, take('rake')),
   thing('bellevue', 'view', 268, 30, 44, 40, 290, 128),
   thing('bellevue', 'glove', 270, 116, 22, 22, 280, 138, take('glove')),
+
+  // What chapter 2 needs from the town of chapter 1 (PRD: the objects of chapter 2 come from places already visited).
+  thing('church', 'rake', 96, 66, 22, 50, 106, 130, take('rake', { if: { flags: ['e20'] } })),
+  thing('mairie', 'ribbon', 234, 80, 22, 22, 244, 132, take('ribbon', { if: { flags: ['e20'] } })),
+  thing('archives', 'tornPhoto', 58, 72, 22, 22, 68, 130, take('piece1', { if: { flags: ['e20'] } })),
+  thing('lavoir', 'slate', 154, 122, 22, 22, 164, 136, take('pebble', { if: { flags: ['e20'] } })),
 ];

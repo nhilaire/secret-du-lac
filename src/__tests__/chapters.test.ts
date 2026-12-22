@@ -1,7 +1,7 @@
 // Chapters 2 to 4 and the epilogue (AC-58, AC-61 to AC-77): each event fires with its needs, and only with them.
 import { isMate, legalMoves, play as playMove } from '../game/chess';
-import { apply, chessCheat, chessPlacing, chessPosition, chessProblem, currentChapter, findRule, goalsOf, hasFlag, hasItem, isFinished, isVisible, newGame, newPuzzles, topicsOf, visibleHotspots } from '../game/core';
-import { HOTSPOTS, hotspotOf } from '../game/data/places';
+import { apply, chessCheat, chessPlacing, chessPosition, chessProblem, currentChapter, findRule, goalsOf, hasFlag, hasItem, isFinished, isVisible, newGame, newPuzzles, topicsOf, verbsOf, visibleHotspots } from '../game/core';
+import { HOTSPOTS, hotspotOf, PLACES1 } from '../game/data/places';
 import { BELTS, DECOYS, DECOYS1, RULES, STONE } from '../game/data/story';
 import { SIGNATURES_NEEDED, SIGNERS, signatureFlag } from '../game/data/story4';
 import { deserialize, serialize } from '../game/save';
@@ -35,6 +35,7 @@ const travel = (place: PlaceId): Action => ({ type: 'travel', place });
 const exit = (hotspot: string): Action => ({ type: 'exit', hotspot });
 const move = (from: string, to: string): Action => ({ type: 'chessMove', from, to });
 const seen = (s: GameState, id: string) => visibleHotspots(s).some((h) => h.id === id);
+const verbsOfIds = (s: GameState, id: string) => verbsOf(s, hotspotOf(id) as Hotspot);
 const topics = (s: GameState, who: CharacterId) => topicsOf(s, who).map((t) => t.id);
 const claims = (s: GameState) => topics(s, 'pognon').filter((t) => t.startsWith('claim'));
 // The answer is the given lines, and neither the flags nor the inventory change.
@@ -84,10 +85,15 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     let s = at(until('e20'), 'lake');
     expect([seen(s, 'lake.duck'), seen(s, 'lake.nest')]).toEqual([true, false]);
     expect(apply(s, verb('take', 'lake.nest')).state).toBe(s);
-    s = apply(at(s, 'chess'), verb('take', 'chess.bench')).state;
-    expect(hasItem(s, 'seeds')).toBe(true);
+    // The seeds are no longer on Gérard's bench: he says the baker keeps them for him, and the baker gives a bag once.
+    expect(verbsOfIds(at(s, 'chess'), 'chess.bench')).toEqual(['look']);
+    expect(topics(s, 'gerard')).toContain('birds');
+    expect(apply(at(s, 'chess'), ask('gerard', 'birds')).state.clues).toContain('seedsBirds');
+    expect(topics(s, 'baker')).toContain('seeds');
+    s = apply(at(s, 'bakery'), ask('baker', 'seeds')).state;
+    expect([hasItem(s, 'seeds'), topics(s, 'baker').includes('seeds')]).toEqual([true, false]);
     // Without the queen Gérard does not play.
-    refused(s, verb('use', 'chess.table'), 'line.chessNoQueen');
+    refused(at(s, 'chess'), verb('use', 'chess.table'), 'line.chessNoQueen');
     expect(chessProblem(s)).toBe(0);
     s = apply(at(s, 'lake'), give('seeds', 'lake.duck')).state;
     expect([hasItem(s, 'seeds'), seen(s, 'lake.duck'), seen(s, 'lake.nest')]).toEqual([false, false, true]);
@@ -154,17 +160,17 @@ describe('chapter 2: the lake (AC-62, AC-64)', () => {
     let s = at(until('e20'), 'lake');
     expect(apply(s, verb('talk', 'lake.niveau')).out.some((o) => o.t === 'dialogue')).toBe(true);
     refused(s, verb('take', 'lake.case'), 'line.caseNo');
-    s = apply(s, verb('take', 'lake.pebbles')).state;
-    expect(hasItem(s, 'pebble')).toBe(true);
-    refused(s, verb('take', 'lake.pebbles'), 'line.pebbleEnough');
+    // The pebbles of the shore are round: the flat stone is at the lavoir, from chapter 2 on.
+    refused(s, verb('take', 'lake.pebbles'), 'line.pebbleRound');
+    expect(apply(s, verb('take', 'lake.pebbles')).state.clues).toContain('flatStone');
+    expect(seen(at(until('e19'), 'lavoir'), 'lavoir.slate')).toBe(false);
+    s = at(apply(at(s, 'lavoir'), verb('take', 'lavoir.slate')).state, 'lake');
+    expect([hasItem(s, 'pebble'), seen(at(s, 'lavoir'), 'lavoir.slate')]).toEqual([true, false]);
     s = apply(s, give('pebble', 'lake.tripod')).state;
     expect([hasFlag(s, 'e24'), hasItem(s, 'pebble'), seen(s, 'lake.niveau')]).toEqual([true, false, false]);
     expect(apply(s, verb('talk', 'lake.niveau')).state).toBe(s);
     s = apply(s, verb('take', 'lake.case')).state;
     expect([hasItem(s, 'report'), seen(s, 'lake.niveau')]).toEqual([true, true]);
-    // A second pebble: he does not fall for it twice.
-    const again = apply(s, verb('take', 'lake.pebbles')).state;
-    refused(again, give('pebble', 'lake.tripod'), 'line.pebbleAgain');
     refused(s, give('report', 'lake.niveau'), 'line.reportNiveau');
     const r = apply(s, give('report', 'lake.zoe'));
     expect([hasFlag(r.state, 'e25'), hasItem(r.state, 'camera'), hasItem(r.state, 'report')]).toEqual([true, true, false]);
@@ -175,8 +181,12 @@ describe('chapter 2: the lake (AC-62, AC-64)', () => {
     expect(topics(s, 'balai')).toContain('pole');
     s = apply(s, ask('balai', 'pole')).state;
     expect([hasItem(s, 'pole'), topics(s, 'balai').includes('pole')]).toEqual([true, false]);
-    s = apply(at(s, 'park'), verb('take', 'park.stakes')).state;
-    s = apply(at(s, 'bellevue'), verb('take', 'bellevue.rake')).state;
+    // The ribbon and the rake are in the town of chapter 1: the roll of ribbon at the town hall, the rake at the church.
+    expect(verbsOfIds(at(s, 'park'), 'park.stakes')).toEqual(['look']);
+    expect(apply(at(s, 'park'), verb('look', 'park.stakes')).state.clues).toContain('ribbonMairie');
+    expect([seen(at(until('e19'), 'mairie'), 'mairie.ribbon'), seen(at(until('e19'), 'church'), 'church.rake')]).toEqual([false, false]);
+    s = apply(at(s, 'mairie'), verb('take', 'mairie.ribbon')).state;
+    s = at(apply(at(s, 'church'), verb('take', 'church.rake')).state, 'bellevue');
     expect(s.inventory).toEqual(expect.arrayContaining(['pole', 'ribbon', 'rake']));
     refused(s, give('rake', 'bellevue.lamp'), 'line.rakeShort');
     refused(s, give('pole', 'bellevue.lamp'), 'line.poleNoHook');
@@ -223,12 +233,17 @@ describe('chapter 2: the lake (AC-62, AC-64)', () => {
 
 describe('chapter 2: the old photo, the board and the island (AC-65, AC-66)', () => {
   it('E31: the piece of the hut needs a rake, the three pieces make the photo in any order', () => {
-    const base = apply(at(chapter2('queen', 'niveau', 'cheat'), 'park'), verb('take', 'park.mapBoard')).state;
+    // The piece of the map board was torn off: its corner sends to the archives, where it is pinned from chapter 2 on.
+    const before = at(chapter2('queen', 'niveau', 'cheat'), 'park');
+    expect(verbsOfIds(before, 'park.mapBoard')).toEqual(['look']);
+    expect(apply(before, verb('look', 'park.mapBoard')).state.clues).toContain('photoArchives');
+    expect(seen(at(until('e19'), 'archives'), 'archives.tornPhoto')).toBe(false);
+    const base = apply(at(before, 'archives'), verb('take', 'archives.tornPhoto')).state;
     expect(base.inventory).toEqual(expect.arrayContaining(['piece1', 'piece3']));
     const hut = (s: GameState, tool: ItemId) => apply(at(s, 'bellevue'), give(tool, 'bellevue.hut'));
     const withPole = apply(at(base, 'school'), ask('balai', 'pole')).state;
     refused(at(withPole, 'bellevue'), give('pole', 'bellevue.hut'), 'line.poleSlips');
-    const withRake = apply(at(apply(at(withPole, 'park'), verb('take', 'park.stakes')).state, 'bellevue'), verb('take', 'bellevue.rake')).state;
+    const withRake = run(withPole, [travel('centre'), exit('centre.mairieDoor'), verb('take', 'mairie.ribbon'), travel('church'), verb('take', 'church.rake'), travel('bellevue')]);
     const tools: [GameState, ItemId][] = [
       [withRake, 'rake'],
       [apply(withRake, combine('rake', 'ribbon')).state, 'rakeRibbon'],
@@ -319,6 +334,39 @@ describe('chapter 2: the old photo, the board and the island (AC-65, AC-66)', ()
   });
 });
 
+describe('the town of chapter 1 in chapters 2 and 3 (AC-84)', () => {
+  // Each object: where it comes from (a thing to take or a character's topic), where it is used, the event before its chapter.
+  const FROM: readonly { item: ItemId; take?: string; topic?: [CharacterId, string]; usedIn: PlaceId; before: EventId }[] = [
+    { item: 'seeds', topic: ['baker', 'seeds'], usedIn: 'lake', before: 'e19' },
+    { item: 'pebble', take: 'lavoir.slate', usedIn: 'lake', before: 'e19' },
+    { item: 'rake', take: 'church.rake', usedIn: 'bellevue', before: 'e19' },
+    { item: 'ribbon', take: 'mairie.ribbon', usedIn: 'bellevue', before: 'e19' },
+    { item: 'piece1', take: 'archives.tornPhoto', usedIn: 'bellevue', before: 'e19' },
+    { item: 'pole', topic: ['balai', 'pole'], usedIn: 'bellevue', before: 'e19' },
+    { item: 'colander', take: 'home.colander', usedIn: 'stadium', before: 'e33' },
+    { item: 'ball', topic: ['balai', 'ball'], usedIn: 'gym', before: 'e33' },
+    { item: 'fuse', topic: ['bemol', 'fuse'], usedIn: 'stadium', before: 'e33' },
+  ];
+  const chapter1 = new Set<PlaceId>(PLACES1.map((p) => p.id));
+  const whoIn = (who: CharacterId): PlaceId => (HOTSPOTS.find((h) => h.who === who && chapter1.has(h.place)) as Hotspot).place;
+  for (const o of FROM) {
+    it(`${o.item}: from a place of chapter 1, not where it is used, not before its chapter`, () => {
+      const from = o.take ? (hotspotOf(o.take) as Hotspot).place : whoIn((o.topic as [CharacterId, string])[0]);
+      expect([o.item, chapter1.has(from), from === o.usedIn]).toEqual([o.item, true, false]);
+      const early = until(o.before);
+      if (o.take) {
+        expect((hotspotOf(o.take) as Hotspot).take).toBe(o.item);
+        expect(seen(at(early, from), o.take)).toBe(false);
+      } else {
+        const [who, topic] = o.topic as [CharacterId, string];
+        expect(topics(early, who)).not.toContain(topic);
+      }
+      // No other hotspot gives it.
+      expect(HOTSPOTS.filter((h) => h.take === o.item).map((h) => h.id)).toEqual(o.take ? [o.take] : []);
+    });
+  }
+});
+
 describe('chapter 3 (AC-67 to AC-72)', () => {
   it('E35: empty thermos, hot water and lime blossom make the tea; anything less is refused', () => {
     let s = at(until('e34'), 'stadium');
@@ -344,20 +392,33 @@ describe('chapter 3 (AC-67 to AC-72)', () => {
     let s = at(until('e34'), 'stadium');
     refused(s, verb('use', 'stadium.mic'), 'line.noPower');
     expect(apply(s, verb('look', 'stadium.scoreboard')).state.clues).not.toContain('score70');
-    s = run(s, [verb('take', 'stadium.sandRake'), give('sandRake', 'stadium.sandpit')]);
-    expect([hasItem(s, 'whistle'), hasItem(s, 'sandRake')]).toEqual([true, false]);
+    // The sand is sifted with the colander of Nico's kitchen, there from chapter 3 on.
+    expect(seen(at(until('e33'), 'home'), 'home.colander')).toBe(false);
+    s = apply(at(s, 'home'), verb('take', 'home.colander')).state;
+    s = apply(at(s, 'stadium'), give('colander', 'stadium.sandpit')).state;
+    expect([hasItem(s, 'whistle'), hasItem(s, 'colander')]).toEqual([true, false]);
     refused(at(s, 'gym'), verb('use', 'gym.elecCabinet'), 'line.elecLocked');
     s = apply(at(s, 'gym'), give('whistle', 'gym.sifflet')).state;
     expect([hasFlag(s, 'e36'), hasItem(s, 'elecKey'), hasItem(s, 'whistle')]).toEqual([true, true, false]);
+    // The cabinet is empty: the note sends to Monsieur Bémol, who gives a fuse once.
+    expect(topics(s, 'bemol')).not.toContain('fuse');
     s = apply(s, give('elecKey', 'gym.elecCabinet')).state;
-    expect([hasItem(s, 'fuse'), hasItem(s, 'elecKey')]).toEqual([true, false]);
+    expect([hasItem(s, 'fuse'), hasItem(s, 'elecKey'), s.clues.includes('fusesBemol')]).toEqual([false, false, true]);
+    s = apply(at(s, 'music'), ask('bemol', 'fuse')).state;
+    expect([hasItem(s, 'fuse'), topics(s, 'bemol').includes('fuse')]).toEqual([true, false]);
     s = apply(at(s, 'stadium'), give('fuse', 'stadium.box')).state;
     expect([hasFlag(s, 'e37'), hasItem(s, 'minuteHand'), hasItem(s, 'fuse')]).toEqual([true, true, false]);
     expect(s.clues).toContain('score70');
     expect(lines(apply(s, verb('look', 'stadium.scoreboard')).out)).toEqual(['look.stadium.scoreboard.on', 'stadium.score']);
   });
   it('E38 and E39: the ball from the square mark, the cabinet, the soapy brush on the cup', () => {
-    let s = apply(at(until('e34'), 'gym'), verb('take', 'gym.balls')).state;
+    // The ball cart of the gym is empty: Monsieur Balai gives a ball from his box of lost things, once.
+    const gym = at(until('e34'), 'gym');
+    expect(verbsOfIds(gym, 'gym.balls')).toEqual(['look']);
+    expect(apply(gym, verb('look', 'gym.balls')).state.clues).toContain('ballsLost');
+    expect(topics(until('e33'), 'balai')).not.toContain('ball');
+    let s = at(apply(at(gym, 'school'), ask('balai', 'ball')).state, 'gym');
+    expect([hasItem(s, 'ball'), topics(s, 'balai').includes('ball')]).toEqual([true, false]);
     refused(s, verb('use', 'gym.trophies'), 'line.trophiesLocked');
     refused(s, give('ball', 'gym.markTriangle'), 'line.ballRim');
     refused(s, give('ball', 'gym.markCircle'), 'line.ballRim');

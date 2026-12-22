@@ -553,7 +553,7 @@ describe('dialogues (AC-22, AC-23)', () => {
   it('with every character, in every state of the solution: no choice loses a flag, an item or a clue, and every clue topic stays available (AC-23)', () => {
     // A topic that hands an object over or signs the petition is an action: it is offered until it is done.
     // The coffee topic sends Monsieur Niveau away for good (AC-64).
-    const ONE_SHOT = ['pole', 'thermos', 'sign', 'coffee'];
+    const ONE_SHOT = ['pole', 'thermos', 'sign', 'coffee', 'seeds', 'ball', 'fuse'];
     const met = new Set<string>();
     let walk = newGame();
     for (const a of SOLUTION) {

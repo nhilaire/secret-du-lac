@@ -423,6 +423,14 @@ const lavoirProps: Record<string, Prop> = {
     });
     b.set(r.x + 18, r.y + 5, C.waterHi).set(r.x + 20, r.y + 3, C.white).set(r.x + 19, r.y + 4, C.glass);
   },
+  'lavoir.slate': (b, r) => {
+    // A thin flat stone fallen from the washing stones.
+    const x = r.x + 3;
+    const y = r.y + 14;
+    b.rect(x, y, 15, 3, C.stone4).hline(x + 1, x + 13, y, C.stone5).hline(x, x + 14, y + 3, C.stone2).set(x + 4, y + 1, C.stone3).set(x + 10, y + 2, C.stone3);
+    b.frame(x - 1, y - 1, 17, 6, C.outline);
+    shadow(b, r.x + 3, r.x + 18, r.y + r.h - 2, 2);
+  },
   'lavoir.oilCan': (b, r) => {
     stamp(b, r, (p) => {
       // An old oil can gone rusty: squat body, conical top, a long thin spout, a handle at the back.
@@ -861,6 +869,15 @@ function bell(b: PixelBuffer, cx: number, y: number, hw: number) {
 }
 
 const churchProps: Record<string, Prop> = {
+  'church.rake': (b, r) => {
+    stamp(b, r, (p) => {
+      // The parish gardener's rake, leaning against the wall, teeth up.
+      p.line(5, 5, 14, 48, C.wood5).line(6, 5, 15, 48, C.wood3);
+      p.rect(0, 2, 13, 3, C.iron2).hline(0, 12, 2, C.iron3);
+      for (let x = 0; x < 13; x += 2) p.vline(x, 5, 8, C.iron1);
+    });
+    shadow(b, r.x + 10, r.x + 18, r.y + r.h - 1, 2);
+  },
   'church.bench': (b, r) => {
     stamp(b, r, (p) => {
       p.rect(0, 5, r.w, 5, C.stone5).hline(0, r.w - 1, 5, C.white).hline(0, r.w - 1, 9, C.stone3);

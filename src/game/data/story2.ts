@@ -31,7 +31,6 @@ export const RULES2: readonly Rule[] = [
   // ---- The white queen (E21) ----
   { on: { verb: 'look', on: 'lake.duck' }, do: [{ clue: 'nestWhite' }, say('look.lake.duck')] },
   { on: { use: 'seeds', on: 'lake.duck' }, do: [{ drop: 'seeds' }, { set: 'duck_gone' }, { sound: 'water' }, ...says('hero', 'line.duckGone', 2)] },
-  { on: { verb: 'look', on: 'chess.bench' }, if: { not: ['taken.chess.bench'] }, do: [{ clue: 'seedsBirds' }, say('look.chess.bench')] },
   { on: { inspect: 'seeds' }, do: [{ clue: 'seedsBirds' }, say('item.seeds.look')] },
   { on: { use: 'queen', on: 'chess.gerard' }, do: [{ drop: 'queen' }, { event: 'e21' }, { sound: 'piece' }, ...says('gerard', 'line.e21', 2)] },
 
@@ -59,8 +58,8 @@ export const RULES2: readonly Rule[] = [
   { on: { verb: 'look', on: 'chess.thermos' }, do: [{ clue: 'thermosEmpty' }, say('look.chess.thermos')] },
 
   // ---- Monsieur Niveau and Zoé (E24, E25) ----
-  { on: { verb: 'take', on: 'lake.pebbles' }, if: { has: ['pebble'] }, do: [say('line.pebbleEnough')] },
-  { on: { verb: 'take', on: 'lake.pebbles' }, do: [{ give: 'pebble' }, { sound: 'take' }, say('take.lake.pebbles')] },
+  // The pebbles of the shore are round: under a leg of the tripod they would roll. The flat stone is at the lavoir.
+  { on: { verb: 'take', on: 'lake.pebbles' }, do: [{ clue: 'flatStone' }, say('line.pebbleRound')] },
   { on: { use: 'pebble', on: 'lake.tripod' }, if: { not: ['e24'] }, do: [{ drop: 'pebble' }, { event: 'e24' }, { set: 'niveau_away' }, ...says('niveau', 'line.e24', 2), say('line.e24.c')] },
   { on: { use: 'pebble', on: 'lake.tripod' }, if: { flags: ['niveau_away'] }, do: [say('line.pebbleUseless')] },
   { on: { use: 'pebble', on: 'lake.tripod' }, do: [say('line.pebbleAgain', 'niveau')] },
@@ -89,6 +88,8 @@ export const RULES2: readonly Rule[] = [
   ...REACH.map((item): Rule => ({ on: { use: item, on: 'bellevue.hut' }, if: { not: ['got_piece2'] }, do: [{ give: 'piece2' }, { set: 'got_piece2' }, { sound: 'take' }, ...says('hero', 'line.hutPiece', 2)] })),
   ...SLIP.map((item): Rule => ({ on: { use: item, on: 'bellevue.hut' }, if: { not: ['got_piece2'] }, do: [say('line.poleSlips')] })),
   { on: { verb: 'look', on: 'bellevue.hut' }, if: { flags: ['got_piece2'] }, do: [say('look.bellevue.hut.done')] },
+  { on: { verb: 'look', on: 'park.mapBoard' }, do: [{ clue: 'photoArchives' }, say('look.park.mapBoard')] },
+  { on: { verb: 'look', on: 'park.stakes' }, do: [{ clue: 'ribbonMairie' }, say('look.park.stakes')] },
   { on: { verb: 'use', on: 'bellevue.hut' }, if: { flags: ['got_piece2'] }, do: [say('look.bellevue.hut.done')] },
   ...pairs(PIECES).map(([a, b]): Rule => ({ on: { combine: [a, b] }, do: [{ drop: a }, { drop: b }, { give: 'photoPartial' }, { sound: 'take' }, say('line.photoPartial')] })),
   ...PIECES.map(
@@ -119,6 +120,8 @@ export const RULES2: readonly Rule[] = [
 export const TOPICS2: Partial<Record<CharacterId, readonly Topic[]>> = {
   // The window pole, lent once (PRD: a new topic from E20).
   balai: [{ id: 'pole', if: { flags: ['e20'], not: ['got_pole'] }, lines: answer('balai', 'pole'), do: [{ give: 'pole' }, { set: 'got_pole' }, { sound: 'take' }] }],
+  // The seeds for the birds of the park, given once by the baker.
+  baker: [{ id: 'seeds', if: { flags: ['e20'], not: ['got_seeds'] }, lines: answer('baker', 'seeds'), do: [{ give: 'seeds' }, { set: 'got_seeds' }, { sound: 'take' }] }],
   archibald: [{ id: 'second', if: { flags: ['e20'], not: ['e34'] }, lines: answer('archibald', 'second') }],
 };
 
@@ -129,6 +132,7 @@ export const DIALOGUES2: readonly Dialogue[] = [
     topics: [
       { id: 'queen', if: { not: ['e21'] }, lines: answer('gerard', 'queen'), do: [{ clue: 'queenGone' }] },
       { id: 'best', if: { not: ['e28'] }, lines: answer('gerard', 'best') },
+      { id: 'birds', if: { not: ['duck_gone'] }, lines: answer('gerard', 'birds'), do: [{ clue: 'seedsBirds' }] },
       { id: 'mate', if: { flags: ['e21'] }, lines: answer('gerard', 'mate', 3), do: [{ clue: 'knightMove' }] },
       { id: 'saying', if: { flags: ['e28'] }, lines: answer('gerard', 'saying'), do: [{ clue: 'grandSaying' }] },
     ],

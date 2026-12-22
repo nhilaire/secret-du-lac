@@ -85,7 +85,7 @@ const ITEMS: ItemId[] = [
   'thermosHot',
   'tea',
   'badge',
-  'sandRake',
+  'colander',
   'whistle',
   'elecKey',
   'fuse',

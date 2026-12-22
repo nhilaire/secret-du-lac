@@ -534,10 +534,11 @@ const DRAW: Record<ItemId, Draw> = {
     b.rect(1, 5, 14, 9, C.purple1).rect(1, 5, 14, 2, C.gold2).hline(1, 14, 13, C.purple0);
     b.rect(3, 8, 4, 5, C.white).rect(4, 9, 2, 2, C.skin).hline(3, 6, 12, C.purple3).hline(9, 12, 9, C.gold2).hline(9, 11, 11, C.purple3);
   },
-  sandRake: (b) => {
-    // Short and wide, all wood, seen from the front.
-    b.rect(6, 1, 3, 8, C.wood4).vline(8, 1, 8, C.wood2).rect(1, 9, 13, 2, C.wood5).hline(1, 13, 10, C.wood3);
-    for (let x = 1; x <= 13; x += 4) b.vline(x, 11, 14, C.wood4);
+  colander: (b) => {
+    // A metal colander seen from the side: a bowl full of holes, two handles, a ring foot.
+    b.rect(2, 5, 12, 6, C.chrome).rect(3, 11, 10, 2, C.iron3).rect(5, 13, 6, 1, C.iron2).hline(2, 13, 5, C.white);
+    b.hline(0, 1, 6, C.iron2).hline(14, 15, 6, C.iron2).vline(0, 6, 8, C.iron2).vline(15, 6, 8, C.iron2);
+    for (const [x, y] of [[4, 7], [7, 7], [10, 7], [5, 9], [8, 9], [11, 9], [6, 11], [9, 11]] as const) b.set(x, y, C.iron0);
   },
   whistle: (b) => {
     b.rect(4, 7, 9, 3, C.chrome).ellipse(5, 10, 3, 3, C.chrome).hline(8, 12, 9, C.iron2).rect(8, 7, 2, 1, C.iron0);

@@ -5,7 +5,8 @@ Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
-Last updated: 2026-12-20
+Last updated: 2026-12-22 (amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
+2 and 3 come from places already visited, AC-84)
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
 > (`factory-app.json` "languages"; French is the reference).
@@ -164,25 +165,25 @@ An exit not listed here does not exist.
 | Id | Place | Map pin | Exits |
 |---|---|---|---|
 | street | Devant la maison de Nico (doormat, letter box with a flyer, stepladder against the wall, flower pot, front door) | yes (start) | door -> home |
-| home | Chez Nico (coat rack with a coat hanger, fridge with a magnet, wardrobe, grandfather's old chest) | no | door -> street |
+| home | Chez Nico (coat rack with a coat hanger, fridge with a magnet, wardrobe, grandfather's old chest; from E34 a colander on the chest of drawers) | no | door -> street |
 | centre | Centre-ville (the square with the fountain with steps, a coin on its rim and a key at the bottom, the Pognon Palace billboard, Bernard on his crate, Pognon, the bakery front, the town hall front) | yes (E05) | bakery door -> bakery; town hall door -> mairie |
 | bakery | La boulangerie (counter, shelves, a roll of string, a basket of stale baguettes, the baker) | no | door -> centre |
-| mairie | Accueil de la mairie (Madame Tampon's desk, a dried ink pad, piles of Pognon files, notice board, archives door) | no | door -> centre; archives door -> archives (closed until E07) |
-| archives | Archives ouvertes au public (cabinet B with 24 numbered drawers, reading table, old photos on the wall) | no | door -> mairie |
-| lavoir | Le lavoir (washing stones, mossy engraved stone, basin, sluice wheel, a scrubbing brush, a soap, an empty oil can) | yes (E05) | none |
+| mairie | Accueil de la mairie (Madame Tampon's desk, a dried ink pad, piles of Pognon files, notice board, archives door; from E20 a roll of striped ribbon left from Pognon's ribbon cutting, under the notice board) | no | door -> centre; archives door -> archives (closed until E07) |
+| archives | Archives ouvertes au public (cabinet B with 24 numbered drawers, reading table, old photos on the wall; from E20 a torn piece of an old photo pinned under them) | no | door -> mairie |
+| lavoir | Le lavoir (washing stones, mossy engraved stone, basin, sluice wheel, a scrubbing brush, a soap, an empty oil can; from E20 a flat stone by the basin) | yes (E05) | none |
 | mediaOut | Devant la médiathèque (stone elephant, stone chess table with a forgotten pawn, entrance) | yes (E05) | entrance -> mediaIn |
 | mediaIn | La médiathèque (shelves, a reading table with a book and half a score, Archibald behind his books) | no | entrance -> mediaOut |
 | music | L'école de musique (piano, a tuning fork, Archibald's music stand with half a score, lockers, a wall poster of the notes, a tuba and a bottle of valve oil, M. Bémol) | yes (E05) | none |
 | school | Devant l'école Les 4 Saisons (gate, notice board covered with Pognon posters, M. Balai and his bucket) | yes (E05) | none |
-| church | Devant l'église (bell wall, belfry door, notice board) | yes (E05) | belfry door -> belfry (locked until the old key is used) |
+| church | Devant l'église (bell wall, belfry door, notice board; from E20 the parish gardener's rake against the wall) | yes (E05) | belfry door -> belfry (locked until the old key is used) |
 | belfry | Le clocher (three bell ropes, a pigeon on the sill, a wall of old stones) | no | door -> church |
-| park | Entrée du parc de loisirs (gate, map board of the park with a torn piece of an old photo pinned on it, Loulou and his kiosk with a kettle, Pognon's survey stakes tied with striped ribbon, Niveau's van, an ice-cream stick on the picnic table) | yes (E20) | path -> chess; path -> lake |
-| chess | La table d'échecs (stone chess table, Gérard and his thermos, a bench with a bag of seeds, a bush where Bernard hides, a pine cone) | no | path -> park |
-| lake | Le lac (pontoon with Niveau, his tripod and his case, chained pedal boats, reeds where Zoé hides, a duck on its nest, pebbles on the shore, a lifebuoy) | no | path -> park; pedal boat -> island (after E30) |
+| park | Entrée du parc de loisirs (gate, map board of the park with the corner of a torn old photo stamped « Archives municipales » under a pin, Loulou and his kiosk with a kettle, Pognon's survey stakes tied with striped ribbon (scenery), Niveau's van, an ice-cream stick on the picnic table) | yes (E20) | path -> chess; path -> lake |
+| chess | La table d'échecs (stone chess table, Gérard and his thermos, a bench covered in spilt seeds, a bush where Bernard hides, a pine cone) | no | path -> park |
+| lake | Le lac (pontoon with Niveau, his tripod and his case, chained pedal boats, reeds where Zoé hides, a duck on its nest, round pebbles on the shore, a lifebuoy) | no | path -> park; pedal boat -> island (after E30) |
 | island | L'île du lac (the stone perch, an old boundary stone carved with a board of 5 by 5 squares, a heron) | no | pedal boat -> lake |
-| bellevue | Square Bellevue (benches, a lamp post with a magpie's nest, the gardener's hut with a half-open window, a rake against the hut, a lime tree in bloom, a lost glove) | yes (E20) | none |
-| stadium | Le complexe sportif : le stade (stand with Madame Sifflet's tactics sheet pinned on its notice board, electric scoreboard, electrical box, sandpit with a sand rake, Pognon's sales caravan with Bernard, a golden megaphone, the microphone of the stadium, a traffic cone, M. Gazon) | yes (E34) | door -> gym; door -> dojo |
-| gym | Le gymnase (basketball hoop with a key caught in its net, three floor marks of different shapes, a ball rack, a whiteboard wiped clean, the trophy cabinet, the electrical cabinet, a pot of resin, Mme Sifflet) | no | door -> stadium |
+| bellevue | Square Bellevue (benches, a lamp post with a magpie's nest, the gardener's hut with a half-open window, a lime tree in bloom, a lost glove) | yes (E20) | none |
+| stadium | Le complexe sportif : le stade (stand with Madame Sifflet's tactics sheet pinned on its notice board, electric scoreboard, electrical box, sandpit, Pognon's sales caravan with Bernard, a golden megaphone, the microphone of the stadium, a traffic cone, M. Gazon) | yes (E34) | door -> gym; door -> dojo |
+| gym | Le gymnase (basketball hoop with a key caught in its net, three floor marks of different shapes, an empty ball cart (balls confiscated by Pognon), a whiteboard wiped clean, the trophy cabinet, the electrical cabinet, a pot of resin, Mme Sifflet) | no | door -> stadium |
 | dojo | Le dojo (tatami, a rack with six belts, the old board of grades, a framed diploma, a judo flyer, Maître Tatami) | no | door -> stadium |
 | bruyeres | Devant l'école Les Bruyères (gate, a pillar with an old clock that has lost its minute hand, a plaque, heather in bloom, a book box) | yes (E34) | none |
 | xeraco | Devant la salle des fêtes Xéraco (main doors, the poster of Pognon's presentation, a dark display window « Bruguières d'hier » with an old register, the stage door with a badge reader, Pognon rehearsing his speech, a golden pen) | yes (E34) | stage door -> backroom (badge, after E43); main doors -> hall (from E51) |
@@ -396,7 +397,7 @@ back to, and the chess problems. All the leads are open at the same time.
 | E21 | Give the white queen to Gérard, who refuses to play with an incomplete set | white queen | Problem 1 is on the board |
 | E22 | Solve problem 1 (mate in one) | E21 | Gérard sulks and sets problem 2 |
 | E23 | Solve problem 2 (mate in one, with a tempting capture that does not mate) | E22 | Gérard sets problem 3, and cheats |
-| E24 | Slip a pebble (shore of `lake`) under a leg of Monsieur Niveau's tripod | pebble | His level is off: he goes to fetch the spare one in his van (he cannot be talked to while he is away). His case, left on the pontoon, can be opened: the survey report. He comes back as soon as the report is taken |
+| E24 | Slip the flat stone (`lavoir`, from E20; the round pebbles of the shore are refused) under a leg of Monsieur Niveau's tripod | pebble | His level is off: he goes to fetch the spare one in his van (he cannot be talked to while he is away). His case, left on the pontoon, can be opened: the survey report. He comes back as soon as the report is taken |
 | E25 | Give the survey report to Zoé | report | She trusts Nico: Pognon's team has found a cavity under the lake. She lends her instant camera |
 | E26 | Use the camera on the chess table while problem 3 is waiting for Nico's first move | E23, camera | A photo of the honest position |
 | E27 | Give that photo to Gérard | E26 | Caught, he stops adding his black rook |
@@ -410,18 +411,21 @@ back to, and the chess problems. All the leads are open at the same time.
 
 Objects made of several parts, found in different places:
 
-- **The white queen** is under the duck on its nest (`lake`). The bag of seeds (bench of `chess`) used on the
-  duck makes it leave the nest for good; the queen can then be taken. Without the seeds the duck answers a
+- **The white queen** is under the duck on its nest (`lake`). The bag of seeds, given once by the baker
+  (`bakery`, a dialogue topic from E20; Gérard's topic about the birds says the baker keeps his seeds), used on
+  the duck makes it leave the nest for good; the queen can then be taken. Without the seeds the duck answers a
   refusal line.
 - **The keys of Loulou** are in the magpie's nest, at the top of the lamp post of `bellevue` (Loulou tells that
   a magpie stole them; looking at the lamp post shows a glint). They are reached with the **long rake**: the rake
-  (`bellevue`) tied with a striped ribbon (taken from a survey stake, `park`) to the window pole that Monsieur
+  (`church`, from E20) tied with a striped ribbon (the roll under the notice board of `mairie`, from E20; the look
+  line of the survey stakes says it is the ribbon of Pognon's ribbon cutting at the town hall) to the window pole that Monsieur
   Balai lends (`school`, a new dialogue topic from E20). Rake and ribbon, or pole and ribbon, combine first; the
   third part gives the long rake. The rake alone and the pole alone on the lamp post answer their refusal lines
   (too short; nothing to catch the ring); rake and pole without the ribbon answer that something must hold them
   together. The long rake stays in the inventory after the keys.
-- **The old photo**: one piece is pinned on the map board of `park`; one is in a tin box inside the gardener's
-  hut of `bellevue`, reached through the half-open window with the rake, the rake tied with the ribbon or the
+- **The old photo**: one piece is pinned under the old photos of `archives` (from E20; the corner left on the map
+  board of `park` is stamped « Archives municipales »); one is in a tin box inside the gardener's
+  hut of `bellevue` (its look line asks for something long with teeth), reached through the half-open window with the rake, the rake tied with the ribbon or the
   long rake (the pole alone slips on the box); the third is given by Gérard at E28. Two pieces combine into a
   partial photo that shows only two or three of the four pieces.
 - **The instant camera** of Zoé is kept until the end of the game and serves again in chapter 3.
@@ -463,7 +467,9 @@ Clues to cross (chapter 2):
   nest of `lake` shows something white and carved under the duck. Looking at the bag of seeds says that Gérard
   feeds every bird of the park with it.
 - Zoé says she will only talk to someone who brings a proof of what Pognon's team is doing to the lake, and
-  that the surveyor never lets go of his case. Looking at the case says it holds his report.
+  that the surveyor never lets go of his case. Looking at the case says it holds his report. Taking the pebbles of the
+  shore answers that they are too round and would roll, and that a flat stone is needed, like the ones people
+  washed their clothes on.
 - The cheat: the look line of the table after a rigged attempt (the rook that was not there) and Zoé's line
   when she lends the camera (« Une photo, ça ne ment pas. ») point to the photo as the proof.
 - The pole: the refusal line of the rake alone on the lamp post says that only a window cleaner's pole would be
@@ -480,8 +486,7 @@ Other rules:
   both: a level that is off by a millimetre forces him to fetch the spare one in the van, and he only takes a
   break for a coffee once his measurements are finished, but the kiosk is closed anyway. The coffee topic
   appears when the kiosk is open (E29) and he accepts it only after his first exit, once the report is taken
-  (before, he answers that his measurements are not finished). After his first exit he keeps the spare level in
-  his pocket: a second pebble answers a refusal line.
+  (before, he answers that his measurements are not finished). There is only one flat stone.
 - The pedal boat of `lake` leads to `island` only after E30; before, the pontoon is closed by Niveau's tripod.
 - Decoys of chapter 2 (four): the pine cone (`chess`), the lifebuoy (`lake`), the lost glove (`bellevue`), the
   ice-cream stick (`park`). Same rules as the decoys of chapter 1.
@@ -497,7 +502,7 @@ three parts whose parts are in places of chapters 1 and 2, and a chain of four e
 | Id | Event | Needs | Result |
 |---|---|---|---|
 | E35 | Give a hot lime-blossom tea to Bernard, who hiccups too much to speak | tea | He calms down and confesses: he sent the envelope. He gives his staff badge and says how the code of the briefcase is made |
-| E36 | Give her whistle back to Madame Sifflet | whistle | She gives the key of the electrical cabinet of the gym, where the spare fuses are |
+| E36 | Give her whistle back to Madame Sifflet | whistle | She gives the key of the electrical cabinet of the gym, where the spare fuses should be |
 | E37 | Put a fuse in the electrical box of the stadium | fuse | The scoreboard lights up: « Bruguières 7 - 0 Visiteurs (match sponsorisé) »; the microphone of the stadium works; M. Gazon, delighted, gives back the long metal hand he used as a stake for his tomatoes |
 | E38 | Throw a ball at the hoop from the right floor mark | ball | The key caught in the net falls: the key of the trophy cabinet |
 | E39 | Use the soapy brush on the sticker « Sponsor officiel » of the Pognon cup | E38, soapy brush | The engraving under the sticker: « Coupe gagnée avec 4 paniers d'avance. Arbitre : M. Pognon » |
@@ -518,8 +523,15 @@ Objects made of several parts, found in different places:
   lime tree names it; Loulou says he has a kettle but nothing to carry hot water in; the look line of Gérard's
   thermos says it is empty and that he lends it to nobody (his topic of E34 makes an exception).
 - **The whistle** is buried in the sandpit of the stadium (Madame Sifflet lost it there while measuring a jump);
-  the sand rake, used on the sandpit, brings it up.
-- **The fuse**: the key given at E36 opens the electrical cabinet of the gym, where a fuse can be taken.
+  the sand is too fine to search by hand: the colander of Nico's kitchen (`home`, from E34), used on the sandpit,
+  sifts it and brings the whistle up (the colander stays there). The look line of the sandpit says the sand must
+  be sifted.
+- **The fuse**: the key given at E36 opens the electrical cabinet of the gym; it is empty, with a note: the spare
+  fuses were lent to M. Bémol for his amplifier. M. Bémol (`music`) gives one, in a dialogue topic that appears
+  once the cabinet is open.
+- **The ball**: the ball cart of the gym is empty (its label: balls confiscated by Pognon; its look line says
+  there are always lost balls around a school playground). M. Balai (`school`) gives one from his box of lost
+  things, in a dialogue topic from E34. A ball thrown from a wrong mark comes back to the inventory.
 - **The cup**: the key that falls at E38 opens the trophy cabinet; the Pognon cup stays in the cabinet and is
   cleaned there. The brush is still soapy from chapter 1 (the soap does not wear off).
 - **The stage door** of `xeraco` opens with Bernard's badge, once Pognon has left (E43). Before E43 Pognon
@@ -822,23 +834,26 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-60 [unit] Every square of the chessboard and of the carved stone is at least 44x44 dp on a 360 dp-high
   screen (the board takes the full height, its coordinates drawn inside the edge squares), and the squares a
   touched piece may go to carry a mark that does not depend on colour.
-- AC-61 [unit] E21 to E23: the first entry in `park` plays CUT05, once; without the seeds the duck keeps the
-  queen; the seeds free the nest for good; the queen given to Gérard opens problem 1; the mating move of
+- AC-61 [unit] E21 to E23: the first entry in `park` plays CUT05, once; the bench of `chess` gives no seeds; the baker gives the
+  bag of seeds once, from E20; without the seeds the duck keeps the queen; the seeds free the nest for good; the queen given to Gérard opens problem 1; the mating move of
   problems 1 and 2 fires E22 and E23, any other move sets the position again and changes nothing else.
-- AC-62 [unit] E24 and E25: the pebble sends Niveau away (he cannot be talked to) and makes the report
-  takeable; he is back once the report is taken, and a second pebble is refused; the report given to Zoé gives
+- AC-62 [unit] E24 and E25: the round pebbles of the shore are refused with the clue of the flat stone; the
+  flat stone of `lavoir` (shown from E20) sends Niveau away (he cannot be talked to) and makes the report
+  takeable; he is back once the report is taken; the report given to Zoé gives
   the camera and its clue.
 - AC-63 [unit] E26 to E28: between E23 and E27 the position set is the honest one, the rook comes with Black's
   reply to the key and the problem cannot be won; the camera on the table gives the photo of the honest
   position only between E23 and E27; the photo given to Gérard stops the rook; the mate in two fires E28, gives
   the third piece of the old photo and frees the board.
-- AC-64 [unit] E29 and E30: rake, ribbon and pole give the long rake in any order of combination; the rake
+- AC-64 [unit] E29 and E30: the rake (`church`) and the ribbon (`mairie`) are shown from E20 only, and the
+  survey stakes give no ribbon; rake, ribbon and pole give the long rake in any order of combination; the rake
   alone, the pole alone and rake with pole without ribbon answer their refusal lines; the long rake on the lamp
   post gives the keys and stays in the inventory; the keys given to Loulou open the kiosk. Niveau's coffee
   topic appears at E29; before E24 and the report taken he answers that his measurements are not finished and
   stays; after, he leaves for good and the pedal boat is open. His two exits have two different reasons, both
   told by his dialogue from the start (second-exit rule).
-- AC-65 [unit] E31 and E32: two pieces give a partial photo, the third the whole photo; the hut's piece is
+- AC-65 [unit] E31 and E32: the map board of `park` gives no piece but the clue of the archives, where the
+  piece is shown from E20; two pieces give a partial photo, the third the whole photo; the hut's piece is
   reached with the rake, the rake tied with the ribbon or the long rake, and not with the pole alone; E32 fires
   when rook, knight, bishop and queen stand on h1, f3, c4 and d8 and for no other placing, from E28 on, with or
   without the photo.
@@ -847,11 +862,13 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   chessboard fragment, plays CUT06, ends chapter 2 and unlocks `stadium`, `bruyeres` and `xeraco`.
 - AC-67 [unit] E35: empty thermos, hot water and lime blossom give the tea; each incomplete version is refused
   by Bernard with its own line; the tea gives the badge and the clue of the code's order.
-- AC-68 [unit] E36 and E37: the sand rake on the sandpit gives the whistle; the whistle gives the key of the
-  electrical cabinet, which gives a fuse; the fuse in the box of the stadium lights the scoreboard, powers the
+- AC-68 [unit] E36 and E37: the colander of `home` (shown from E34) on the sandpit gives the whistle; the
+  whistle gives the key of the electrical cabinet, which is empty and gives the clue of M. Bémol; M. Bémol gives
+  a fuse once, only after the cabinet is open; the fuse in the box of the stadium lights the scoreboard, powers the
   microphone and gives the minute hand. Before E37 the scoreboard and the microphone answer that there is no
   power.
-- AC-69 [unit] E38 and E39: a ball thrown from the square mark drops the key, from the two other marks it
+- AC-69 [unit] E38 and E39: the ball cart of the gym gives no ball; M. Balai gives one ball once, from E34; a
+  ball thrown from the square mark drops the key, from the two other marks it
   comes back with a refusal line; the key opens the trophy cabinet; the soapy brush on the sticker shows the
   engraving, a dry or wet brush is refused.
 - AC-70 [unit] E40: the diploma is shown when the last six belts touched are in the order of the grades, and
@@ -895,6 +912,10 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   order is the same as in French.
 - AC-83 [manual] A player who finished chapter 1 finishes chapters 2, 3 and 4 and the epilogue, finds each
   chapter harder than the one before, and enjoys it.
+- AC-84 [unit] Chapters 2 and 3 send the player back to the town of chapter 1: the seeds (`bakery`), the flat
+  stone (`lavoir`), the rake (`church`), the ribbon (`mairie`), a piece of the old photo (`archives`), the pole
+  and the ball (`school`), the colander (`home`) and the fuse (`music`) come from places of chapter 1, none of
+  them is in the place where it is used, and none is shown or given before its chapter.
 
 About, content, quality
 

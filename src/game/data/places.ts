@@ -8,7 +8,7 @@ import { HOTSPOTS4, PLACES4 } from './places4';
 
 export { FLOOR_BOTTOM } from './kit';
 
-const PLACES1: readonly Place[] = [
+export const PLACES1: readonly Place[] = [
   { id: 'street', pin: { x: 44, y: 128 }, walk: floor(118), entry: { map: { x: 30, y: 136 }, home: { x: 158, y: 122 } } },
   { id: 'home', walk: floor(122), entry: { map: { x: 60, y: 134 }, street: { x: 40, y: 128 } } },
   { id: 'centre', pin: { x: 150, y: 96 }, walk: floor(122), entry: { map: { x: 150, y: 142 }, bakery: { x: 34, y: 128 }, mairie: { x: 296, y: 128 } } },

@@ -293,7 +293,7 @@ const DIALOGUES1: readonly Dialogue[] = [
     topics: [
       { id: 'chouquettes', if: { not: ['e06'] }, lines: [t('baker', 'dlg.baker.chouquettes.a1'), t('baker', 'dlg.baker.chouquettes.a2')], do: [{ clue: 'bakerCoin' }] },
       { id: 'thanks', if: { flags: ['e06'] }, lines: [t('baker', 'dlg.baker.thanks.a1')] },
-      { id: 'string', lines: [t('baker', 'dlg.baker.string.a1'), t('baker', 'dlg.baker.string.a2')] },
+      { id: 'string', if: { not: ['e20'] }, lines: [t('baker', 'dlg.baker.string.a1'), t('baker', 'dlg.baker.string.a2')] },
       { id: 'pognon', if: { not: ['e51'] }, lines: [t('baker', 'dlg.baker.pognon.a1'), t('baker', 'dlg.baker.pognon.a2')] },
     ],
   },
@@ -322,7 +322,7 @@ const DIALOGUES1: readonly Dialogue[] = [
     greet: 'dlg.bemol.greet',
     topics: [
       { id: 'professor', lines: [t('bemol', 'dlg.bemol.professor.a1'), t('bemol', 'dlg.bemol.professor.a2')], do: [{ clue: 'bemolCode' }] },
-      { id: 'piano', lines: [t('bemol', 'dlg.bemol.piano.a1'), t('bemol', 'dlg.bemol.piano.a2')] },
+      { id: 'piano', if: { not: ['e20'] }, lines: [t('bemol', 'dlg.bemol.piano.a1'), t('bemol', 'dlg.bemol.piano.a2')] },
       { id: 'tuba', if: { not: ['e51'] }, lines: [t('bemol', 'dlg.bemol.tuba.a1'), t('bemol', 'dlg.bemol.tuba.a2')] },
     ],
   },
@@ -333,7 +333,7 @@ const DIALOGUES1: readonly Dialogue[] = [
       { id: 'posters', if: { not: ['e16'] }, lines: [t('balai', 'dlg.balai.posters.a1'), t('balai', 'dlg.balai.posters.a2')], do: [{ clue: 'balaiWater' }] },
       { id: 'professor', if: { not: ['e16'] }, lines: [t('balai', 'dlg.balai.professor.a1'), t('balai', 'dlg.balai.professor.a2')] },
       { id: 'clean', if: { flags: ['e16'] }, lines: [t('balai', 'dlg.balai.clean.a1')] },
-      { id: 'school', lines: [t('balai', 'dlg.balai.school.a1'), t('balai', 'dlg.balai.school.a2')] },
+      { id: 'school', if: { not: ['e20'] }, lines: [t('balai', 'dlg.balai.school.a1'), t('balai', 'dlg.balai.school.a2')] },
     ],
   },
 ];

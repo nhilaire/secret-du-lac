@@ -135,8 +135,10 @@ const toLake: readonly Action[] = [travel('park'), done, exit('park.pathLake')];
 export const LEADS2: Readonly<Record<'queen' | 'niveau' | 'cheat' | 'keys' | 'pontoon' | 'photo' | 'table' | 'island', readonly Action[]>> = {
   // E21 to E23: the seeds, the duck, the queen, the two mates in one.
   queen: [
-    ...toChess,
-    take('chess.bench'),
+    travel('centre'),
+    done,
+    exit('centre.bakeryDoor'),
+    ask('baker', 'seeds'),
     ...toLake,
     give('seeds', 'lake.duck'),
     take('lake.nest'),
@@ -147,28 +149,31 @@ export const LEADS2: Readonly<Record<'queen' | 'niveau' | 'cheat' | 'keys' | 'po
     move('g5', 'f7'),
   ],
   // E24 and E25: the pebble, the report, the camera.
-  niveau: [...toLake, take('lake.pebbles'), give('pebble', 'lake.tripod'), take('lake.case'), give('report', 'lake.zoe')],
+  niveau: [travel('lavoir'), take('lavoir.slate'), ...toLake, give('pebble', 'lake.tripod'), take('lake.case'), give('report', 'lake.zoe')],
   // E26 to E28: the photo of the honest position, then the mate in two.
   cheat: [...toChess, give('camera', 'chess.table'), give('snapshot', 'chess.gerard'), open('chess.table'), move('c4', 'g8'), move('h6', 'f7')],
   // E29: the pole, the ribbon, the rake, the keys.
   keys: [
     travel('school'),
     ask('balai', 'pole'),
-    travel('park'),
+    travel('church'),
+    take('church.rake'),
+    travel('centre'),
     done,
-    take('park.stakes'),
+    exit('centre.mairieDoor'),
+    take('mairie.ribbon'),
     travel('bellevue'),
-    take('bellevue.rake'),
     combine('rake', 'ribbon'),
     combine('rakeRibbon', 'pole'),
     give('longRake', 'bellevue.lamp'),
     travel('park'),
+    done, // CUT05 (first visit only; ignored otherwise)
     give('kioskKeys', 'park.loulou'),
   ],
   // E30: the coffee of Monsieur Niveau.
   pontoon: [...toLake, ask('niveau', 'coffee')],
   // E31: the three pieces of the old photo.
-  photo: [travel('park'), done, take('park.mapBoard'), travel('bellevue'), give('longRake', 'bellevue.hut'), combine('piece1', 'piece2'), combine('photoPartial', 'piece3')],
+  photo: [travel('centre'), done, exit('centre.mairieDoor'), exit('mairie.archivesDoor'), take('archives.tornPhoto'), travel('bellevue'), give('longRake', 'bellevue.hut'), combine('piece1', 'piece2'), combine('photoPartial', 'piece3')],
   // E32: the four pieces on the board.
   table: [...toChess, open('chess.table'), place('R', 'h1'), place('N', 'f3'), place('B', 'c4'), place('Q', 'd8')],
   // E33 and E34: the brass pawn, the knight's path.
@@ -192,17 +197,21 @@ export const LEADS3: Readonly<Record<'tea' | 'power' | 'cup' | 'belts' | 'clock'
   ],
   // E36 and E37: the whistle, the fuse, the scoreboard.
   power: [
+    travel('street'),
+    exit('street.door'),
+    take('home.colander'),
     travel('stadium'),
-    take('stadium.sandRake'),
-    give('sandRake', 'stadium.sandpit'),
+    give('colander', 'stadium.sandpit'),
     exit('stadium.gymDoor'),
     give('whistle', 'gym.sifflet'),
     give('elecKey', 'gym.elecCabinet'),
-    exit('gym.door'),
+    travel('music'),
+    ask('bemol', 'fuse'),
+    travel('stadium'),
     give('fuse', 'stadium.box'),
   ],
   // E38 and E39: the hoop, the trophy cabinet, the cup.
-  cup: [travel('stadium'), exit('stadium.gymDoor'), take('gym.balls'), give('ball', 'gym.markSquare'), give('trophyKey', 'gym.trophies'), give('brush', 'gym.trophies')],
+  cup: [travel('school'), ask('balai', 'ball'), travel('stadium'), exit('stadium.gymDoor'), give('ball', 'gym.markSquare'), give('trophyKey', 'gym.trophies'), give('brush', 'gym.trophies')],
   // E40: the belts.
   belts: [travel('stadium'), exit('stadium.dojoDoor'), open('dojo.rack'), ...BELTS.map((id): Action => ({ type: 'seq', id }))],
   // E41 and E42: the register, the minute hand, twenty to four.

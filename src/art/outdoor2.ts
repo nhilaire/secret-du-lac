@@ -83,7 +83,7 @@ const parkProps: Record<string, Prop> = {
       }
     });
   },
-  'park.mapBoard': (b, r, s) =>
+  'park.mapBoard': (b, r) =>
     boardOnPosts(b, r, 104, (x, y, w, h) => {
       // The map of the park: lawns, the lake and its island, the paths, the chess table; "you are here" in red.
       b.rect(x, y, w, h, C.green4);
@@ -92,16 +92,9 @@ const parkProps: Record<string, Prop> = {
       b.rect(x + 29, y + 16, 3, 3, C.stone5).ellipse(x + 5, y + 6, 2, 2, C.green2).ellipse(x + 30, y + 4, 2, 2, C.green2);
       b.rect(x + 2, y + h - 4, 2, 2, C.red);
       b.frame(x - 1, y - 1, w + 2, h + 2, C.outline);
-      if (on(s, 'taken.park.mapBoard')) {
-        // Only the pin hole is left.
-        b.set(x + 24, y + 17, C.ink).set(x + 25, y + 18, C.green3);
-      } else {
-        // A torn piece of an old photo, pinned in the corner.
-        b.rect(x + 20, y + 15, 11, 9, C.sepia3).rect(x + 21, y + 17, 6, 5, C.sepia2).hline(x + 22, x + 26, y + 20, C.sepia0).rect(x + 23, y + 18, 2, 2, C.sepia1);
-        b.frame(x + 19, y + 14, 13, 11, C.outline);
-        for (let i = 0; i < 9; i += 2) b.set(x + 31, y + 15 + i, C.green4);
-        b.rect(x + 24, y + 14, 2, 2, C.red).set(x + 24, y + 14, C.pink);
-      }
+      // The corner of an old photo is left under the pin: the rest has been torn off. A stamp on it.
+      b.rect(x + 22, y + 15, 5, 4, C.sepia3).set(x + 26, y + 18, C.green4).set(x + 25, y + 18, C.sepia2).set(x + 23, y + 16, C.sepia1);
+      b.rect(x + 24, y + 14, 2, 2, C.red).set(x + 24, y + 14, C.pink);
     }),
   'park.kiosk': (b, r, s) => {
     const open = on(s, 'e29');
@@ -136,16 +129,11 @@ const parkProps: Record<string, Prop> = {
   },
   'park.pathLake': (b, r) => pathExit(b, r, 3, [C.sky3, C.water3, C.water2]),
   'park.pathChess': (b, r) => pathExit(b, r, 5),
-  'park.stakes': (b, r, s) => {
+  'park.stakes': (b, r) => {
     for (const x of [3, 12, 21]) stake(b, r.x + x, r.y + 5 + (x === 12 ? 2 : 0), r.y + r.h - 2);
     ribbon(b, r.x + 5, r.y + 9, r.x + 12, r.y + 11, 2);
-    if (on(s, 'taken.park.stakes')) {
-      // A good length is gone: a short end hangs from the middle stake.
-      b.set(r.x + 14, r.y + 11, C.red).set(r.x + 15, r.y + 12, C.white).set(r.x + 15, r.y + 13, C.red).set(r.x + 15, r.y + 14, C.white);
-    } else {
-      ribbon(b, r.x + 14, r.y + 11, r.x + 21, r.y + 9, 2);
-      ribbon(b, r.x + 14, r.y + 16, r.x + 21, r.y + 14, 1);
-    }
+    ribbon(b, r.x + 14, r.y + 11, r.x + 21, r.y + 9, 2);
+    ribbon(b, r.x + 14, r.y + 16, r.x + 21, r.y + 14, 1);
     shadow(b, r.x + 3, r.x + 22, r.y + r.h - 2, 2);
   },
   'park.van': (b, r) => {
@@ -244,16 +232,10 @@ const chessProps: Record<string, Prop> = {
     });
     shadow(b, r.x + 3, r.x + r.w - 2, r.y + r.h - 1, 2);
   },
-  'chess.bench': (b, r, s) => {
+  'chess.bench': (b, r) => {
     bench(b, r, C.wood4);
-    if (!on(s, 'taken.chess.bench')) {
-      // A paper bag of seeds on the seat, a few of them spilt.
-      const x = r.x + 22;
-      const y = r.y + 2;
-      b.rect(x, y + 2, 8, 9, C.paper).rect(x + 1, y, 6, 2, C.paperShade).vline(x + 7, y + 2, y + 10, C.paperShade).frame(x - 1, y - 1, 10, 13, C.outline);
-      b.rect(x + 2, y + 5, 4, 3, C.green3).set(x + 3, y + 6, C.yellow);
-      b.set(x + 10, y + 10, C.ochre0).set(x + 12, y + 11, C.ochre0).set(x - 3, y + 11, C.ochre0);
-    }
+    // Seeds spilt on and under the seat: Gérard feeds the birds of the park here.
+    for (const [dx, dy] of [[22, 6], [25, 7], [12, 7], [30, 21], [33, 22], [8, 22]] as const) b.set(r.x + dx, r.y + dy, C.ochre0);
   },
   'chess.table': (b, r, s) => {
     stamp(b, r, (p) => {
@@ -734,15 +716,6 @@ const bellevueProps: Record<string, Prop> = {
     trap(b, y + 1, y + 21, x + 23, x + 28, x + 23, x + 28, C.glass);
     b.line(x + 28, y, x + 28, y + 22, C.white).line(x + 23, y + 1, x + 28, y, C.white).line(x + 23, y + 21, x + 28, y + 22, C.white).line(x + 24, y + 16, x + 27, y + 5, C.glassHi).vline(x + 29, y, y + 22, C.outline);
     b.rect(x - 1, y + 22, 26, 2, C.wood5).hline(x - 1, x + 24, y + 24, C.outline);
-  },
-  'bellevue.rake': (b, r) => {
-    stamp(b, r, (p) => {
-      // Leaning against the hut, teeth up.
-      p.line(5, 5, 14, 48, C.wood5).line(6, 5, 15, 48, C.wood3);
-      p.rect(0, 2, 13, 3, C.iron2).hline(0, 12, 2, C.iron3);
-      for (let x = 0; x < 13; x += 2) p.vline(x, 5, 8, C.iron1);
-    });
-    shadow(b, r.x + 10, r.x + 18, r.y + r.h - 1, 2);
   },
   'bellevue.view': (b, r) => {
     // The roofs of Bruguières, the bell wall of the church and, far away, the lake.

@@ -50,8 +50,8 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     expect(count(/id: "ring-h"/g)).toBe(3);
     expect(count(/id: "ring-m"/g)).toBe(8);
     // Each topic is asked in a dialogue opened by talking.
-    expect(count(/id: "topic-(?!bye)\w+"/g)).toBe(8);
-    expect(count(/id: "verb-talk"/g)).toBe(8);
+    expect(count(/id: "topic-(?!bye)\w+"/g)).toBe(11);
+    expect(count(/id: "verb-talk"/g)).toBe(11);
     for (const view of ['chess', 'stone', 'belts', 'clock', 'briefcase', 'rings', 'oldPhoto', 'diploma', 'register']) expect([view, yaml.includes(`id: "view-${view}"`)]).toEqual([view, true]);
     // Over a board the lines are passed beside it, never on a square.
     expect(yaml).toContain('point: "99%,50%"');

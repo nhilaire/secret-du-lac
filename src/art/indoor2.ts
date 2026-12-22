@@ -113,12 +113,10 @@ const gymProps: Record<string, Prop> = {
     b.rect(r.x + 3, r.y + r.h - 3, r.w - 6, 2, C.iron3).hline(r.x + 3, r.x + r.w - 4, r.y + r.h - 1, C.outline);
     b.rect(r.x + 8, r.y + r.h - 5, 7, 2, C.red).set(r.x + 8, r.y + r.h - 5, C.ink).rect(r.x + 24, r.y + r.h - 6, 7, 3, C.blueDark).hline(r.x + 24, r.x + 30, r.y + r.h - 4, C.white);
   },
-  'gym.balls': (b, r, s) => {
+  'gym.balls': (b, r) => {
     stamp(b, r, (p) => {
-      // A wire cart on wheels, full of basketballs (one fewer once Nico has helped himself).
-      for (const x of [8, 18, 28]) basketball(p, x, 14);
-      basketball(p, 13, 7);
-      if (!on(s, 'taken.gym.balls')) basketball(p, 23, 7);
+      // A wire cart on wheels, empty: Pognon has confiscated the balls. A paper label hangs on it.
+      p.rect(12, 13, 11, 6, C.paper).hline(14, 20, 15, C.ink).hline(14, 18, 17, C.ink);
       p.hline(2, 33, 11, C.iron3).hline(2, 33, 20, C.iron2).hline(3, 32, 16, C.iron2);
       for (let x = 2; x <= 33; x += 5) p.vline(x, 11, 20, C.iron3);
       p.vline(2, 9, 20, C.chrome).vline(33, 9, 20, C.iron2);

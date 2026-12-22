@@ -29,12 +29,13 @@ export const RULES3: readonly Rule[] = [
 
   // ---- E36 and E37: the whistle, the fuse, the power of the stadium ----
   {
-    on: { use: 'sandRake', on: 'stadium.sandpit' },
+    on: { use: 'colander', on: 'stadium.sandpit' },
     if: { not: ['got_whistle'] },
-    do: [{ drop: 'sandRake' }, { give: 'whistle' }, { set: 'got_whistle' }, { sound: 'take' }, ...says('hero', 'line.whistleFound', 2)],
+    do: [{ drop: 'colander' }, { give: 'whistle' }, { set: 'got_whistle' }, { sound: 'take' }, ...says('hero', 'line.whistleFound', 2)],
   },
   { on: { use: 'whistle', on: 'gym.sifflet' }, do: [{ drop: 'whistle' }, { give: 'elecKey' }, { event: 'e36' }, { clue: 'fuses' }, { sound: 'whistle' }, ...says('sifflet', 'line.e36', 2)] },
-  { on: { use: 'elecKey', on: 'gym.elecCabinet' }, do: [{ drop: 'elecKey' }, { give: 'fuse' }, { set: 'elec_open' }, { sound: 'door' }, say('line.fuseTaken')] },
+  // The cabinet is empty: the spare fuses were lent to M. Bémol (music school), who gives one.
+  { on: { use: 'elecKey', on: 'gym.elecCabinet' }, do: [{ drop: 'elecKey' }, { set: 'elec_open' }, { clue: 'fusesBemol' }, { sound: 'door' }, ...says('hero', 'line.fuseNote', 2)] },
   { on: { verb: 'use', on: 'gym.elecCabinet' }, if: { not: ['elec_open'] }, do: [say('line.elecLocked')] },
   {
     on: { use: 'fuse', on: 'stadium.box' },
@@ -48,6 +49,7 @@ export const RULES3: readonly Rule[] = [
   { on: { verb: 'use', on: 'stadium.mic' }, do: [say('line.micDone')] },
 
   // ---- E38 and E39: the hoop, the trophy cabinet, the cup ----
+  { on: { verb: 'look', on: 'gym.balls' }, do: [{ clue: 'ballsLost' }, say('look.gym.balls')] },
   { on: { verb: 'look', on: 'stadium.stand' }, do: [{ clue: 'tactics' }, { view: 'tactics' }, say('look.stadium.stand')] },
   { on: { use: 'ball', on: 'gym.markSquare' }, if: { not: ['e38'] }, do: [{ drop: 'ball' }, { give: 'trophyKey' }, { event: 'e38' }, { sound: 'rim' }, ...says('hero', 'line.e38', 2)] },
   ...(['gym.markTriangle', 'gym.markCircle'] as const).map((on): Rule => ({ on: { use: 'ball', on }, if: { not: ['e38'] }, do: [{ sound: 'rim' }, say('line.ballRim')] })),
@@ -116,6 +118,9 @@ export const TOPICS3: Partial<Record<CharacterId, readonly Topic[]>> = {
   gerard: [{ id: 'thermos', if: { flags: ['e34'], not: ['got_thermos'] }, lines: answer('gerard', 'thermos'), do: [{ give: 'thermos' }, { set: 'got_thermos' }, { sound: 'take' }] }],
   pognon: [{ id: 'limo', if: { flags: ['e34'], not: ['e43'] }, lines: answer('pognon', 'limo'), do: [{ clue: 'limo' }] }],
   archibald: [{ id: 'third', if: { flags: ['e34'], not: ['e45'] }, lines: answer('archibald', 'third') }],
+  // A ball from the box of lost things of the school, and a spare fuse lent to the music school.
+  balai: [{ id: 'ball', if: { flags: ['e34'], not: ['got_ball'] }, lines: answer('balai', 'ball'), do: [{ give: 'ball' }, { set: 'got_ball' }, { sound: 'take' }] }],
+  bemol: [{ id: 'fuse', if: { flags: ['elec_open'], not: ['got_fuse'] }, lines: answer('bemol', 'fuse'), do: [{ give: 'fuse' }, { set: 'got_fuse' }, { sound: 'take' }] }],
 };
 
 export const DIALOGUES3: readonly Dialogue[] = [
