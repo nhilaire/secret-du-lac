@@ -66,5 +66,5 @@ export const HOTSPOTS2: readonly Hotspot[] = [
   thing('church', 'rake', 96, 66, 22, 50, 106, 130, take('rake', { if: { flags: ['e20'] } })),
   thing('mairie', 'ribbon', 234, 80, 22, 22, 244, 132, take('ribbon')),
   thing('archives', 'tornPhoto', 58, 72, 22, 22, 68, 130, take('piece1', { if: { flags: ['e20'] } })),
-  thing('lavoir', 'slate', 154, 122, 22, 22, 164, 136, take('pebble', { if: { flags: ['e20'] } })),
+  thing('lavoir', 'slate', 154, 122, 22, 22, 164, 136, take('pebble')),
 ];

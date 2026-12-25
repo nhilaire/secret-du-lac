@@ -135,6 +135,8 @@ const toLake: readonly Action[] = [travel('park'), done, exit('park.pathLake')];
 export const LEADS2: Readonly<Record<'queen' | 'niveau' | 'cheat' | 'keys' | 'pontoon' | 'photo' | 'table' | 'island', readonly Action[]>> = {
   // E21 to E23: the seeds, the duck, the queen, the two mates in one.
   queen: [
+    ...toChess,
+    ask('gerard', 'birds'),
     travel('centre'),
     done,
     exit('centre.bakeryDoor'),

@@ -379,7 +379,8 @@ describe('save (AC-11, AC-12, AC-54) and play time (AC-13)', () => {
     loaded = deserialize(serialize(next.state)) as GameState;
     expect(loaded.scenes).toEqual(['end1']);
     next = apply(loaded, done);
-    expect(next.out).toEqual([]);
+    // Closing it sends no event again; Nico wakes up at home (AC-94).
+    expect(next.out).toEqual([{ t: 'place', id: 'home' }]);
     expect(next.state.scenes).toEqual([]);
     expect(apply(next.state, { type: 'use', item: 'planFull', hotspot: 'mediaIn.archibald' }).out.some((o) => o.t === 'solved' || o.t === 'chapterDone')).toBe(false);
   });

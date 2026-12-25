@@ -1113,6 +1113,63 @@ tags:
       id: "map"
     timeout: 5000
 - tapOn:
+    id: "pin-park"
+- tapOn:
+    id: "pin-park"
+- extendedWaitUntil:
+    visible:
+      id: "place-park"
+    timeout: 20000
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-park.pathChess"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-chess.gerard"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-birds"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
     id: "pin-centre"
 - tapOn:
     id: "pin-centre"
@@ -1174,13 +1231,10 @@ tags:
     visible:
       id: "place-park"
     timeout: 20000
-- repeat:
-    while:
-      notVisible:
-        id: "scene-calm"
-    commands:
-      - tapOn:
-          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
 - tapOn:
     id: "exit-park.pathLake"
 - extendedWaitUntil:

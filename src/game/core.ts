@@ -24,7 +24,7 @@ import {
   TUTORIAL_END,
   WRONG_LINES,
 } from './data/story';
-import { Action, Chapter, CharacterId, Cond, Dialogue, EventId, Fx, GameState, Hotspot, ItemId, Out, PlaceId, Puzzles, Result, Rule, Topic, TrayPiece, Trigger, Verb } from './types';
+import { Action, Chapter, CharacterId, Cond, Dialogue, EventId, Fx, GameState, Hotspot, ItemId, Out, PlaceId, Puzzles, Result, Rule, SceneId, Topic, TrayPiece, Trigger, Verb } from './types';
 
 // 2: the open town (the events E06 to E08 and E17 changed meaning, the saves of version 1 cannot be resumed).
 export const SAVE_VERSION = 2;
@@ -315,10 +315,17 @@ export function apply(s: GameState, a: Action): Result {
   return r.state === s || a.type === 'tick' || a.type === 'moved' ? r : { state: settle(r.state, r.out), out: r.out };
 }
 
+// The chapter screens after which Nico wakes up at home (the next morning).
+const WAKES_AT_HOME: readonly SceneId[] = ['end1', 'end2'];
+
 function step(s: GameState, a: Action): Result {
   const out: Out[] = [];
   if (a.type === 'tick') return { state: { ...s, playMs: s.playMs + Math.max(0, a.ms) }, out };
-  if (a.type === 'sceneDone') return { state: { ...s, scenes: s.scenes.slice(1) }, out };
+  if (a.type === 'sceneDone') {
+    const rest = { ...s, scenes: s.scenes.slice(1) };
+    // A night passes after chapters 1 and 2: the next day starts at home.
+    return { state: s.scenes[0] && WAKES_AT_HOME.includes(s.scenes[0]) && s.place !== 'home' ? enter(rest, 'home', 'map', out) : rest, out };
+  }
   // While a cutscene or a chapter screen is pending, nothing else is accepted.
   if (s.scenes.length > 0) return { state: s, out };
 

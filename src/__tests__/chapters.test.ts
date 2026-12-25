@@ -92,6 +92,10 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     expect(verbsOfIds(at(s, 'chess'), 'chess.bench')).toEqual(['look']);
     expect(topics(s, 'gerard')).toContain('birds');
     expect(apply(at(s, 'chess'), ask('gerard', 'birds')).state.clues).toContain('seedsBirds');
+    // The baker gives nothing before Gérard has said who keeps his seeds.
+    expect(topics(s, 'baker')).not.toContain('seeds');
+    expect(apply(at(s, 'bakery'), ask('baker', 'seeds')).state).toEqual(at(s, 'bakery'));
+    s = apply(at(s, 'chess'), ask('gerard', 'birds')).state;
     expect(topics(s, 'baker')).toContain('seeds');
     s = apply(at(s, 'bakery'), ask('baker', 'seeds')).state;
     expect([hasItem(s, 'seeds'), topics(s, 'baker').includes('seeds')]).toEqual([true, false]);
@@ -103,7 +107,10 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     s = apply(s, verb('take', 'lake.nest')).state;
     expect(hasItem(s, 'queen')).toBe(true);
     expect(seen(run(s, [exit('lake.path'), exit('park.pathLake')]), 'lake.duck')).toBe(false);
+    // The queen put on the table does the same as the queen given to Gérard.
+    const onTable = apply(at(s, 'chess'), give('queen', 'chess.table'));
     s = apply(at(s, 'chess'), give('queen', 'chess.gerard')).state;
+    expect([onTable.state.flags, onTable.state.inventory, lines(onTable.out)]).toEqual([s.flags, s.inventory, ['line.e21.a', 'line.e21.b']]);
     expect([hasFlag(s, 'e21'), hasItem(s, 'queen'), chessProblem(s)]).toEqual([true, false, 1]);
     expect(apply(s, verb('use', 'chess.table')).out).toContainEqual({ t: 'view', id: 'chess' });
   });
@@ -188,10 +195,10 @@ describe('chapter 2: the lake (AC-62, AC-64)', () => {
     let s = at(until('e20'), 'lake');
     expect(apply(s, verb('talk', 'lake.niveau')).out.some((o) => o.t === 'dialogue')).toBe(true);
     refused(s, verb('take', 'lake.case'), 'line.caseNo');
-    // The pebbles of the shore are round: the flat stone is at the lavoir, from chapter 2 on.
+    // The pebbles of the shore are round: the flat stone is at the lavoir, from the start of the game.
     refused(s, verb('take', 'lake.pebbles'), 'line.pebbleRound');
     expect(apply(s, verb('take', 'lake.pebbles')).state.clues).toContain('flatStone');
-    expect(seen(at(until('e19'), 'lavoir'), 'lavoir.slate')).toBe(false);
+    expect(seen(at(newGame(), 'lavoir'), 'lavoir.slate')).toBe(true);
     s = at(apply(at(s, 'lavoir'), verb('take', 'lavoir.slate')).state, 'lake');
     expect([hasItem(s, 'pebble'), seen(at(s, 'lavoir'), 'lavoir.slate')]).toEqual([true, false]);
     s = apply(s, give('pebble', 'lake.tripod')).state;
@@ -359,7 +366,8 @@ describe('chapter 2: the old photo, the board and the island (AC-65, AC-66)', ()
     expect(end.unlocked).toEqual(expect.arrayContaining(['stadium', 'bruyeres', 'xeraco']));
     expect(end.clues).toContain('islandSentence');
     expect(currentChapter(drain(end))).toBe(3);
-    refused(drain(end), verb('use', 'island.stone'), 'line.stoneDone');
+    // The next morning Nico is at home (AC-94): back on the island, the stone is done.
+    refused(at(drain(end), 'island'), verb('use', 'island.stone'), 'line.stoneDone');
   });
 });
 
@@ -368,7 +376,7 @@ describe('the town of chapter 1 in chapters 2 and 3 (AC-84)', () => {
   // fromStart: in place and takeable from the start of the game (the replay of 2026-12-24/25).
   const FROM: readonly { item: ItemId; take?: string; topic?: [CharacterId, string]; usedIn: PlaceId; before: EventId; fromStart?: true }[] = [
     { item: 'seeds', topic: ['baker', 'seeds'], usedIn: 'lake', before: 'e19' },
-    { item: 'pebble', take: 'lavoir.slate', usedIn: 'lake', before: 'e19' },
+    { item: 'pebble', take: 'lavoir.slate', usedIn: 'lake', before: 'e19', fromStart: true },
     { item: 'rake', take: 'church.rake', usedIn: 'bellevue', before: 'e19' },
     { item: 'ribbon', take: 'mairie.ribbon', usedIn: 'bellevue', before: 'e19', fromStart: true },
     { item: 'piece1', take: 'archives.tornPhoto', usedIn: 'bellevue', before: 'e19' },
@@ -856,6 +864,39 @@ describe('decoys of chapters 2 and 3 (AC-77)', () => {
   });
 });
 
+describe('a new day starts at home (AC-94)', () => {
+  // The solution played until the given event, its scenes still to watch.
+  const reach = (event: EventId): GameState => {
+    let s = newGame();
+    for (const a of SOLUTION) {
+      s = apply(s, a).state;
+      if (hasFlag(s, event)) return s;
+    }
+    throw new Error(`event ${event} never happens`);
+  };
+  it.each([['e20', 'end1'], ['e34', 'end2']] as const)('after the night that follows %s, Nico wakes up at home once the chapter screen is closed', (event, ending) => {
+    let s = reach(event);
+    const before = s.place;
+    expect(before).not.toBe('home');
+    // The cutscene and the chapter screen play where the chapter ended.
+    while (s.scenes[0] !== ending) s = apply(s, { type: 'sceneDone' }).state;
+    expect(s.place).toBe(before);
+    const r = apply(s, { type: 'sceneDone' });
+    expect(r.state.scenes).toEqual([]);
+    expect(r.state.place).toBe('home');
+    expect(r.out).toContainEqual({ t: 'place', id: 'home' });
+    // Nothing else moved: same flags, same inventory, and the map is still open.
+    expect([r.state.flags, r.state.inventory]).toEqual([s.flags, s.inventory]);
+    expect(apply(r.state, { type: 'travel', place: 'centre' }).state.place).toBe('centre');
+  });
+  it.each([['e45', 'end3'], ['e51', 'end4']] as const)('after %s no night passes at home: Nico stays where he is', (event, ending) => {
+    let s = reach(event);
+    const before = s.place;
+    while (s.scenes[0] !== ending) s = apply(s, { type: 'sceneDone' }).state;
+    expect(apply(s, { type: 'sceneDone' }).state.place).toBe(before);
+  });
+});
+
 describe('one day per chapter (AC-85)', () => {
   const lookAt = (s: GameState, id: string) => lines(apply(at(s, (hotspotOf(id) as Hotspot).place), verb('look', id)).out);
 
@@ -908,13 +949,12 @@ describe('one day per chapter (AC-85)', () => {
   it.each([
     ['church.rake', /ce matin/, /this morning/],
     ['archives.tornPhoto', /hier soir/, /last night/],
-    ['lavoir.slate', /Cette nuit/, /Last night/],
   ] as const)('%s: its look line says why it is there now, in both languages', (id, fr, en) => {
     expect(storyText('fr', `look.${id}`)).toMatch(fr);
     expect(storyText('en', `look.${id}`)).toMatch(en);
   });
-  it('the colander and the ribbon, there from the start, have look lines with no time word', () => {
-    for (const id of ['mairie.ribbon', 'home.colander']) {
+  it('the colander, the ribbon and the flat stone, there from the start, have look lines with no time word', () => {
+    for (const id of ['mairie.ribbon', 'home.colander', 'lavoir.slate']) {
       expect(storyText('fr', `look.${id}`)).not.toMatch(/hier|ce matin|cette nuit|ce soir/i);
       expect(storyText('en', `look.${id}`)).not.toMatch(/last night|yesterday|this morning|tonight/i);
     }

@@ -87,3 +87,5 @@ Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-
 - [x] T-47 The night of chapter 4: night flag from E45 to E51, town scenes drawn by night, characters away, doors closed (AC-91) - proof: unit
 - [x] T-48 Madame Tampon back at E51: she stamps the complete petition, needed for the third claim (AC-76, AC-92) - proof: unit
 - [x] T-49 Threads of the story tied: the sponge, the torn fragment and the door shut for good, the pail read aloud, the keepers of 1850, Nico's grandfather, Zoé, Monsieur Niveau (AC-87, AC-88, AC-93) - proof: unit
+- [x] T-50 Phone test of 2026-12-25: Nico wakes up at home after chapters 1 and 2 (AC-94) - proof: unit
+- [x] T-51 Phone test of 2026-12-25: the flat stone of the lavoir is there from the start; the baker gives the seeds only once Gérard has spoken of the birds; the queen put on the chess table counts as given to Gérard (AC-61, AC-62, AC-84, AC-85) - proof: unit
