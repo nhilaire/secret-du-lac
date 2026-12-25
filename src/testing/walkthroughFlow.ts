@@ -58,7 +58,7 @@ function screenshots(): Record<number, string> {
     [at((a) => a.type === 'use' && a.hotspot === 'lavoir.mossStone')]: 'walk-03-inscription',
     [at((a) => a.type === 'pianoKey')]: 'walk-04-piano',
     [at((a) => a.type === 'rope' && a.rope === 'l')]: 'walk-05-ropes',
-    [at((a) => a.type === 'chessMove' && a.from === 'c4')]: 'walk-06-chess-problem',
+    [at((a) => a.type === 'chessMove' && a.from === 'd3' && a.to === 'd8')]: 'walk-06-chess-problem',
     [at((a) => a.type === 'chessPlace' && a.piece === 'B')]: 'walk-07-chess-placing',
     [at((a) => a.type === 'stone' && a.square === 'b5')]: 'walk-08-stone',
     [at((a) => a.type === 'seq' && a.id === 'moon')]: 'walk-09-belts',

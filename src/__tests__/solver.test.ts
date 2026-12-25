@@ -131,10 +131,7 @@ describe('no dead end, chapter by chapter (AC-45)', () => {
         case 'chess':
           return [
             { type: 'chessReset' },
-            { type: 'chessMove', from: 'a1', to: 'a8' },
-            { type: 'chessMove', from: 'g5', to: 'f7' },
-            { type: 'chessMove', from: 'c4', to: 'g8' },
-            { type: 'chessMove', from: 'h6', to: 'f7' },
+            ...['h5f7', 'h5h7', 'd3h3', 'd3d8', 'd2g5', 'g5d8'].map((m): Action => ({ type: 'chessMove', from: m.slice(0, 2), to: m.slice(2) })),
             ...(Object.keys(TRAY_TARGET) as TrayPiece[]).map((piece): Action => ({ type: 'chessPlace', piece, square: TRAY_TARGET[piece] })),
           ];
         case 'island':
@@ -482,7 +479,8 @@ describe('free order of the leads in chapters 2 and 3 and in the epilogue (AC-78
       baker: [...go('centre', 'centre.bakeryDoor'), ask('baker')],
     };
     const none = { balai: [], bemol: [], loulou: [], gerard: [], baker: [] };
-    const claims = EPILOGUE.slice(EPILOGUE.findIndex((a) => a.type === 'travel' && a.place === 'xeraco'));
+    // The stamp of Madame Tampon, then the three claims.
+    const claims = EPILOGUE.slice(EPILOGUE.findIndex((a) => a.type === 'exit' && a.hotspot === 'centre.mairieDoor') - 1);
     const count = orders(epilogue(), signers, none, {}, (s, order) => {
       const end = play(s, claims);
       if (!['e52', 'e53', 'e54', 'e55'].every((e) => hasFlag(end, e)) || end.scenes.length) throw new Error(`${order.join('>')}: the end of the game is not reached`);
@@ -528,7 +526,7 @@ describe('clues of chapters 2 to 4 come before the puzzle they serve (AC-79)', (
     ['e21', chapter2, ['queenGone', 'nestWhite', 'seedsBirds'], []],
     ['e22', () => until('e21'), ['knightMove'], []],
     ['e24', chapter2, ['zoeProof', 'caseReport', 'niveauLevel', 'flatStone'], [...go('park'), done, { type: 'exit', hotspot: 'park.pathLake' }, { type: 'verb', verb: 'take', hotspot: 'lake.pebbles' }]],
-    ['e26', () => two('queen', 'niveau'), ['rookCheat', 'photoProof'], [...go('park', 'park.pathChess'), { type: 'chessMove', from: 'c4', to: 'g8' }]],
+    ['e26', () => two('queen', 'niveau'), ['rookCheat', 'photoProof'], [...go('park', 'park.pathChess'), { type: 'chessMove', from: 'd3', to: 'd8' }]],
     ['e29', chapter2, ['magpie', 'lampGlint', 'poleBalai', 'ribbonMairie'], [...go('church'), { type: 'verb', verb: 'take', hotspot: 'church.rake' }, ...go('bellevue'), give('rake', 'bellevue.lamp')]],
     ['e30', () => two('niveau', 'keys'), ['niveauCoffee', 'kettle'], []],
     ['e31', chapter2, ['photoArchives'], []],

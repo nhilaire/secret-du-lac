@@ -107,23 +107,43 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     expect([hasFlag(s, 'e21'), hasItem(s, 'queen'), chessProblem(s)]).toEqual([true, false, 1]);
     expect(apply(s, verb('use', 'chess.table')).out).toContainEqual({ t: 'view', id: 'chess' });
   });
-  it('E22 and E23: only the mating move counts, any other move sets the position again', () => {
+  it('E22 and E23: a mate in one on a full board, then a mate in two; any other move sets the position again', () => {
     let s = at(chapter2('queen'), 'chess');
     expect(hasFlag(s, 'e23')).toBe(true);
     s = run(until('e21'), []);
-    for (const [event, from, to] of [['e22', 'a1', 'a8'], ['e23', 'g5', 'f7']] as const) {
-      const pos = chessPosition(s) as NonNullable<ReturnType<typeof chessPosition>>;
-      for (const wrong of legalMoves(pos, 'w').filter((m) => !isMate(playMove(pos, m), 'b'))) {
-        const r = apply(s, move(wrong.from, wrong.to));
-        expect(lines(r.out)).toEqual(['line.chessMiss']);
-        expect(r.state).toEqual(s);
-      }
-      // A move that is not legal does nothing at all.
-      expect(apply(s, move(from, from)).state).toBe(s);
-      s = apply(s, move(from, to)).state;
-      expect(hasFlag(s, event)).toBe(true);
+    // Problem 1: only the mating move counts.
+    const one = chessPosition(s) as NonNullable<ReturnType<typeof chessPosition>>;
+    expect(Object.keys(one).length).toBeGreaterThanOrEqual(24);
+    for (const wrong of legalMoves(one, 'w').filter((m) => !isMate(playMove(one, m), 'b'))) {
+      const r = apply(s, move(wrong.from, wrong.to));
+      expect(lines(r.out)).toEqual(['line.chessMiss']);
+      expect(r.state).toEqual(s);
     }
-    expect(chessProblem(s)).toBe(3);
+    // A move that is not legal does nothing at all.
+    expect(apply(s, move('h5', 'h5')).state).toBe(s);
+    s = apply(s, move('h5', 'f7')).state;
+    expect([hasFlag(s, 'e22'), chessProblem(s)]).toEqual([true, 2]);
+    // Problem 2: only the key is followed by Black's reply; then only the mate counts.
+    const two = chessPosition(s) as NonNullable<ReturnType<typeof chessPosition>>;
+    for (const wrong of legalMoves(two, 'w').filter((m) => m.from + m.to !== 'h5h7')) {
+      const r = apply(s, move(wrong.from, wrong.to));
+      expect(lines(r.out)).toEqual(['line.chessMiss']);
+      expect(r.state).toEqual(s);
+    }
+    const key = apply(s, move('h5', 'h7'));
+    expect([lines(key.out), key.state.puz.chess, hasFlag(key.state, 'e23')]).toEqual([['line.chessReply2'], 1, false]);
+    const after = chessPosition(key.state) as NonNullable<ReturnType<typeof chessPosition>>;
+    expect([after.h7, after.h5]).toEqual(['bK', undefined]);
+    for (const wrong of legalMoves(after, 'w').filter((m) => !isMate(playMove(after, m), 'b'))) {
+      const r = apply(key.state, move(wrong.from, wrong.to));
+      expect(lines(r.out)).toEqual(['line.chessMiss']);
+      expect(chessPosition(r.state)).toEqual(two);
+    }
+    // Leaving the view sets the position again.
+    expect(chessPosition(apply(key.state, { type: 'chessReset' }).state)).toEqual(two);
+    s = apply(key.state, move('d3', 'h3')).state;
+    expect(hasFlag(s, 'e23')).toBe(true);
+    expect([chessProblem(s), s.puz.chess]).toEqual([3, 0]);
   });
   it('E26 to E28: Gérard cheats until he sees the photo of the honest position', () => {
     // The camera before the second mate: nothing to prove yet.
@@ -132,8 +152,9 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     expect([chessProblem(s), chessCheat(s)]).toEqual([3, true]);
     const honest = chessPosition(s);
     // The key, then the rook that was not there: the problem cannot be won.
-    const key = apply(s, move('c4', 'g8'));
+    const key = apply(s, move('d3', 'd8'));
     expect(lines(key.out)).toEqual(['line.heron']);
+    expect((chessPosition(key.state) as Record<string, string>).d5).toBe('bR');
     expect(hasFlag(key.state, 'rook_seen')).toBe(true);
     const cheated = chessPosition(key.state) as NonNullable<ReturnType<typeof chessPosition>>;
     for (const m of legalMoves(cheated, 'w')) {
@@ -141,7 +162,7 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
       expect(hasFlag(r.state, 'e28')).toBe(false);
       expect(chessPosition(r.state)).toEqual(honest);
     }
-    expect(lines(apply(key.state, move('h6', 'f7')).out)).toEqual(['line.chessRigged.a', 'line.chessRigged.b']);
+    expect(lines(apply(key.state, move('d2', 'g5')).out)).toEqual(['line.chessRigged.a', 'line.chessRigged.b']);
     // The photo of the honest position, once.
     s = apply(s, give('camera', 'chess.table')).state;
     expect([hasItem(s, 'snapshot'), hasItem(s, 'camera'), hasFlag(s, 'e26')]).toEqual([true, true, true]);
@@ -149,11 +170,15 @@ describe('chapter 2: the chess table (AC-61, AC-63)', () => {
     s = apply(s, give('snapshot', 'chess.gerard')).state;
     expect([hasFlag(s, 'e27'), hasItem(s, 'snapshot'), chessCheat(s)]).toEqual([true, false, false]);
     refused(s, give('camera', 'chess.table'), 'line.cameraAgain');
-    // The honest game: the key, Black's reply, the mate.
-    const reply = apply(s, move('c4', 'g8'));
-    expect(lines(reply.out)).toEqual(['line.chessReply']);
+    // The honest game, a mate in three: the key, the double check, the mate; a wrong second move starts again.
+    const reply = apply(s, move('d3', 'd8'));
+    expect(lines(reply.out)).toEqual(['line.chessReply3.a']);
     expect(chessPlacing(reply.state)).toBe(false);
-    s = apply(reply.state, move('h6', 'f7')).state;
+    const slip = apply(reply.state, move('d2', 'e3'));
+    expect([lines(slip.out), chessPosition(slip.state)]).toEqual([['line.chessMiss'], honest]);
+    const double = apply(reply.state, move('d2', 'g5'));
+    expect([lines(double.out), double.state.puz.chess, hasFlag(double.state, 'e28')]).toEqual([['line.chessReply3.b'], 2, false]);
+    s = apply(double.state, move('g5', 'd8')).state;
     expect([hasFlag(s, 'e28'), hasItem(s, 'piece3'), chessPlacing(s), chessPosition(s)]).toEqual([true, true, true, null]);
   });
 });
@@ -707,7 +732,7 @@ describe('chapter 4 (AC-73 to AC-75, AC-86 to AC-89)', () => {
     // Earlier pulls do not matter: the last three count.
     expect(hasFlag(run(s, [rope('Large'), rope('Small'), rope('Medium'), rope('Large')]), 'e51')).toBe(true);
     const r = apply(run(s, [rope('Small'), rope('Medium')]), rope('Large'));
-    expect([hasFlag(r.state, 'e51'), hasFlag(r.state, 'shut'), r.state.scenes]).toEqual([true, false, ['cut11', 'end4']]);
+    expect([hasFlag(r.state, 'e51'), hasFlag(r.state, 'shut'), r.state.scenes]).toEqual([true, true, ['cut11', 'end4']]);
     const out = drain(r.state);
     expect(currentChapter(out)).toBe(5);
     refused(out, rope('Large'), 'line.ropesDone');
@@ -776,7 +801,10 @@ describe('the epilogue (AC-76)', () => {
     // Four signatures are not enough.
     refused(s, give('petition', 'hall.pognon'), 'line.petitionShort');
     for (const item of s.inventory.filter((i) => i !== 'petition')) refused(s, give(item, 'hall.pognon'), 'line.claimWrong');
-    s = at(sign(s, SIGNERS[4]), 'hall');
+    s = sign(s, SIGNERS[4]);
+    // Complete, but not yet stamped by Madame Tampon.
+    refused(at(s, 'hall'), give('petition', 'hall.pognon'), 'line.petitionUnstamped');
+    s = at(apply(at(s, 'mairie'), give('petition', 'mairie.tampon')).state, 'hall');
     const end = apply(s, give('petition', 'hall.pognon'));
     expect([hasFlag(end.state, 'e55'), end.state.scenes, isFinished(end.state)]).toEqual([true, ['cut10', 'end5'], true]);
     expect(end.out).toContainEqual(expect.objectContaining({ t: 'chapterDone', chapter: 5 }));
@@ -890,5 +918,82 @@ describe('one day per chapter (AC-85)', () => {
       expect(storyText('fr', `look.${id}`)).not.toMatch(/hier|ce matin|cette nuit|ce soir/i);
       expect(storyText('en', `look.${id}`)).not.toMatch(/last night|yesterday|this morning|tonight/i);
     }
+  });
+});
+
+describe('the night of chapter 4, Madame Tampon and the threads of the story (AC-91 to AC-93)', () => {
+  const differs = (a: GameState, b: GameState) => {
+    const x = paintScene(a).data;
+    const y = paintScene(b).data;
+    return x.some((v, i) => v !== y[i]);
+  };
+  it('night falls at E45 and ends at E51: nobody at their post, the doors closed, the town drawn by night (AC-91)', () => {
+    const day = until('e44');
+    const night = until('e45');
+    const after = until('e51');
+    expect([hasFlag(day, 'night'), hasFlag(night, 'night'), hasFlag(after, 'night')]).toEqual([false, true, false]);
+    const people = [['bakery', 'baker'], ['music', 'bemol'], ['school', 'balai'], ['park', 'loulou'], ['chess', 'gerard'], ['lake', 'zoe'], ['stadium', 'gazon'], ['gym', 'sifflet'], ['dojo', 'tatami']] as const;
+    for (const [place, who] of people) {
+      const id = `${place}.${who}`;
+      expect([id, seen(at(day, place), id), seen(at(night, place), id), seen(at(after, place), id)]).toEqual([id, true, false, true]);
+    }
+    // Those who are up that night.
+    expect([seen(at(night, 'xeraco'), 'xeraco.bernard'), seen(at(night, 'mediaIn'), 'mediaIn.archibald')]).toEqual([true, true]);
+    const doors = [['centre', 'centre.bakeryDoor'], ['centre', 'centre.mairieDoor'], ['stadium', 'stadium.gymDoor'], ['stadium', 'stadium.dojoDoor']] as const;
+    for (const [place, door] of doors) {
+      const r = apply(at(night, place), exit(door));
+      expect([door, r.state.place, lines(r.out)]).toEqual([door, place, [`locked.${door}`]]);
+      expect(apply(at(day, place), exit(door)).state.place).not.toBe(place);
+      expect(apply(at(after, place), exit(door)).state.place).not.toBe(place);
+    }
+    // Nico's home stays open: the alarm clock is there.
+    expect(run(night, [travel('street'), exit('street.door')]).place).toBe('home');
+    const byDay: GameState = { ...night, flags: night.flags.filter((f) => f !== 'night') };
+    for (const place of ['street', 'home', 'centre', 'lavoir', 'church', 'stadium', 'xeraco', 'park'] as const) {
+      expect([place, sceneKey(at(night, place)).endsWith('|night'), sceneKey(at(byDay, place)).includes('night')]).toEqual([place, true, false]);
+      expect([place, differs(at(night, place), at(byDay, place))]).toEqual([place, true]);
+    }
+    // Under the ground the torch makes the light: no night there.
+    for (const place of ['gallery', 'junction', 'rubble', 'guardians', 'chamber', 'crypt'] as const) {
+      expect([place, sceneKey(at(night, place)).includes('night'), differs(at(night, place), at(byDay, place))]).toEqual([place, false, false]);
+    }
+    expect(sceneKey(at(after, 'centre'))).not.toContain('night');
+  });
+  it('Madame Tampon is back at E51 and stamps the complete petition; Pognon refuses it without the stamp (AC-92)', () => {
+    expect([seen(at(until('e06'), 'mairie'), 'mairie.tampon'), seen(at(until('e07'), 'mairie'), 'mairie.tampon'), seen(at(until('e50'), 'mairie'), 'mairie.tampon')]).toEqual([true, false, false]);
+    const back = at(until('e51'), 'mairie');
+    expect(seen(back, 'mairie.tampon')).toBe(true);
+    refused(back, give('petition', 'mairie.tampon'), 'line.stampShort');
+    const full = until('e52');
+    expect(goalsOf(full).filter((g) => !g.done).map((g) => g.id)).toEqual(['stamp', 'stop']);
+    const toHall = [travel('xeraco'), exit('xeraco.mainDoors'), give('dossier', 'hall.pognon'), give('deed', 'hall.pognon')];
+    const unstamped = run(full, toHall);
+    expect(hasFlag(unstamped, 'e54')).toBe(true);
+    refused(unstamped, give('petition', 'hall.pognon'), 'line.petitionUnstamped');
+    const stamp = apply(at(full, 'mairie'), give('petition', 'mairie.tampon'));
+    expect([hasFlag(stamp.state, 'stamped'), hasItem(stamp.state, 'petition'), lines(stamp.out)]).toEqual([true, true, ['line.stamp.a', 'line.stamp.b', 'line.stamp.c']]);
+    refused(stamp.state, give('petition', 'mairie.tampon'), 'line.stampDone');
+    expect(lines(apply(stamp.state, { type: 'inspect', item: 'petition' }).out)).toEqual(['item.petition.stamped.look']);
+    const end = run(stamp.state, [...toHall, give('petition', 'hall.pognon')]);
+    expect([hasFlag(end, 'e55'), end.scenes]).toEqual([true, ['cut10', 'end5']]);
+  });
+  it('the threads of the story are tied (AC-93)', () => {
+    // The first claim: the ground is a sponge, the car park would sink.
+    expect([storyText('fr', 'line.e53.a'), storyText('en', 'line.e53.a')]).toEqual([expect.stringMatching(/éponge/), expect.stringMatching(/sponge/)]);
+    // Pognon waited for someone to open the door, and tears a fragment out as he leaves: the slab stays down for good.
+    expect(storyText('fr', 'cut08.2')).toMatch(/ouvert la porte/);
+    expect(storyText('fr', 'cut08.7')).toMatch(/arrache.*fragment/);
+    const out = at(until('e51'), 'guardians');
+    const door = apply(out, exit('guardians.door'));
+    expect([hasFlag(out, 'shut'), door.state.place, lines(door.out)]).toEqual([true, 'guardians', ['line.guardiansDown']]);
+    // The pail read aloud makes the hall laugh; the only seal is the stamp of the town hall.
+    expect([storyText('fr', 'cut10.0'), storyText('fr', 'cut10.1'), storyText('fr', 'cut10.tampon')]).toEqual([expect.stringMatching(/Sceau de Bruguières/), expect.stringMatching(/«.Seau de Bruguières\..»/), expect.stringMatching(/sceau/)]);
+    expect([storyText('en', 'cut10.0'), storyText('en', 'cut10.1'), storyText('en', 'cut10.tampon')]).toEqual([expect.stringMatching(/Seal of Bruguières/), expect.stringMatching(/Pail of Bruguières/), expect.stringMatching(/seal/)]);
+    // Who the guardians were, Nico's grandfather, Zoé, Monsieur Niveau.
+    expect(topics(until('e20'), 'archibald')).toContain('keepers');
+    expect(storyText('fr', 'dlg.archibald.keepers.a1')).toMatch(/1850.*sonneur.*table d.échecs.*école/);
+    expect(storyText('fr', 'cut09.6')).toMatch(/grand-père/);
+    expect(storyText('fr', 'cut10.zoe')).toMatch(/journal/);
+    expect(storyText('fr', 'cut10.niveau')).toMatch(/Niveau.*café/);
   });
 });

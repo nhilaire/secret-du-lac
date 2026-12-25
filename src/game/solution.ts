@@ -145,13 +145,13 @@ export const LEADS2: Readonly<Record<'queen' | 'niveau' | 'cheat' | 'keys' | 'po
     ...toChess,
     give('queen', 'chess.gerard'),
     open('chess.table'),
-    move('a1', 'a8'),
-    move('g5', 'f7'),
+    move('h5', 'f7'),
+    move('h5', 'h7'), move('d3', 'h3'),
   ],
   // E24 and E25: the pebble, the report, the camera.
   niveau: [travel('lavoir'), take('lavoir.slate'), ...toLake, give('pebble', 'lake.tripod'), take('lake.case'), give('report', 'lake.zoe')],
   // E26 to E28: the photo of the honest position, then the mate in two.
-  cheat: [...toChess, give('camera', 'chess.table'), give('snapshot', 'chess.gerard'), open('chess.table'), move('c4', 'g8'), move('h6', 'f7')],
+  cheat: [...toChess, give('camera', 'chess.table'), give('snapshot', 'chess.gerard'), open('chess.table'), move('d3', 'd8'), move('d2', 'g5'), move('g5', 'd8')],
   // E29: the pole, the ribbon, the rake, the keys.
   keys: [
     travel('school'),
@@ -290,6 +290,10 @@ export const EPILOGUE: readonly Action[] = [
   travel('centre'),
   exit('centre.bakeryDoor'),
   ask('baker', 'sign'),
+  // Madame Tampon is back: the complete petition gets the stamp of the town hall.
+  travel('centre'),
+  exit('centre.mairieDoor'),
+  give('petition', 'mairie.tampon'),
   travel('xeraco'),
   exit('xeraco.mainDoors'),
   give('dossier', 'hall.pognon'),

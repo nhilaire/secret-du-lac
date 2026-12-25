@@ -8,7 +8,8 @@ export const ITEM_VIEWS3: Partial<Record<ItemId, ViewId>> = { registerPhoto: 're
 export const AUTOS3: readonly Auto[] = [];
 export const FRAGMENTS: readonly ItemId[] = ['fragmentTower', 'fragmentBoard', 'fragmentStar'];
 
-const thirdAct: readonly Fx[] = [{ event: 'e45' }, { give: 'torch' }, ...says('archibald', 'line.e45', 3), { scene: 'cut07' }, { scene: 'end3' }];
+// E45 ends the day: the night of chapter 4 falls on the town (until E51).
+const thirdAct: readonly Fx[] = [{ event: 'e45' }, { set: 'night' }, { give: 'torch' }, ...says('archibald', 'line.e45', 3), { scene: 'cut07' }, { scene: 'end3' }];
 
 export const RULES3: readonly Rule[] = [
   // ---- E35: a hot lime-blossom tea for Bernard ----

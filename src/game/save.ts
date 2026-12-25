@@ -17,7 +17,7 @@ function readPuzzles(v: unknown): Puzzles | null {
   if (v === undefined) return newPuzzles();
   if (!v || typeof v !== 'object') return null;
   const p = v as Record<string, unknown>;
-  if (p.chess !== 0 && p.chess !== 1) return null;
+  if (p.chess !== 0 && p.chess !== 1 && p.chess !== 2) return null;
   if (!p.placed || typeof p.placed !== 'object' || !isStrings(Object.values(p.placed))) return null;
   for (const k of ['stone', 'seq', 'ringBells']) if (!isStrings(p[k])) return null;
   if (!isHands(p.clock) || !isHands(p.ringClock) || !Number.isInteger(p.ringPiece)) return null;

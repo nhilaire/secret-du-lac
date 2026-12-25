@@ -109,9 +109,16 @@ export const RULES4: readonly Rule[] = [
     { on: { verb: 'use', on: `crypt.rope${rope.name}` }, if: { flags: ['e51'] }, do: [say('line.ropesDone')] },
     { on: { verb: 'use', on: `crypt.rope${rope.name}` }, do: [{ sound: rope.sound }, say('line.ropePull'), { touch: rope.touch }] },
   ]),
-  { on: { special: 'chime:order' }, if: { not: ['e51'] }, do: [{ event: 'e51' }, { unset: 'shut' }, { sound: 'success' }, { scene: 'cut11' }, { scene: 'end4' }] },
+  { on: { special: 'chime:order' }, if: { not: ['e51'] }, do: [{ event: 'e51' }, { unset: 'night' }, { unset: 'tampon_away' }, { sound: 'success' }, { scene: 'cut11' }, { scene: 'end4' }] },
+  // The slab of the guardians, down for good since Pognon tore the star out of it.
+  { on: { special: 'locked:guardians.door' }, if: { flags: ['shut'] }, do: [say('line.guardiansDown')] },
 
   // ---- The epilogue: the three claims of Pognon (E53 to E55) ----
+  // Madame Tampon, back from her break at last, stamps the complete petition: the seal of the town hall.
+  { on: { use: 'petition', on: 'mairie.tampon' }, if: { flags: ['e52'], not: ['stamped'] }, do: [{ set: 'stamped' }, { sound: 'padlock' }, say('line.stamp.a', 'tampon'), say('line.stamp.b', 'tampon'), say('line.stamp.c')] },
+  { on: { use: 'petition', on: 'mairie.tampon' }, if: { flags: ['stamped'] }, do: [say('line.stampDone', 'tampon')] },
+  { on: { use: 'petition', on: 'mairie.tampon' }, do: [say('line.stampShort', 'tampon')] },
+  { on: { inspect: 'petition' }, if: { flags: ['stamped'] }, do: [say('item.petition.stamped.look')] },
   { on: { inspect: 'petition' }, if: { flags: ['e52'] }, do: [say('item.petition.full.look')] },
   { on: { use: 'dossier', on: 'hall.pognon' }, if: { not: ['e53'] }, do: [{ event: 'e53' }, { sound: 'hall' }, say('line.e53.a'), say('line.e53.b', 'pognon'), say('claim.2', 'pognon')] },
   {
@@ -119,7 +126,8 @@ export const RULES4: readonly Rule[] = [
     if: { flags: ['e53'], not: ['e54'] },
     do: [{ event: 'e54' }, { sound: 'hall' }, say('line.e54.a'), say('deed.text', 'narrator'), say('line.e54.b', 'pognon'), say('claim.3', 'pognon')],
   },
-  { on: { use: 'petition', on: 'hall.pognon' }, if: { flags: ['e54', 'e52'], not: ['e55'] }, do: [{ event: 'e55' }, { sound: 'hall' }, ...says('hero', 'line.e55', 2), { scene: 'cut10' }, { scene: 'end5' }] },
+  { on: { use: 'petition', on: 'hall.pognon' }, if: { flags: ['e54', 'e52'], not: ['stamped'] }, do: [say('line.petitionUnstamped', 'pognon')] },
+  { on: { use: 'petition', on: 'hall.pognon' }, if: { flags: ['e54', 'e52', 'stamped'], not: ['e55'] }, do: [{ event: 'e55' }, { sound: 'hall' }, ...says('hero', 'line.e55', 2), { scene: 'cut10' }, { scene: 'end5' }] },
   { on: { use: 'petition', on: 'hall.pognon' }, if: { flags: ['e54'], not: ['e52'] }, do: [say('line.petitionShort')] },
   { on: { special: 'use:hall.pognon' }, do: [say('line.claimWrong', 'pognon')] },
 ];
@@ -134,6 +142,8 @@ const sign = (who: CharacterId): Topic => ({
 export const TOPICS4: Partial<Record<CharacterId, readonly Topic[]>> = {
   ...Object.fromEntries(SIGNERS.map((who) => [who, [sign(who)]])),
   archibald: [
+    // Who the three guardians were: one time, three inhabitants, three hiding places.
+    { id: 'keepers', if: { flags: ['e20'], not: ['e50'] }, lines: [t('archibald', 'dlg.archibald.keepers.a1'), t('archibald', 'dlg.archibald.keepers.a2')] },
     { id: 'gallery', if: { flags: ['e45'], not: ['e50'] }, lines: [t('archibald', 'dlg.archibald.gallery.a1'), t('archibald', 'dlg.archibald.gallery.a2')] },
     // In the chamber, once Pognon is gone: the hint said in CUT08, for whoever missed it.
     { id: 'search', if: { flags: ['e50'], not: ['deedFound'] }, lines: [t('archibald', 'cut08.archibald2')] },
@@ -161,12 +171,13 @@ export const GOALS4: readonly Goal[] = [
   { id: 'seal', from: 'e49', done: 'deedFound' },
   { id: 'out', from: 'deedFound', done: 'e51' },
   { id: 'petition', from: 'e51', done: 'e52' },
+  { id: 'stamp', from: 'e52', done: 'stamped' },
   { id: 'stop', from: 'e51', done: 'e55' },
 ];
 
 export const CUTSCENES4: Partial<Record<SceneId, readonly { who: Speaker; key: string }[]>> = {
   cut08: [t('narrator', 'cut08.1'), t('pognon', 'cut08.2'), t('narrator', 'cut08.3'), t('narrator', 'chamber.bucket'), t('pognon', 'cut08.pognon'), t('archibald', 'cut08.archibald'), t('pognon', 'cut08.6'), t('narrator', 'cut08.7'), t('archibald', 'cut08.archibald2')],
-  cut09: [t('narrator', 'cut09.1'), t('archibald', 'deed.text'), t('zoe', 'cut09.3'), t('zoe', 'cut09.5')],
+  cut09: [t('narrator', 'cut09.1'), t('archibald', 'deed.text'), t('archibald', 'cut09.6'), t('hero', 'cut09.7'), t('zoe', 'cut09.3'), t('zoe', 'cut09.5')],
   cut11: [t('narrator', 'cut11.1'), t('bemol', 'cut11.2'), t('narrator', 'cut11.3'), t('narrator', 'cut09.4')],
-  cut10: [t('narrator', 'cut10.1'), t('pognon', 'cut10.2'), t('bernard', 'cut10.3'), t('narrator', 'cut10.4')],
+  cut10: [t('pognon', 'cut10.0'), t('narrator', 'cut10.1'), t('tampon', 'cut10.tampon'), t('pognon', 'cut10.2'), t('bernard', 'cut10.3'), t('zoe', 'cut10.zoe'), t('narrator', 'cut10.niveau'), t('narrator', 'cut10.4')],
 };

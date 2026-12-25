@@ -44,7 +44,7 @@ export const HOTSPOTS4: readonly Hotspot[] = [
   exit('guardians', 'back', 'rubble', 8, 56, 28, 64, 28, 130),
   thing('guardians', 'socketTower', 52, 70, 24, 24, 64, 130),
   thing('guardians', 'socketBoard', 84, 70, 24, 24, 96, 130),
-  exit('guardians', 'door', 'chamber', 136, 34, 48, 82, 160, 126, { flags: ['e49'] }),
+  exit('guardians', 'door', 'chamber', 136, 34, 48, 82, 160, 126, { flags: ['e49'], not: ['shut'] }),
   thing('guardians', 'socketStar', 196, 70, 24, 24, 208, 130),
   thing('guardians', 'rings', 232, 50, 60, 60, 262, 130, USE),
 

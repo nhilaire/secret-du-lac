@@ -11,7 +11,10 @@ countdown to Pognon's presentation, and a visible reason for each object that ap
 after the replay of 2026-12-24/25, approved by the user on 2026-12-25: a fuller chapter 4 (a night in town, a small
 labyrinth under the lake, the escape through the crypt of the church), AC-73, AC-75, AC-78 and AC-86 to AC-89, and
 the fixes of that replay: colander and ribbon there from the start, a clearer code 742, the thermos at Loulou's,
-AC-84, AC-85 and AC-90)
+AC-84, AC-85 and AC-90; then, the same day, asked and approved by the user: the town drawn by night during the
+night of chapter 4 (AC-91), Madame Tampon back to stamp the complete petition (AC-92), the loose threads of the
+story tied after a critical reading (AC-93), and three different chess problems, a mate in one on a full board, a
+mate in two and a mate in three (AC-59, AC-63))
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
 > (`factory-app.json` "languages"; French is the reference).
@@ -366,7 +369,7 @@ Other rules:
 | CUT08 | E50 | Pognon bursts into the chamber, grabs the copper bucket, reads its inscription and chokes: « Un seau ?! ». Archibald explains the copyist's mistake. Pognon leaves with the bucket: he will build anyway, tomorrow, at the village hall; the door of the guardians drops shut behind him. Archibald: « Un seau… Non, attendez. Les anciens n'auraient pas caché un simple seau. Fouillez un peu plus là-bas. » |
 | CUT09 | deed found | The deed is read aloud. Zoé hands Nico a petition sheet: the inhabitants must be heard too; she feels a draught behind the grille of the spring |
 | CUT11 | E51 | Under the church, M. Bémol hears the three bells play the start of his tune, opens the trapdoor with a candle and helps everybody out. End screen of chapter 4 |
-| CUT10 | E55 | The hall laughs, Pognon gives up the Pognon Palace and leaves with his bucket; Bernard resigns and will keep the accounts of the pedal boats; the lake at sunset. End of the game |
+| CUT10 | E55 | Pognon holds up his « Sceau de Bruguières »; someone reads « Seau » on the copper and the hall laughs; Madame Tampon says the only seal that counts is the stamp of the town hall, on the petition; Pognon gives up the Pognon Palace and leaves with his bucket; Zoé says at last who she is (she writes for the little local paper); Monsieur Niveau finishes his coffee by a perfectly level lake; Bernard resigns and will keep the accounts of the pedal boats; the lake at sunset. End of the game |
 
 ### Notebook
 
@@ -407,13 +410,13 @@ back to, and the chess problems. All the leads are open at the same time.
 | Id | Event | Needs | Result |
 |---|---|---|---|
 | E21 | Give the white queen to Gérard, who refuses to play with an incomplete set | white queen | Problem 1 is on the board |
-| E22 | Solve problem 1 (mate in one) | E21 | Gérard sulks and sets problem 2 |
-| E23 | Solve problem 2 (mate in one, with a tempting capture that does not mate) | E22 | Gérard sets problem 3, and cheats |
+| E22 | Solve problem 1 (mate in one, on a full board) | E21 | Gérard sulks and sets problem 2 |
+| E23 | Solve problem 2 (mate in two: the queen is given away, the rook mates) | E22 | Gérard sets problem 3, and cheats |
 | E24 | Slip the flat stone (`lavoir`, from E20; the round pebbles of the shore are refused) under a leg of Monsieur Niveau's tripod | pebble | His level is off: he goes to fetch the spare one in his van (he cannot be talked to while he is away). His case, left on the pontoon, can be opened: the survey report. He comes back as soon as the report is taken |
 | E25 | Give the survey report to Zoé | report | She trusts Nico: Pognon's team has found a cavity under the lake. She lends her instant camera |
 | E26 | Use the camera on the chess table while problem 3 is waiting for Nico's first move | E23, camera | A photo of the honest position |
 | E27 | Give that photo to Gérard | E26 | Caught, he stops adding his black rook |
-| E28 | Solve problem 3 (mate in two) | E27 | Gérard gives the third piece of an old photo of his grandfather and leaves the board free |
+| E28 | Solve problem 3 (mate in three: the queen is given away, a double check, the bishop mates) | E27 | Gérard gives the third piece of an old photo of his grandfather and leaves the board free |
 | E29 | Give Loulou his keys back | keys | The kiosk opens (its kettle can be used) |
 | E30 | Tell Monsieur Niveau that the kiosk is open (dialogue topic) | E29, E24 and the report taken | He leaves for a coffee, for good: the pontoon is free and Loulou lends a pedal boat |
 | E31 | Assemble the three pieces of the old photo | the three pieces | The photo shows the chess table long ago, with four pieces standing on it |
@@ -450,16 +453,17 @@ The chess table:
   check, checkmate; no castling, no en passant, no promotion (no problem needs them).
 - Problem view: Nico plays White. Touching a white piece marks the squares it may go to with a dot and an
   outline (never by colour alone); touching a marked square plays the move.
-- Problems 1 and 2 are mates in one. The mating move fires the event; any other move gets a line of Gérard and
-  the position is set again. Problem 1 has exactly one mating move. Problem 2 has exactly one mating move and at
-  least one capture that does not mate.
-- Problem 3 is a mate in two: exactly one first move (the key) forces mate, no move mates at once. After the key
-  Black has at least one legal move, and whatever legal reply Black has, a mating move exists; the reply played
-  by the game is fixed in the data of the problem. A first move other than the key, or a second move that does
-  not mate, sets the position again.
+- Three problems, three different mates (amended on 2026-12-25: two of the first three were about a shut-in king).
+  Problem 1 is a mate in one on a full board, as in a real game (at least 24 pieces; the queen mates, backed by a
+  bishop): exactly one mating move; any other move gets a line of Gérard and the position is set again.
+- Problem 2 is a mate in two (the queen is given away, then a rook mates on the open file) and problem 3 a mate
+  in three (the queen is given away, a double check drives the king out, a bishop mates). Each has no shorter
+  mate and exactly one first move (the key) that forces it. After each forcing move the game plays Black's reply,
+  fixed in the data of the problem, with a line of Gérard; any move that is neither the forcing one nor a mate
+  sets the position again, as does leaving the view.
 - Gérard cheats: between E23 and E27, each time the position is set it is the honest one until Nico's first
   move; when Nico plays the key, Gérard cries « Oh ! Un héron ! » and Black's reply comes with one more black
-  rook on the board, with which no second move mates: every attempt ends with a line of Gérard and the position
+  rook on the board, with which the mate is gone: every attempt ends with a line of Gérard and the position
   is set again. Looking at the table after such an attempt says that this rook was not there a moment ago. The
   camera photographs the honest position (E26) while it is on the board. From E27 the rook is no longer added.
 - Placing view (from E28): a tray holds a rook, a knight, a bishop and a queen; touching a piece of the tray then
@@ -657,8 +661,11 @@ Rules:
 
 - Eight characters can sign, each through a dialogue topic available from E51: the baker, Monsieur Bémol,
   Monsieur Balai, Gérard, Loulou, Madame Sifflet, Maître Tatami and Monsieur Gazon. Each signs once, with a line
-  of his or her own. E52 fires at the fifth signature; the others can still sign. (Madame Tampon has not come
-  back from her break.)
+  of his or her own. E52 fires at the fifth signature; the others can still sign.
+- Madame Tampon, away since E07, is back at her desk from E51. She does not sign: she stamps. The complete
+  petition (E52) given to her gets the stamp of the town hall (`line.stamp.*`: the real « sceau » of Bruguières);
+  before E52 she answers that five signatures are the rule; once stamped, that one stamp is enough. Pognon
+  refuses a complete petition that is not stamped (`line.petitionUnstamped`): E55 needs the stamp.
 - The main doors of `xeraco` open at E51. In the hall Pognon states one claim at a time. An object that does
   not answer the current claim gets a line of Pognon and stays in the inventory; the petition with fewer than
   five signatures answers that signatures are missing.
@@ -860,11 +867,11 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-58 [unit] A save written by version 0.1.0 is read by 0.2.0 without loss: saved after E20 it continues with
   `park` and `bellevue` unlocked and the objectives of chapter 2 open; saved before E20 it continues unchanged.
 - AC-59 [unit] The chess rules: for every piece the legal moves and captures are right, a move that leaves the
-  own king in check is not legal, and check and checkmate are detected. Problem 1 has exactly one mating move;
-  problem 2 exactly one mating move and at least one capture that does not mate; problem 3 no mate in one and
-  exactly one first move after which Black has at least one legal move and every legal reply of Black allows a
-  mate, the reply played being the one fixed in the data; with Gérard's extra rook added to that reply, no
-  second move mates.
+  own king in check is not legal, and check and checkmate are detected. Problem 1 has at least 24 pieces and
+  exactly one mating move; problem 2 has no mate in one and exactly one first move that forces mate in two;
+  problem 3 has no mate in one or two and exactly one first move that forces mate in three, then exactly one
+  second move; the replies played are legal and fixed in the data; the three mates are given by three different
+  pieces; with Gérard's extra rook added to the first reply of problem 3, no mate in two is left.
 - AC-60 [unit] Every square of the chessboard and of the carved stone is at least 44x44 dp on a 360 dp-high
   screen (the board takes the full height, its coordinates drawn inside the edge squares), and the squares a
   touched piece may go to carry a mark that does not depend on colour.
@@ -877,7 +884,7 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   the camera and its clue.
 - AC-63 [unit] E26 to E28: between E23 and E27 the position set is the honest one, the rook comes with Black's
   reply to the key and the problem cannot be won; the camera on the table gives the photo of the honest
-  position only between E23 and E27; the photo given to Gérard stops the rook; the mate in two fires E28, gives
+  position only between E23 and E27; the photo given to Gérard stops the rook; the mate in three fires E28, gives
   the third piece of the old photo and frees the board.
 - AC-64 [unit] E29 and E30: the rake (`church`) and the ribbon (`mairie`) are shown from E20 only, and the
   survey stakes give no ribbon; rake, ribbon and pole give the long rake in any order of combination; the rake
@@ -929,7 +936,7 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   never entering the inventory; then the magnifying glass on the base gives the deed, plays CUT09, gives the
   petition and opens the gate to the crypt; chapter 4 ends at E51 (AC-88).
 - AC-76 [unit] E52 to E55: each of the eight characters signs once; E52 fires at the fifth signature; in the
-  hall the dossier, the deed and the complete petition answer the three claims in that order; any other object,
+  hall the dossier, the deed and the complete, stamped petition (AC-92) answer the three claims in that order; any other object,
   and the petition with fewer than five signatures, is refused with a line and kept; E55 plays CUT10 and ends
   the game.
 - AC-77 [unit] The eight decoys of chapters 2 and 3 follow the rules of AC-56. The lime blossom and the
@@ -966,18 +973,34 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-86 [unit] Junction and rubble: the right tunnel is closed until the plan and the compass are both laid on the
   wind rose, in either order; the left and middle tunnels never lead anywhere and answer a line; the passage of
   the rubble is closed until the long rake is used on the stones; each step changes the picture of its place.
-- AC-87 [unit] From E50 the door of the chamber is shut and travel by the map, from the chamber or the crypt,
-  answers `line.trapped`; Archibald and Zoé are shown in the chamber from E50 until E51, each with a dialogue
+- AC-87 [unit] From E50 the door of the chamber is shut, for good, and until E51 travel by the map, from the
+  chamber or the crypt, answers `line.trapped`; Archibald and Zoé are shown in the chamber from E50 until E51, each with a dialogue
   topic (Archibald repeats the hint before the deed); the gate of the chamber opens on the crypt only once the
   deed is found.
-- AC-88 [unit] In the crypt, E51 fires only when the last three ropes pulled are small, medium, large; it ends the
-  shut state, plays CUT11, ends chapter 4 and opens the trapdoor to the church; no other order fires it.
+- AC-88 [unit] In the crypt, E51 fires only when the last three ropes pulled are small, medium, large; it frees
+  the map again, plays CUT11, ends chapter 4 and opens the trapdoor to the church; no other order fires it.
 - AC-89 [unit] The model of the Pognon Palace is shown in the backroom until E51 and no longer after.
 - AC-90 [unit] Fixes of the replay of 2026-12-24/25: the thermos given to Loulou fills it with hot water from E29,
   like the kiosk, and Gérard's topic says Loulou has hot water; the look line of the camera names its flash;
   Bernard's topic about the code says the rule (the goals of the stadium match, the baskets of the cup won, the
   days for the black belt, in that order) and the wrong code reminds « le stade, le gymnase, le dojo »; the
   pedestal line after taking the copper bucket no longer suggests a full bucket.
+- AC-91 [unit] The night of chapter 4 lasts from E45 to E51. During it every town scene, outside and inside, is
+  drawn by night (a starry sky, dimmed colours; the underground places keep their own gloom), the characters who
+  are at their post by day are not shown (the baker, M. Bémol, M. Balai, Loulou, Gérard, Zoé at the lake,
+  M. Gazon, Mme Sifflet, Maître Tatami; Bernard in front of the Xéraco and Archibald at the media library are up),
+  and the doors of the bakery, the town hall, the gym and the dojo answer a closed-for-the-night line. Nico's home
+  stays open. At E51 the day, the characters and the doors are back.
+- AC-92 [unit] Madame Tampon is at her desk before E07, away from E07 to E51, back from E51. The petition given to
+  her is refused before E52, stamped once at E52 (it stays in the inventory, its look line changes, objective
+  `stamp`) and refused with a line after; in the hall the complete petition without the stamp is refused by Pognon
+  and kept; with the stamp it fires E55.
+- AC-93 [unit] The threads of the story, in both languages: the answer to the first claim says the ground is a
+  sponge and the car park would sink; in CUT08 Pognon thanks Nico for opening the door, then tears a fragment out
+  of it as he leaves, and the door of the guardians stays shut for good, also from the guardians' side; in CUT09
+  the last keeper named on the deed is Nico's grandfather; in CUT10 the hall laughs because « Seau » is read aloud
+  on the bucket Pognon holds up, Madame Tampon names the only real seal, Zoé says who she is and Monsieur Niveau
+  has his last word; Archibald's topic « keepers » (from E20) tells who the three guardians were, in 1850.
 
 About, content, quality
 

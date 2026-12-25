@@ -16,7 +16,8 @@
 //
 // The game is searched chapter by chapter: a search stops at the states that end its chapter, and the next search
 // starts from every one of them, whatever the player carried over.
-import { apply, dialogueOf, hasFlag, holds, mapPins, newPuzzles, topicsOf, TRAPPED, visibleHotspots } from './core';
+import { matesInOne, PROBLEMS } from './chess';
+import { apply, dialogueOf, hasFlag, holds, mapPins, newPuzzles, topicsOf, isTrapped, visibleHotspots } from './core';
 import { HOTSPOTS } from './data/places';
 import { AUTOS, BELL_ORDER, BELTS, CHAPTER_END, CHIME, CLOCK_TARGET, CODES, DECOYS, DIALOGUES, DRAWERS, FIRST_ENTRY, MELODY, RING_PIECE, RING_PIECES, RULES, SEQUENCES, TRAY_TARGET, VALVES } from './data/story';
 import { Action, Cond, EventId, Fx, GameState, Hotspot, ItemId, PlaceId, Rule, TrayPiece } from './types';
@@ -125,7 +126,7 @@ const VERBS = RULES.flatMap((r) => ('verb' in r.on ? [{ verb: r.on.verb, on: r.o
 
 // Places the player can walk or travel to from where they are (shut under the town, the map leads nowhere).
 export function reachablePlaces(s: GameState): PlaceId[] {
-  const trapped = hasFlag(s, 'shut') && TRAPPED.includes(s.place);
+  const trapped = isTrapped(s);
   const seen = new Set<PlaceId>([s.place, ...(trapped ? [] : mapPins(s))]);
   const queue = [...seen];
   while (queue.length) {
@@ -187,12 +188,10 @@ export const STONE_PATH = ['b3', 'd4', 'b5', 'c3'] as const;
 const PUZZLES: Partial<Record<PlaceId, readonly (readonly Action[])[]>> = {
   music: [MELODY.map((key): Action => ({ type: 'pianoKey', key })), [{ type: 'padlock', code: (CODES.music as { code: string }).code }], [{ type: 'padlock', code: '0000' }]],
   belfry: [...BELL_ORDER.map((rope): Action[] => [{ type: 'rope', rope }]), BELL_ORDER.map((rope): Action => ({ type: 'rope', rope }))],
-  // The three problems (the third one in two moves, honest or rigged), then the four pieces of the old photo.
+  // The three problems (the third one alone to its key, then whole, honest or rigged), then the four pieces of the old photo.
   chess: [
-    [chess('a1', 'a8')],
-    [chess('g5', 'f7')],
-    [chess('c4', 'g8')],
-    [chess('c4', 'g8'), chess('h6', 'f7')],
+    ...PROBLEMS.map((p) => (p.line ?? matesInOne(p.position)).filter((_, i) => i % 2 === 0).map((m) => chess(m.from, m.to))),
+    (PROBLEMS[2].line ?? []).slice(0, 1).map((m) => chess(m.from, m.to)),
     (Object.keys(TRAY_TARGET) as TrayPiece[]).map((piece): Action => ({ type: 'chessPlace', piece, square: TRAY_TARGET[piece] })),
   ],
   island: [STONE_PATH.map((square): Action => ({ type: 'stone', square })), [{ type: 'stone', square: 'e5' }]],

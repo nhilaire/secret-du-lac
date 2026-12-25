@@ -1265,9 +1265,9 @@ tags:
       id: "scene-calm"
     timeout: 20000
 - tapOn:
-    id: "chess-a1"
+    id: "chess-h5"
 - tapOn:
-    id: "chess-a8"
+    id: "chess-f7"
 - repeat:
     while:
       notVisible:
@@ -1288,9 +1288,20 @@ tags:
       id: "scene-calm"
     timeout: 20000
 - tapOn:
-    id: "chess-g5"
+    id: "chess-h5"
 - tapOn:
-    id: "chess-f7"
+    id: "chess-h7"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "99%,50%"
+- tapOn:
+    id: "chess-d3"
+- tapOn:
+    id: "chess-h3"
 - repeat:
     while:
       notVisible:
@@ -1459,9 +1470,9 @@ tags:
       id: "scene-calm"
     timeout: 20000
 - tapOn:
-    id: "chess-c4"
+    id: "chess-d3"
 - tapOn:
-    id: "chess-g8"
+    id: "chess-d8"
 - repeat:
     while:
       notVisible:
@@ -1471,9 +1482,20 @@ tags:
           point: "99%,50%"
 - takeScreenshot: walk-06-chess-problem
 - tapOn:
-    id: "chess-h6"
+    id: "chess-d2"
 - tapOn:
-    id: "chess-f7"
+    id: "chess-g5"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "99%,50%"
+- tapOn:
+    id: "chess-g5"
+- tapOn:
+    id: "chess-d8"
 - repeat:
     while:
       notVisible:
@@ -3672,6 +3694,47 @@ tags:
     visible:
       id: "scene-calm"
     timeout: 20000
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-centre"
+- tapOn:
+    id: "pin-centre"
+- extendedWaitUntil:
+    visible:
+      id: "place-centre"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-centre.mairieDoor"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-petition"
+- extendedWaitUntil:
+    visible:
+      id: "selected-petition"
+    timeout: 5000
+- tapOn:
+    id: "hs-mairie.tampon"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
 - tapOn:
     id: "game-map"
 - extendedWaitUntil:

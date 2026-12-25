@@ -14,13 +14,13 @@ export const PLACES3: readonly Place[] = [
 
 export const HOTSPOTS3: readonly Hotspot[] = [
   // Le complexe sportif : le stade
-  exit('stadium', 'gymDoor', 'gym', 8, 58, 28, 58, 24, 126),
-  exit('stadium', 'dojoDoor', 'dojo', 40, 58, 28, 58, 54, 126),
+  exit('stadium', 'gymDoor', 'gym', 8, 58, 28, 58, 24, 126, { not: ['night'] }),
+  exit('stadium', 'dojoDoor', 'dojo', 40, 58, 28, 58, 54, 126, { not: ['night'] }),
   thing('stadium', 'stand', 76, 50, 34, 34, 92, 126),
   thing('stadium', 'scoreboard', 116, 8, 60, 34, 146, 126),
   thing('stadium', 'box', 116, 70, 24, 30, 128, 126, USE),
   thing('stadium', 'mic', 146, 76, 22, 34, 156, 128, USE),
-  person('stadium', 'gazon', 176, 68, 166, 132),
+  person('stadium', 'gazon', 176, 68, 166, 132, { not: ['night'] }),
   thing('stadium', 'sandpit', 104, 126, 60, 22, 134, 124, USE),
   thing('stadium', 'caravan', 214, 44, 72, 60, 250, 126),
   // On the night of chapter 4 Bernard guards Pognon's limousine in front of the village hall.
@@ -31,7 +31,7 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   // Le gymnase
   exit('gym', 'door', 'stadium', 8, 50, 30, 70, 30, 128),
   thing('gym', 'elecCabinet', 46, 54, 26, 40, 58, 128, USE),
-  person('gym', 'sifflet', 80, 66, 72, 134),
+  person('gym', 'sifflet', 80, 66, 72, 134, { not: ['night'] }),
   thing('gym', 'whiteboard', 112, 36, 40, 30, 132, 128),
   thing('gym', 'balls', 112, 92, 36, 26, 130, 132),
   thing('gym', 'hoop', 168, 14, 44, 40, 190, 128),
@@ -45,7 +45,7 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   exit('dojo', 'door', 'stadium', 8, 50, 30, 70, 30, 128),
   thing('dojo', 'grades', 50, 34, 44, 36, 72, 128),
   thing('dojo', 'rack', 104, 56, 70, 40, 140, 128, USE),
-  person('dojo', 'tatami', 186, 66, 176, 134),
+  person('dojo', 'tatami', 186, 66, 176, 134, { not: ['night'] }),
   thing('dojo', 'diploma', 220, 30, 32, 30, 236, 128),
   thing('dojo', 'mat', 200, 126, 60, 22, 230, 136, USE),
   thing('dojo', 'flyer', 272, 84, 22, 22, 282, 130, take('judoFlyer')),

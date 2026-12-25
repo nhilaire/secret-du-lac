@@ -1,5 +1,5 @@
 // The adventure engine: a pure reducer over the story data. No React, no timers: time comes in with `tick`.
-import { afterKey, isMate, legalMoves, play, Position, PROBLEMS, sameMove } from './chess';
+import { isMate, legalMoves, play, Position, positionAt, PROBLEMS, sameMove } from './chess';
 import { HOTSPOTS, hotspotOf, placeOf } from './data/places';
 import {
   AUTOS,
@@ -97,6 +97,8 @@ export function verbsOf(s: GameState, h: Hotspot): Verb[] {
 export const mapVisible = (s: GameState) => hasFlag(s, 'e05');
 // The places Nico is shut in once Pognon has closed the door of the guardians behind him.
 export const TRAPPED: readonly PlaceId[] = ['chamber', 'crypt'];
+// From E50, when the slab of the guardians drops behind Pognon (it stays down for good), until the way out by the crypt (E51).
+export const isTrapped = (s: GameState) => hasFlag(s, 'shut') && !hasFlag(s, 'e51') && TRAPPED.includes(s.place);
 export const mapPins = (s: GameState): PlaceId[] => (mapVisible(s) ? s.unlocked.filter((p) => placeOf(p).pin) : []);
 // The chapter being played: the one after the last chapter end reached (5 is the epilogue, also after the end).
 export function currentChapter(s: GameState): Chapter {
@@ -121,7 +123,7 @@ export function chessPosition(s: GameState): Position | null {
   const n = chessProblem(s);
   if (n === 0) return null;
   const problem = PROBLEMS[n - 1];
-  return n === 3 && s.puz.chess === 1 ? afterKey(problem, chessCheat(s)) : problem.position;
+  return positionAt(problem, s.puz.chess, n === 3 && chessCheat(s));
 }
 // From E28 the board is free: the four pieces of the tray can be stood on it.
 export const chessPlacing = (s: GameState) => hasFlag(s, 'e28');
@@ -361,7 +363,7 @@ function step(s: GameState, a: Action): Result {
     case 'travel': {
       if (!mapPins(s).includes(a.place) || a.place === s.place) return { state: s, out };
       // Shut in under the town by Pognon (E50 until E51): the map takes Nico nowhere.
-      if (hasFlag(s, 'shut') && TRAPPED.includes(s.place)) {
+      if (isTrapped(s)) {
         out.push({ t: 'line', who: 'hero', key: 'line.trapped' });
         return { state: s, out };
       }
@@ -421,15 +423,17 @@ function step(s: GameState, a: Action): Result {
       out.push({ t: 'sound', id: 'piece' });
       const n = chessProblem(s);
       const mate = isMate(play(pos, move), 'b');
-      if (n < 3) return { state: fire(s, { special: mate ? `chess:mate${n}` : 'chess:miss' }, out) ?? s, out };
-      if (s.puz.chess === 0) {
-        // The key, then Black's fixed reply (with Gerard's extra rook while he cheats).
-        if (!sameMove(move, PROBLEMS[2].key as { from: string; to: string })) return { state: fire(s, { special: 'chess:miss' }, out) ?? s, out };
-        const st = withPuz(s, { chess: 1 });
-        return { state: fire(st, { special: chessCheat(s) ? 'chess:heron' : 'chess:reply' }, out) ?? st, out };
-      }
-      const st = withPuz(s, { chess: 0 });
-      return { state: fire(st, { special: mate ? 'chess:mate3' : chessCheat(s) ? 'chess:rigged' : 'chess:miss' }, out) ?? st, out };
+      const step = s.puz.chess;
+      const back = withPuz(s, { chess: 0 });
+      if (mate) return { state: fire(back, { special: `chess:mate${n}` }, out) ?? back, out };
+      // While Gerard cheats, his extra rook spoils whatever follows the first move.
+      if (n === 3 && step > 0 && chessCheat(s)) return { state: fire(back, { special: 'chess:rigged' }, out) ?? back, out };
+      // A move of the forcing line, then the reply the game plays; anything else sets the position again.
+      const line = PROBLEMS[n - 1].line ?? [];
+      const expected = line[step * 2];
+      if (!expected || !sameMove(move, expected) || step * 2 + 1 >= line.length) return { state: fire(back, { special: 'chess:miss' }, out) ?? back, out };
+      const st = withPuz(s, { chess: step + 1 });
+      return { state: fire(st, { special: n === 3 && step === 0 && chessCheat(s) ? 'chess:heron' : `chess:reply${n}.${step + 1}` }, out) ?? st, out };
     }
     case 'chessPlace': {
       if (s.place !== 'chess' || !chessPlacing(s) || hasFlag(s, 'e32') || !(a.piece in TRAY_TARGET)) return { state: s, out };

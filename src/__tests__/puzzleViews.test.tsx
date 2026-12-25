@@ -70,30 +70,30 @@ describe('boards (AC-60)', () => {
     expect(text('h1')).toContain('"h"');
     expect(text('a8')).toContain('8');
     expect(screen.getByTestId('chess-piece-a1')).toBeTruthy();
-    expect(screen.queryByTestId('chess-piece-b2')).toBeNull();
+    expect(screen.queryByTestId('chess-piece-b3')).toBeNull();
   });
 
   it('the squares a touched piece may go to carry a dot and a dashed outline, not a colour', async () => {
     const onMove = jest.fn();
     await render(<ChessView title="t" trayTitle="tray" position={PROBLEMS[0].position} placed={{}} pieceNames={NAMES} height={360} closeLabel="x" onMove={onMove} onPlace={() => {}} onClose={() => {}} />);
-    expect(screen.queryByTestId('chess-mark-a8')).toBeNull();
-    const plain = styleOf('chess-a8').backgroundColor;
-    await fireEvent.press(screen.getByTestId('chess-a1'));
-    // The rook goes up its file and along its rank, not through its own king.
-    for (const sq of ['a2', 'a8', 'b1', 'f1']) expect(screen.getByTestId(`chess-mark-${sq}`)).toBeTruthy();
-    expect(screen.queryByTestId('chess-mark-g1')).toBeNull();
-    expect(screen.queryByTestId('chess-mark-b2')).toBeNull();
-    const marked = styleOf('chess-a8');
+    expect(screen.queryByTestId('chess-mark-f7')).toBeNull();
+    const plain = styleOf('chess-f7').backgroundColor;
+    await fireEvent.press(screen.getByTestId('chess-h5'));
+    // The queen goes along her lines up to the first piece: she may take it, not jump over it.
+    for (const sq of ['f7', 'h7', 'g5', 'h3']) expect(screen.getByTestId(`chess-mark-${sq}`)).toBeTruthy();
+    expect(screen.queryByTestId('chess-mark-h8')).toBeNull();
+    expect(screen.queryByTestId('chess-mark-h2')).toBeNull();
+    const marked = styleOf('chess-f7');
     expect(marked.backgroundColor).toBe(plain);
     expect(marked.borderStyle).toBe('dashed');
     expect(marked.borderWidth).toBeGreaterThanOrEqual(3);
     // A black piece cannot be picked; a marked square plays the move.
-    await fireEvent.press(screen.getByTestId('chess-g8'));
-    expect(screen.queryByTestId('chess-mark-a8')).toBeNull();
-    await fireEvent.press(screen.getByTestId('chess-a1'));
-    await fireEvent.press(screen.getByTestId('chess-a8'));
-    expect(onMove).toHaveBeenCalledWith('a1', 'a8');
-    expect(screen.queryByTestId('chess-mark-a2')).toBeNull();
+    await fireEvent.press(screen.getByTestId('chess-c6'));
+    expect(screen.queryByTestId('chess-mark-f7')).toBeNull();
+    await fireEvent.press(screen.getByTestId('chess-h5'));
+    await fireEvent.press(screen.getByTestId('chess-f7'));
+    expect(onMove).toHaveBeenCalledWith('h5', 'f7');
+    expect(screen.queryByTestId('chess-mark-g5')).toBeNull();
   });
 
   it('on the free board a piece of the tray is stood on a square and taken back by a tap', async () => {
@@ -221,8 +221,8 @@ describe('in the game', () => {
     await wait(8000);
     expect(screen.getByTestId('view-chess')).toBeTruthy();
     expect(screen.getByText(fr('chess.title.problem'))).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('chess-a1'));
-    await fireEvent.press(screen.getByTestId('chess-a8'));
+    await fireEvent.press(screen.getByTestId('chess-h5'));
+    await fireEvent.press(screen.getByTestId('chess-f7'));
     expect(hasFlag(last(), 'e22')).toBe(true);
     expect(screen.queryByTestId('view-chess')).toBeNull();
   });

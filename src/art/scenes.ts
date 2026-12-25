@@ -7,10 +7,11 @@ import { HOTSPOTS } from '../game/data/places';
 import { GameState, PlaceId } from '../game/types';
 import { INDOOR_BACKDROPS, INDOOR_PROPS } from './indoor';
 import { INDOOR2_BACKDROPS, INDOOR2_PROPS } from './indoor2';
-import { Backdrop, band, H, on, Prop, W } from './kit';
+import { Backdrop, band, H, mix, on, Prop, rnd, SH, W } from './kit';
+import { C } from './palette';
 import { OUTDOOR_BACKDROPS, OUTDOOR_PROPS } from './outdoor';
 import { OUTDOOR2_BACKDROPS, OUTDOOR2_PROPS } from './outdoor2';
-import { PixelBuffer } from './pixels';
+import { Color, PixelBuffer } from './pixels';
 
 export { paintTitle, paintTown, paintView } from './views';
 
@@ -96,7 +97,26 @@ export function sceneKey(s: GameState): string {
   const flags = [...VISUAL_FLAGS[s.place], ...takenFlags(s.place)].filter((f) => on(s, f));
   // A takeable thing that appears later in the story (chapter 2 or 3 objects in the town of chapter 1) while it is shown.
   const later = visibleHotspots(s).filter((h) => h.take && h.if && !on(s, `taken.${h.id}`)).map((h) => `show.${h.id}`);
-  return [s.place, ...flags, ...later].join('|');
+  return [s.place, ...flags, ...later, ...(isNight(s) ? ['night'] : [])].join('|');
+}
+
+// The night of chapter 4 (E45 to E51): the town is seen by night, under the stars outside and by a dim light inside.
+// The places under the ground have their own gloom, and the hall is only open the next evening.
+const NO_NIGHT: readonly PlaceId[] = ['gallery', 'junction', 'rubble', 'guardians', 'chamber', 'crypt', 'hall'];
+const INDOORS: readonly PlaceId[] = ['home', 'bakery', 'mairie', 'archives', 'mediaIn', 'music', 'belfry', 'gym', 'dojo', 'backroom'];
+export const isNight = (s: GameState) => on(s, 'night') && !NO_NIGHT.includes(s.place);
+const NIGHT = mix(C.dusk0, C.black, 0.45);
+const SKY: ReadonlySet<Color> = new Set<Color>([C.sky0, C.sky1, C.sky2, C.sky3]);
+const GLOWS: ReadonlySet<Color> = new Set<Color>([C.lamp, C.lampGlow, C.fire2]);
+function nightfall(b: PixelBuffer, indoor: boolean) {
+  for (let y = 0; y < SH; y++) {
+    for (let x = 0; x < W; x++) {
+      const c = b.get(x, y);
+      if (GLOWS.has(c)) continue;
+      if (SKY.has(c)) b.set(x, y, rnd(x, y, 91) < 0.006 ? C.white : mix(NIGHT, C.dusk0, (y / SH) * 0.9));
+      else b.set(x, y, mix(c, NIGHT, indoor ? 0.34 : 0.6));
+    }
+  }
 }
 
 export function paintScene(s: GameState): PixelBuffer {
@@ -106,6 +126,7 @@ export function paintScene(s: GameState): PixelBuffer {
     if (h.kind === 'character') continue;
     PROPS[h.id]?.(b, h.rect, s);
   }
+  if (isNight(s)) nightfall(b, INDOORS.includes(s.place));
   band(b);
   return b;
 }

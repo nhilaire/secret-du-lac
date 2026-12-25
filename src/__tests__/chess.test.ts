@@ -1,4 +1,4 @@
-import { afterKey, inCheck, isCapture, isMate, keysOfMateInTwo, legalMoves, matesInOne, play, Position, PROBLEMS, sameMove, targets } from '../game/chess';
+import { forcesMate, inCheck, isCapture, isMate, keysOfMate, legalMoves, matesInOne, movesOf, play, Position, positionAt, PROBLEMS, sameMove, targets } from '../game/chess';
 
 const sorted = (list: string[]) => [...list].sort();
 
@@ -46,31 +46,56 @@ describe('chess rules (AC-59)', () => {
 describe('the problems of Gérard (AC-59)', () => {
   const [one, two, three] = PROBLEMS;
 
-  it('problem 1 has exactly one mating move', () => {
-    expect(matesInOne(one.position)).toEqual([{ from: 'a1', to: 'a8' }]);
+  it('problem 1 is a full board with exactly one mating move', () => {
+    expect(Object.keys(one.position).length).toBeGreaterThanOrEqual(24);
+    expect(matesInOne(one.position)).toEqual([{ from: 'h5', to: 'f7' }]);
+    expect(movesOf(one)).toBe(1);
   });
 
-  it('problem 2 has exactly one mating move and a capture that does not mate', () => {
-    expect(matesInOne(two.position)).toEqual([{ from: 'g5', to: 'f7' }]);
-    const captures = legalMoves(two.position, 'w').filter((m) => isCapture(two.position, m));
-    expect(captures).toEqual([{ from: 'g5', to: 'h7' }]);
-    expect(isMate(play(two.position, captures[0]), 'b')).toBe(false);
+  it('problem 2 is a mate in two: no mate in one, one key (a queen given away), then the rook mates', () => {
+    expect(movesOf(two)).toBe(2);
+    const line = two.line!;
+    expect(matesInOne(two.position)).toEqual([]);
+    expect(keysOfMate(two.position, 2)).toEqual([line[0]]);
+    expect(isCapture(two.position, line[0])).toBe(true);
+    expect(legalMoves(play(two.position, line[0]), 'b')).toEqual([line[1]]);
+    expect(matesInOne(positionAt(two, 1))).toEqual([line[2]]);
+    expect(positionAt(two, 1)[line[2].from]).toBe('wR');
   });
 
-  it('problem 3 has no mate in one and exactly one first move that forces mate, whatever Black replies', () => {
+  it('problem 3 is a mate in three: no shorter mate, one key, the reply is legal at each step and the line mates', () => {
+    expect(movesOf(three)).toBe(3);
+    const line = three.line!;
     expect(matesInOne(three.position)).toEqual([]);
-    expect(keysOfMateInTwo(three.position)).toEqual([three.key]);
-    const afterKeyMove = play(three.position, three.key!);
-    const replies = legalMoves(afterKeyMove, 'b');
-    expect(replies.length).toBeGreaterThan(0);
-    expect(replies.some((m) => sameMove(m, three.reply!))).toBe(true);
-    expect(matesInOne(afterKey(three, false))).toEqual([{ from: 'h6', to: 'f7' }]);
-  });
+    expect(keysOfMate(three.position, 2)).toEqual([]);
+    expect(keysOfMate(three.position, 3)).toEqual([line[0]]);
+    // After the key and its reply: no mate in one, one move forces mate, and it is a double check.
+    const second = positionAt(three, 1);
+    expect(legalMoves(play(three.position, line[0]), 'b').some((m) => sameMove(m, line[1]))).toBe(true);
+    expect(matesInOne(second)).toEqual([]);
+    expect(keysOfMate(second, 2)).toEqual([line[2]]);
+    const checked = play(second, line[2]);
+    expect(legalMoves(checked, 'b').every((m) => checked[m.from] === 'bK')).toBe(true);
+    expect(legalMoves(checked, 'b').some((m) => sameMove(m, line[3]))).toBe(true);
+    // Whatever the king does, White mates; the game plays the line.
+    for (const reply of legalMoves(checked, 'b')) expect(matesInOne(play(checked, reply)).length).toBe(1);
+    expect(matesInOne(positionAt(three, 2))).toEqual([line[4]]);
+  }, 120000);
 
-  it("with Gérard's extra rook added to the reply, no second move mates", () => {
-    const rigged = afterKey(three, true);
+  it("with Gérard's extra rook added to the first reply, the mate is gone", () => {
+    const rigged = positionAt(three, 1, true);
     expect(rigged[three.cheatRook!]).toBe('bR');
     expect(three.position[three.cheatRook!]).toBeUndefined();
-    expect(matesInOne(rigged)).toEqual([]);
+    expect(positionAt(three, 1)[three.cheatRook!]).toBeUndefined();
+    expect(positionAt(three, 0, true)).toEqual(three.position);
+    expect(forcesMate(rigged, 2)).toBe(false);
+  }, 120000);
+
+  it('the three problems are three different mates', () => {
+    const mating = [one, two, three].map((p) => {
+      const last = positionAt(p, movesOf(p) - 1);
+      return last[matesInOne(last)[0].from];
+    });
+    expect(mating).toEqual(['wQ', 'wR', 'wB']);
   });
 });

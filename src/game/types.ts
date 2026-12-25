@@ -432,7 +432,7 @@ export type TrayPiece = 'R' | 'N' | 'B' | 'Q';
 // The settings of the puzzles of chapters 2 to 4.
 export interface Puzzles {
   // Problem 3: 0 while it waits for Nico's first move, 1 once the key and Black's reply are played.
-  chess: 0 | 1;
+  chess: number;
   // The pieces of the tray standing on the board (placing view).
   placed: Partial<Record<TrayPiece, string>>;
   // The squares pressed on the carved stone, in order (the tower square a1 is the start and is not listed).

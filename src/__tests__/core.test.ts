@@ -543,9 +543,9 @@ describe('dialogues (AC-22, AC-23)', () => {
     expect(topicsOf(until('e06'), 'baker').map((t) => t.id)).toEqual(['thanks', 'string', 'pognon']);
     expect(topicsOf(until('e12'), 'archibald').map((t) => t.id)).toEqual(['notes', 'lake', 'music']);
     expect(topicsOf(until('e19'), 'archibald').map((t) => t.id)).toEqual(['lake']);
-    expect(topicsOf(until('e20'), 'archibald').map((t) => t.id)).toEqual(['lake', 'second']);
-    expect(topicsOf(until('e34'), 'archibald').map((t) => t.id)).toEqual(['lake', 'third']);
-    expect(topicsOf(until('e45'), 'archibald').map((t) => t.id)).toEqual(['lake', 'gallery']);
+    expect(topicsOf(until('e20'), 'archibald').map((t) => t.id)).toEqual(['lake', 'second', 'keepers']);
+    expect(topicsOf(until('e34'), 'archibald').map((t) => t.id)).toEqual(['lake', 'third', 'keepers']);
+    expect(topicsOf(until('e45'), 'archibald').map((t) => t.id)).toEqual(['lake', 'keepers', 'gallery']);
     expect(topicsOf(until('e51'), 'archibald').map((t) => t.id)).toEqual(['lake']);
     expect(apply(s, { type: 'topic', who: 'baker', topic: 'pognon' }).state).toBe(s);
     expect(apply(s, { type: 'topic', who: 'bernard', topic: 'ladder' }).state).toBe(s);

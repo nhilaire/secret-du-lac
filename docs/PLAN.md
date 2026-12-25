@@ -83,3 +83,7 @@ Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-
 - [x] T-43 Small labyrinth under the lake: junction (plan of 1850 and compass on the wind rose), rubble (long rake), scenes and pictures (AC-86) - proof: unit
 - [x] T-44 Escape: the door shut by Pognon, Archibald and Zoé in the chamber, the deed opens the gate to the crypt, the bells small, medium, large call M. Bémol (CUT11), the model leaves the backroom (AC-75, AC-87, AC-88, AC-89) - proof: unit
 - [x] T-45 Walkthrough flow regenerated with the new chapter 4 (AC-35, AC-46, AC-83) - proof: e2e
+- [x] T-46 Three different chess problems: a mate in one on a full board, a mate in two, a mate in three with Gérard's rook; lines of several moves in the engine (AC-59, AC-63) - proof: unit
+- [x] T-47 The night of chapter 4: night flag from E45 to E51, town scenes drawn by night, characters away, doors closed (AC-91) - proof: unit
+- [x] T-48 Madame Tampon back at E51: she stamps the complete petition, needed for the third claim (AC-76, AC-92) - proof: unit
+- [x] T-49 Threads of the story tied: the sponge, the torn fragment and the door shut for good, the pail read aloud, the keepers of 1850, Nico's grandfather, Zoé, Monsieur Niveau (AC-87, AC-88, AC-93) - proof: unit

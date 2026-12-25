@@ -38,8 +38,8 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
   it('plays every mechanism of chapters 2 to 4 like a player', () => {
     const yaml = walkthroughYaml();
     const count = (re: RegExp) => (yaml.match(re) ?? []).length;
-    // Three problems (four moves), then the four pieces of the tray.
-    expect(count(/id: "chess-[a-h][1-8]"/g)).toBe(4 * 2 + 4);
+    // Three problems (one, two and three moves), then the four pieces of the tray.
+    expect(count(/id: "chess-[a-h][1-8]"/g)).toBe(6 * 2 + 4);
     expect(count(/id: "tray-[RNBQ]"/g)).toBe(4);
     expect(count(/id: "stone-[a-e][1-5]"/g)).toBe(4);
     expect(count(/id: "belt-\w+"/g)).toBe(6);

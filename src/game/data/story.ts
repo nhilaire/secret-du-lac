@@ -133,9 +133,9 @@ const RULES1: readonly Rule[] = [
   // E07: the chouquettes for Madame Tampon
   {
     on: { use: 'chouquettes', on: 'mairie.tampon' },
-    do: [{ drop: 'chouquettes' }, { event: 'e07' }, { sound: 'door' }, say('line.e07.a', 'tampon'), say('line.e07.b', 'tampon'), say('line.e07.c')],
+    do: [{ drop: 'chouquettes' }, { event: 'e07' }, { set: 'tampon_away' }, { sound: 'door' }, say('line.e07.a', 'tampon'), say('line.e07.b', 'tampon'), say('line.e07.c')],
   },
-  { on: { verb: 'look', on: 'mairie.desk' }, if: { flags: ['e07'] }, do: [say('look.mairie.desk.break')] },
+  { on: { verb: 'look', on: 'mairie.desk' }, if: { flags: ['tampon_away'] }, do: [say('look.mairie.desk.break')] },
   // Bernard keeps his crate
   { on: { use: 'stepladder', on: 'centre.bernard' }, do: [say('line.bernardNoLadder', 'bernard')] },
   // E08: the stepladder against the cabinet

@@ -133,44 +133,63 @@ export const sameMove = (a: Move, b: Move) => a.from === b.from && a.to === b.to
 // White moves that mate at once.
 export const matesInOne = (pos: Position): Move[] => legalMoves(pos, 'w').filter((m) => isMate(play(pos, m), 'b'));
 
-// White first moves after which Black can move and, whatever Black replies, White mates.
-export function keysOfMateInTwo(pos: Position): Move[] {
-  return legalMoves(pos, 'w').filter((m) => {
-    const after = play(pos, m);
-    const replies = legalMoves(after, 'b');
-    return replies.length > 0 && replies.every((reply) => matesInOne(play(after, reply)).length > 0);
-  });
+// White, to move, forces mate in at most n moves.
+export function forcesMate(pos: Position, n: number): boolean {
+  if (matesInOne(pos).length > 0) return true;
+  return n > 1 && legalMoves(pos, 'w').some((m) => isLost(play(pos, m), n - 1));
 }
+// Black, to move, is mated, or can move and is mated within n white moves whatever the reply (a stalemate is no win).
+function isLost(pos: Position, n: number): boolean {
+  if (isMate(pos, 'b')) return true;
+  const replies = legalMoves(pos, 'b');
+  return replies.length > 0 && replies.every((reply) => forcesMate(play(pos, reply), n));
+}
+// White first moves that force mate in at most n moves.
+export const keysOfMate = (pos: Position, n: number): Move[] => legalMoves(pos, 'w').filter((m) => isLost(play(pos, m), n - 1));
 
 // ---- The three problems of Gérard. Nico plays White. ----
 
 export interface Problem {
   position: Position;
-  // Problem 3 only: the first move that forces mate, the reply the game plays, and the square of the rook that
-  // Gérard adds with that reply while he cheats.
-  key?: Move;
-  reply?: Move;
+  // A mate in several moves: White's forcing moves and the replies the game plays, in turn (white, black, white...).
+  // The last move is White's mate.
+  line?: readonly Move[];
+  // Problem 3 only: the square of the rook that Gérard adds with Black's first reply while he cheats.
   cheatRook?: Square;
 }
 
+const mv = (text: string): Move => ({ from: text.slice(0, 2), to: text.slice(2) });
+
 export const PROBLEMS: readonly Problem[] = [
-  // 1. The back rank: one move mates.
-  { position: { g1: 'wK', a1: 'wR', g8: 'bK', f7: 'bP', g7: 'bP', h7: 'bP' } },
-  // 2. The smothered king: taking the pawn is tempting, the knight mates elsewhere.
-  { position: { g1: 'wK', g5: 'wN', h8: 'bK', g8: 'bR', g7: 'bP', h7: 'bP' } },
-  // 3. Mate in two: the queen is given away so that the knight can mate.
+  // 1. A full board, as in a real game: the queen mates on f7, backed by the bishop. One move.
   {
-    position: { g1: 'wK', c4: 'wQ', h6: 'wN', h8: 'bK', f8: 'bR', g7: 'bP', h7: 'bP' },
-    key: { from: 'c4', to: 'g8' },
-    reply: { from: 'f8', to: 'g8' },
-    cheatRook: 'a7',
+    position: {
+      e1: 'wK', h5: 'wQ', c4: 'wB', a1: 'wR', h1: 'wR', c3: 'wN', a2: 'wP', b2: 'wP', c2: 'wP', d2: 'wP', e4: 'wP', f2: 'wP', g2: 'wP', h2: 'wP',
+      e8: 'bK', d8: 'bQ', c8: 'bB', f8: 'bB', c6: 'bN', g8: 'bN', a8: 'bR', h8: 'bR', a7: 'bP', b7: 'bP', c7: 'bP', d6: 'bP', e5: 'bP', f7: 'bP', g7: 'bP', h7: 'bP',
+    },
+  },
+  // 2. Mate in two: the queen is given away on h7, then the rook mates on the open file.
+  {
+    position: { g1: 'wK', h5: 'wQ', d3: 'wR', e7: 'wN', a2: 'wP', f2: 'wP', g2: 'wP', h8: 'bK', c7: 'bQ', a8: 'bR', f8: 'bR', b7: 'bB', a7: 'bP', b6: 'bP', f7: 'bP', g7: 'bP', h7: 'bP' },
+    line: ['h5h7', 'h8h7', 'd3h3'].map(mv),
+  },
+  // 3. Mate in three: the queen is given away on d8, a double check drives the king out, the bishop mates.
+  {
+    position: {
+      c1: 'wK', d1: 'wR', d3: 'wQ', d2: 'wB', a2: 'wP', b2: 'wP', c2: 'wP', f2: 'wP', g2: 'wP', h2: 'wP',
+      e8: 'bK', e5: 'bQ', e4: 'bN', b8: 'bN', c8: 'bB', f8: 'bB', a8: 'bR', h8: 'bR', a7: 'bP', b7: 'bP', c6: 'bP', f7: 'bP', g7: 'bP', h7: 'bP',
+    },
+    line: ['d3d8', 'e8d8', 'd2g5', 'd8c7', 'g5d8'].map(mv),
+    cheatRook: 'd5',
   },
 ];
 
-// The position of problem 3 once the key and the reply are played, with or without Gérard's rook.
-export function afterKey(problem: Problem, cheat: boolean): Position {
-  const { key, reply, cheatRook } = problem;
-  if (!key || !reply || !cheatRook) return problem.position;
-  const pos = play(play(problem.position, key), reply);
-  return cheat ? { ...pos, [cheatRook]: 'bR' } : pos;
+// How many moves White needs.
+export const movesOf = (problem: Problem) => ((problem.line?.length ?? 1) + 1) / 2;
+
+// The position once White has played `step` moves of the line and Black has answered, with or without Gérard's rook.
+export function positionAt(problem: Problem, step: number, cheat = false): Position {
+  let pos = problem.position;
+  for (const move of (problem.line ?? []).slice(0, step * 2)) pos = play(pos, move);
+  return cheat && step > 0 && problem.cheatRook ? { ...pos, [problem.cheatRook]: 'bR' } : pos;
 }

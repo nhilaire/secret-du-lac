@@ -47,8 +47,8 @@ const HOTSPOTS1: readonly Hotspot[] = [
   thing('home', 'alarm', 186, 60, 24, 22, 198, 128, USE),
 
   // Centre-ville
-  exit('centre', 'bakeryDoor', 'bakery', 8, 54, 36, 62, 28, 126),
-  exit('centre', 'mairieDoor', 'mairie', 290, 54, 26, 62, 300, 126),
+  exit('centre', 'bakeryDoor', 'bakery', 8, 54, 36, 62, 28, 126, { not: ['night'] }),
+  exit('centre', 'mairieDoor', 'mairie', 290, 54, 26, 62, 300, 126, { not: ['night'] }),
   thing('centre', 'bench', 50, 98, 36, 22, 68, 132, USE),
   thing('centre', 'fountain', 96, 84, 64, 36, 128, 134, USE),
   // On the rim of the fountain: listed after it, so that its touch area lies on top where they overlap.
@@ -64,14 +64,14 @@ const HOTSPOTS1: readonly Hotspot[] = [
   thing('bakery', 'shelf', 56, 40, 60, 44, 86, 128, USE),
   thing('bakery', 'baguette', 56, 92, 26, 26, 70, 130, take('baguette')),
   thing('bakery', 'string', 216, 72, 22, 22, 226, 132, take('string')),
-  person('bakery', 'baker', 138, 62, 150, 132),
+  person('bakery', 'baker', 138, 62, 150, 132, { not: ['night'] }),
   thing('bakery', 'counter', 176, 94, 66, 24, 208, 132),
   thing('bakery', 'bell', 256, 58, 22, 22, 266, 130, USE),
 
   // Accueil de la mairie
   exit('mairie', 'door', 'centre', 8, 50, 30, 70, 30, 128),
   thing('mairie', 'files', 56, 68, 40, 46, 76, 130, USE),
-  person('mairie', 'tampon', 126, 64, 128, 134, { not: ['e07'] }),
+  person('mairie', 'tampon', 126, 64, 128, 134, { not: ['tampon_away'] }),
   thing('mairie', 'inkpad', 164, 77, 22, 22, 176, 132, take('inkpad')),
   thing('mairie', 'desk', 164, 94, 54, 26, 190, 132),
   thing('mairie', 'board', 228, 40, 40, 36, 248, 128),
@@ -118,14 +118,14 @@ const HOTSPOTS1: readonly Hotspot[] = [
   thing('music', 'stand', 108, 62, 24, 48, 120, 132, take('scoreA', { keep: true })),
   thing('music', 'lockers', 146, 40, 52, 70, 172, 128, USE),
   thing('music', 'poster', 208, 34, 36, 36, 226, 128),
-  person('music', 'bemol', 252, 66, 240, 134),
+  person('music', 'bemol', 252, 66, 240, 134, { not: ['night'] }),
   thing('music', 'tuba', 286, 84, 26, 32, 296, 132, USE),
   thing('music', 'oil', 288, 118, 22, 22, 296, 134, take('valveOil')),
 
   // Devant l'école Les 4 Saisons
   thing('school', 'hopscotch', 26, 126, 44, 22, 48, 136, USE),
   thing('school', 'bucket', 56, 98, 22, 22, 66, 134, take('bucket')),
-  person('school', 'balai', 84, 68, 72, 134),
+  person('school', 'balai', 84, 68, 72, 134, { not: ['night'] }),
   thing('school', 'sign', 128, 20, 54, 24, 155, 128),
   thing('school', 'gate', 120, 50, 70, 66, 155, 128, USE),
   thing('school', 'board', 212, 54, 48, 46, 236, 128),
