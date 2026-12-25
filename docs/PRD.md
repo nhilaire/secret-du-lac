@@ -7,7 +7,11 @@ Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
 Last updated: 2026-12-22 (amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
 2 and 3 come from places already visited, AC-84; then, during the replay of 2026-12-22: one day per chapter with a
-countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85)
+countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85; then,
+after the replay of 2026-12-24/25, approved by the user on 2026-12-25: a fuller chapter 4 (a night in town, a small
+labyrinth under the lake, the escape through the crypt of the church), AC-73, AC-75, AC-78 and AC-86 to AC-89, and
+the fixes of that replay: colander and ribbon there from the start, a clearer code 742, the thermos at Loulou's,
+AC-84, AC-85 and AC-90)
 
 > Written in English. Player-facing text is quoted in the "Player copy" section, in every language of the game
 > (`factory-app.json` "languages"; French is the reference).
@@ -160,17 +164,17 @@ of the stage door of `xeraco` in chapter 3 until E43, then only in cutscenes unt
 
 ### Places and exits
 
-28 scenes: 13 in chapter 1, 5 in chapter 2, 6 in chapter 3, 3 in chapter 4 and 1 in the epilogue. A place with a
+31 scenes: 13 in chapter 1, 5 in chapter 2, 6 in chapter 3, 6 in chapter 4 and 1 in the epilogue. A place with a
 map pin is reached from the town map; the others are reached through an exit of a scene.
 An exit not listed here does not exist.
 
 | Id | Place | Map pin | Exits |
 |---|---|---|---|
 | street | Devant la maison de Nico (doormat, letter box with a flyer, stepladder against the wall, flower pot, front door) | yes (start) | door -> home |
-| home | Chez Nico (coat rack with a coat hanger, fridge with a magnet, wardrobe, grandfather's old chest; from E34 a colander on the chest of drawers) | no | door -> street |
+| home | Chez Nico (coat rack with a coat hanger, fridge with a magnet, wardrobe, grandfather's old chest, a colander on the chest of drawers, an alarm clock on the bedside table) | no | door -> street |
 | centre | Centre-ville (the square with the fountain with steps, a coin on its rim and a key at the bottom, the Pognon Palace billboard, Bernard on his crate, Pognon, the bakery front, the town hall front) | yes (E05) | bakery door -> bakery; town hall door -> mairie |
 | bakery | La boulangerie (counter, shelves, a roll of string, a basket of stale baguettes, the baker) | no | door -> centre |
-| mairie | Accueil de la mairie (Madame Tampon's desk, a dried ink pad, piles of Pognon files, notice board, archives door; from E20 a roll of striped ribbon left from Pognon's ribbon cutting, under the notice board) | no | door -> centre; archives door -> archives (closed until E07) |
+| mairie | Accueil de la mairie (Madame Tampon's desk, a dried ink pad, piles of Pognon files, notice board, archives door, a roll of striped ribbon used for inaugurations, under the notice board) | no | door -> centre; archives door -> archives (closed until E07) |
 | archives | Archives ouvertes au public (cabinet B with 24 numbered drawers, reading table, old photos on the wall; from E20 a torn piece of an old photo pinned under them) | no | door -> mairie |
 | lavoir | Le lavoir (washing stones, mossy engraved stone, basin, sluice wheel, a scrubbing brush, a soap, an empty oil can; from E20 a flat stone by the basin) | yes (E05) | none |
 | mediaOut | Devant la médiathèque (stone elephant, stone chess table with a forgotten pawn, entrance) | yes (E05) | entrance -> mediaIn |
@@ -190,12 +194,17 @@ An exit not listed here does not exist.
 | bruyeres | Devant l'école Les Bruyères (gate, a pillar with an old clock that has lost its minute hand, a plaque, heather in bloom, a book box) | yes (E34) | none |
 | xeraco | Devant la salle des fêtes Xéraco (main doors, the poster of Pognon's presentation, a dark display window « Bruguières d'hier » with an old register, the stage door with a badge reader, Pognon rehearsing his speech, a golden pen) | yes (E34) | stage door -> backroom (badge, after E43); main doors -> hall (from E51) |
 | backroom | La loge (the model of the Pognon Palace, Pognon's briefcase with a 3-digit lock, a costume rail, a mirror) | no | door -> xeraco |
-| gallery | La galerie sous le lavoir (three valves marked with a tower, a chessboard and a star, a sentence engraved at the entrance, a worn sentence on the far wall, a flooded passage) | no | passage -> lavoir; passage -> guardians (after E47) |
-| guardians | La porte des trois gardiens (three sockets, three rings, the stone door) | no | passage -> gallery; door -> chamber (after E49) |
-| chamber | La chambre des trois gardiens (the spring and its basin, a pedestal with an old copper bucket, an inscription at the base of the pedestal, a closing gate) | no | door -> guardians |
+| gallery | La galerie sous le lavoir (three valves marked with a tower, a chessboard and a star, a sentence engraved at the entrance, a worn sentence on the far wall, a flooded passage) | no | passage -> lavoir; passage -> junction (after E47) |
+| junction | Le carrefour des trois tunnels (three tunnel mouths, a wind rose carved in the floor, an old worn sign) | no | back -> gallery; right tunnel -> rubble (once oriented) |
+| rubble | L'éboulis (a fallen beam, a heap of stones up to the vault, a passage behind it) | no | back -> junction; passage -> guardians (once cleared) |
+| guardians | La porte des trois gardiens (three sockets, three rings, the stone door) | no | back -> rubble; door -> chamber (after E49) |
+| chamber | La chambre des trois gardiens (the spring and its basin, a pedestal with an old copper bucket, an inscription at the base of the pedestal, a gate behind the spring; Archibald and Zoé from E50 to E51) | no | door -> guardians (shut from E50); gate -> crypt (once the deed is found) |
+| crypt | La crypte sous l'église (three bell ropes hanging through a hole in the vault, an old trapdoor, Archibald and Zoé) | no | back -> chamber; trapdoor -> church (from E51) |
 | hall | Dans la salle des fêtes Xéraco (stage, lectern, the audience as silhouettes, Pognon, the model) | no | doors -> xeraco |
 
-- From E45 the lavoir has one more exit: passage -> gallery (needs the lit torch).
+- From E45 the lavoir has one more exit: passage -> gallery (needs the lit torch and the padlock opened).
+- From E50 to E51 the map and the exits of the chamber and the crypt back to the town are closed: Pognon has shut
+  the door of the guardians (`line.trapped`).
 - The school Les Bruyères is only seen from the street, at the gate, like Les 4 Saisons: no pupil, no classroom.
 - The audience of the hall is drawn as silhouettes: nobody is recognisable.
 
@@ -354,8 +363,9 @@ Other rules:
 | CUT05 | first entry in `park` | Pognon's stakes and ribbons are everywhere; a voice shouts « Échec et mat ! » although Gérard plays alone; in the reeds, someone takes notes |
 | CUT06 | E34 | On the island, Zoé arrives in a second pedal boat. On the shore, Pognon shouts in his golden megaphone that everything has a price. A paper plane lands in the boat: « Complexe sportif. Mallette. B. » End screen of chapter 2 |
 | CUT07 | E45 | At the media library, Archibald, Zoé and Bernard read the survey: the cavity under the lake is reached by an old gallery that starts under the lavoir. Zoé gives Nico a torch, without batteries. End screen of chapter 3 |
-| CUT08 | E50 | Pognon bursts into the chamber, grabs the copper bucket, reads its inscription and chokes: « Un seau ?! ». Archibald explains the copyist's mistake. Pognon leaves with the bucket: he will build anyway, tomorrow, at the village hall |
-| CUT09 | E51 | The deed is read aloud. Zoé hands Nico a petition sheet: the inhabitants must be heard too. End screen of chapter 4 |
+| CUT08 | E50 | Pognon bursts into the chamber, grabs the copper bucket, reads its inscription and chokes: « Un seau ?! ». Archibald explains the copyist's mistake. Pognon leaves with the bucket: he will build anyway, tomorrow, at the village hall; the door of the guardians drops shut behind him. Archibald: « Un seau… Non, attendez. Les anciens n'auraient pas caché un simple seau. Fouillez un peu plus là-bas. » |
+| CUT09 | deed found | The deed is read aloud. Zoé hands Nico a petition sheet: the inhabitants must be heard too; she feels a draught behind the grille of the spring |
+| CUT11 | E51 | Under the church, M. Bémol hears the three bells play the start of his tune, opens the trapdoor with a candle and helps everybody out. End screen of chapter 4 |
 | CUT10 | E55 | The hall laughs, Pognon gives up the Pognon Palace and leaves with his bucket; Bernard resigns and will keep the accounts of the pedal boats; the lake at sunset. End of the game |
 
 ### Notebook
@@ -571,25 +581,40 @@ Other rules:
 - E39, E40 and E41 give information only: the briefcase opens with 742 and the clock fires at twenty to four
   even if they did not happen.
 
-### Chapter 4: La chambre des trois gardiens (E46 to E51, about 35 minutes)
+### Chapter 4: La chambre des trois gardiens (E46 to E51, about 55 minutes)
 
-Starts at E45. The hardest chapter: nothing new is explained. Every lock asks for something learnt in an earlier
-chapter, the clues are in the notebook, and two objects of chapter 1 turn out to be the keys of the ending.
+Starts at E45, the night before Pognon's presentation. The hardest chapter: nothing new is explained. Every lock
+asks for something learnt in an earlier chapter, the clues are in the notebook, and objects of chapters 1 to 3
+turn out to be the keys of the ending. Four parts: the night in town, the small labyrinth under the lake, the
+three guardians and the escape through the crypt under the church.
 
 | Id | Event | Needs | Result |
 |---|---|---|---|
-| E46 | Combine the golden megaphone with the torch | megaphone, torch | The batteries of the megaphone light the torch (the megaphone stays, mute); the passage under the lavoir can be entered |
-| E47 | Turn the three valves of the gallery in the right order: chessboard, star, tower | E46 | The water of the passage goes down: the door of the three guardians can be reached |
+| E46 | Put two batteries in the torch: one from the golden megaphone (stadium), one from the alarm clock at Nico's (home) | megaphone, torch, alarm clock | The lit torch (the megaphone stays, mute) |
+| — | Ask Bernard, who guards Pognon's car in front of the Xéraco, about the padlock; give the key to the padlock of the lavoir passage | E45 | The chain falls: the passage can be entered (flag `lavoir_open`) |
+| E47 | Turn the three valves of the gallery in the right order: chessboard, star, tower | E46, passage open | The water of the passage goes down: the junction can be reached |
+| — | At the junction, lay the full plan of 1850 and the compass on the wind rose (either order) | plan, compass | The north-east tunnel (the right one) is marked (flag `oriented`) |
+| — | At the rubble, pull the high stones down with the long rake | long rake | The way to the door of the guardians is clear (flag `rubble_clear`) |
 | E48 | Put the three fragments in their sockets | the three fragments | The three rings can be turned |
 | E49 | Set the three rings: the bells (large, small, medium), the chess piece (the knight), the hour (twenty to four) | E48 | The door opens |
-| E50 | Stand Monsieur Balai's bucket of soapy water on the pedestal in place of the copper bucket | bucket of soapy water | Nico holds the copper bucket, engraved « Seau de Bruguières », for a second: CUT08, in which Pognon takes it. The copper bucket never enters the inventory |
-| E51 | Use the magnifying glass on the inscription at the base of the pedestal | E50 | A lead tube hidden in the base: the old deed that gives the spring, the lake and its shores to all the inhabitants, for ever; CUT09; the petition sheet; end of chapter 4 |
+| E50 | Stand Monsieur Balai's bucket of soapy water on the pedestal in place of the copper bucket | bucket of soapy water | Nico holds the copper bucket, engraved « Seau de Bruguières », for a second: CUT08, in which Pognon takes it and shuts the door of the guardians. The copper bucket never enters the inventory |
+| — | Use the magnifying glass on the inscription at the base of the pedestal | E50 | A lead tube hidden in the base: the old deed that gives the spring, the lake and its shores to all the inhabitants, for ever; CUT09; the petition sheet; the gate behind the spring opens on the crypt (flag `deedFound`) |
+| E51 | In the crypt, pull the bell ropes small, medium, large (sol, mi, do: the start of the tune of the score) | deed found | M. Bémol opens the trapdoor of the church: CUT11; end of chapter 4 |
 
 Rules:
 
 - The gallery is dark: without the lit torch, the passage of the lavoir answers a refusal line. The torch
   without batteries and the megaphone alone answer their own lines. Clues: the look line of the torch says it
-  takes two big round batteries; the look line of the megaphone says it weighs a ton, « rien que les piles ».
+  takes two big round batteries; the megaphone holds only one; the alarm clock at home runs on the same battery.
+  Either battery goes in first (the half-loaded torch says one is missing); the alarm clock, once empty, says so.
+- The passage of the lavoir has a new chain and padlock « Chantier Pognon » put there tonight
+  (`line.padlockLavoir`, clue `padlock`). Bernard is no longer at the stadium: from E45 he guards Pognon's car
+  in front of the Xéraco, and his topic « padlock » gives the key once.
+- Junction: the two other tunnels answer that Nico would get lost (before orientation) or that it is not the
+  right one (after). The plan of 1850 (chapter 1) shows the chamber to the north-east of the lavoir; the compass
+  (chapter 1) gives the north. Both clues are kept in the Indices tab.
+- Rubble: the look line says the stones that hold the heap are too high for the hands (clue `rubbleHigh`); the
+  long rake (chapter 3) reaches them.
 - Valves: two sentences give the order. « La tour ferme toujours la marche. » is engraved at the entrance;
   « L'étoile suit toujours le damier. » is worn on the far wall and can only be read with the magnifying glass.
   E47 fires when three turns in a row are chessboard, star, tower. A third turn that does not complete the
@@ -608,7 +633,14 @@ Rules:
   Monsieur Balai is full of soapy water and can no longer be emptied: it is the right weight. Any other object
   offered to the pedestal is refused as too light. The bucket of Monsieur Balai is the one whose look line said
   `line.bucket` in chapter 1.
-- The whole town stays open during chapter 4 (the megaphone is at the stadium).
+- After E50 Archibald and Zoé stand in the chamber: Archibald's topic repeats his hint (search the base), Zoé's
+  says Pognon left with his bucket. After the deed, Archibald points to the draught behind the gate and Zoé
+  remembers M. Bémol's tune (clue `bemolMelody`).
+- Crypt: the hole in the vault shows the three bells of the church, small, medium and large, and their notes
+  (clue `bellNotes`). Each rope rings its bell; E51 fires when the last three pulled are small, medium, large;
+  earlier pulls do not matter and a wrong pull changes nothing.
+- The whole town stays open during chapter 4 until E50 (the megaphone is at the stadium, the alarm clock at
+  home), and again from E51. The model of the Pognon Palace leaves the backroom at E51 (it is in the hall).
 
 ### Epilogue: Le dernier coup de Pognon (E52 to E55, about 15 minutes)
 
@@ -666,7 +698,7 @@ Business and technical indicators followed in Firebase (free Spark plan). Detail
 | KPI | Type | Target | Source |
 |---|---|---|---|
 | Chapter funnel (game_start -> tutorial -> chapters 1 to 5) | business | >= 60% finish the tutorial, >= 40% finish chapter 1, >= 20% finish the game | `chapter_complete` by `chapter` / `game_start` |
-| Play time per chapter | business | medians: chapter 1: 30 to 60 min; chapter 2: 40 to 75 min; chapter 3: 40 to 75 min; chapter 4: 25 to 45 min; epilogue: 10 to 20 min | `chapter_complete.chapter_s` |
+| Play time per chapter | business | medians: chapter 1: 30 to 60 min; chapter 2: 40 to 75 min; chapter 3: 40 to 75 min; chapter 4: 40 to 75 min; epilogue: 10 to 20 min | `chapter_complete.chapter_s` |
 | Blocking puzzles | business | no puzzle loses more than 20% of the players who reached it (reached = `puzzle_solved` sent for every event it needs; the information events E13, E31, E39, E40 and E41 are excluded); median `since_prev_s` < 10 min | `puzzle_solved` by `puzzle` |
 | Tutorial completion | business | >= 85% of `game_start` | `tutorial_complete` |
 | D1 / D7 retention | business | D1 >= 30%, D7 >= 10% | Analytics > Retention |
@@ -882,8 +914,11 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   the badge and Pognon gone; the briefcase opens with 742 only; the dossier given to Archibald with the three
   fragments plays CUT07, gives the torch and ends chapter 3, and the dossier stays in the inventory; without
   the star fragment he asks for it and nothing is consumed.
-- AC-73 [unit] E46 and E47: megaphone and torch give the lit torch and keep the megaphone; without the lit torch
-  the passage is refused; the valves fire E47 when three turns in a row are chessboard, star, tower; any other
+- AC-73 [unit] E46 and E47: the torch needs two batteries, one from the megaphone and one from the alarm clock at
+  home, in either order (the first gives the half-loaded torch, the second the lit torch; the megaphone is kept,
+  the empty megaphone and the empty alarm clock answer their own lines); without the lit torch the passage is
+  refused; with it, the padlock of the passage is refused until Bernard's key (his topic in front of the Xéraco
+  from E45) is used on it; the valves fire E47 when three turns in a row are chessboard, star, tower; any other
   third turn sends Nico back to the entrance of the gallery, starts the count again and changes nothing else
   (star, chessboard, star, tower does not fire: the failed third turn cleared the sequence).
 - AC-74 [unit] E48 and E49: a fragment is accepted by its own socket only; the rings cannot be turned before
@@ -892,7 +927,7 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-75 [unit] E50 and E51: taking the copper bucket changes nothing; any object other than the bucket of soapy
   water is refused by the pedestal; the bucket of soapy water is left on it and CUT08 plays, the copper bucket
   never entering the inventory; then the magnifying glass on the base gives the deed, plays CUT09, gives the
-  petition and ends chapter 4.
+  petition and opens the gate to the crypt; chapter 4 ends at E51 (AC-88).
 - AC-76 [unit] E52 to E55: each of the eight characters signs once; E52 fires at the fifth signature; in the
   hall the dossier, the deed and the complete petition answer the three claims in that order; any other object,
   and the petition with fewer than five signatures, is refused with a line and kept; E55 plays CUT10 and ends
@@ -900,7 +935,7 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-77 [unit] The eight decoys of chapters 2 and 3 follow the rules of AC-56. The lime blossom and the
   megaphone are not decoys: the scripted solution uses them.
 - AC-78 [unit] In each chapter the leads can be followed in every order allowed by their needs, and each such
-  order reaches the end of the chapter.
+  order reaches the end of the chapter (in chapter 4: the two batteries and the padlock key in any order).
 - AC-79 [unit] For every event E21 to E55, each piece of information it needs and each item it needs is given,
   named or shown by a hotspot, item, document or dialogue topic reachable before it.
 - AC-80 [unit] No notebook text contains a solution of chapters 2 to 4: the code 742, the hour, the squares of
@@ -917,16 +952,32 @@ Chapters 2 to 4 and the epilogue (0.2.0)
 - AC-84 [unit] Chapters 2 and 3 send the player back to the town of chapter 1: the seeds (`bakery`), the flat
   stone (`lavoir`), the rake (`church`), the ribbon (`mairie`), a piece of the old photo (`archives`), the pole
   and the ball (`school`), the colander (`home`) and the fuse (`music`) come from places of chapter 1, none of
-  them is in the place where it is used, and none is shown or given before its chapter.
+  them is in the place where it is used, and none is shown or given before its chapter, except the colander and
+  the ribbon, which are in place and can be taken from the start of the game.
 - AC-85 [unit] One day per chapter: chapter 1 is the first day, chapter 2 « le lendemain matin », chapter 3 « le
   surlendemain », chapter 4 the night that follows, the epilogue the next evening. CUT01 says Pognon presents his
   project in three days at the village hall; each chapter end (1 to 4) shows its day line (`chapter.N.day`) with
   the days left, in both languages. The billboard of `centre` counts the days: its look line and picture change at
   E20 (orange band, « dans deux jours ») and at E34 (red band, « demain soir »). Each object that appears with its
   chapter has a look line that says why it is there now: the rake (leaves raked this morning, a heap of leaves by
-  the church from E20 on), the ribbon (brought back last night from the park), the photo piece (Archibald's note,
-  found last night), the flat stone (the lavoir drained, the stone came loose last night), the colander (left to
-  dry since last night's dinner).
+  the church from E20 on), the photo piece (Archibald's note, found last night), the flat stone (the lavoir drained,
+  the stone came loose last night). The colander and the ribbon, there from the start, have look lines with no
+  time word.
+- AC-86 [unit] Junction and rubble: the right tunnel is closed until the plan and the compass are both laid on the
+  wind rose, in either order; the left and middle tunnels never lead anywhere and answer a line; the passage of
+  the rubble is closed until the long rake is used on the stones; each step changes the picture of its place.
+- AC-87 [unit] From E50 the door of the chamber is shut and travel by the map, from the chamber or the crypt,
+  answers `line.trapped`; Archibald and Zoé are shown in the chamber from E50 until E51, each with a dialogue
+  topic (Archibald repeats the hint before the deed); the gate of the chamber opens on the crypt only once the
+  deed is found.
+- AC-88 [unit] In the crypt, E51 fires only when the last three ropes pulled are small, medium, large; it ends the
+  shut state, plays CUT11, ends chapter 4 and opens the trapdoor to the church; no other order fires it.
+- AC-89 [unit] The model of the Pognon Palace is shown in the backroom until E51 and no longer after.
+- AC-90 [unit] Fixes of the replay of 2026-12-24/25: the thermos given to Loulou fills it with hot water from E29,
+  like the kiosk, and Gérard's topic says Loulou has hot water; the look line of the camera names its flash;
+  Bernard's topic about the code says the rule (the goals of the stadium match, the baskets of the cup won, the
+  days for the black belt, in that order) and the wrong code reminds « le stade, le gymnase, le dojo »; the
+  pedestal line after taking the copper bucket no longer suggests a full bucket.
 
 About, content, quality
 
@@ -1000,6 +1051,20 @@ the dreadful handwriting of the clerk who copied the archives).
 | chapter.2.title | Chapitre 2 : Le secret du lac | Chapter 2: The secret of the lake |
 | chapter.3.title | Chapitre 3 : Dans les coulisses du Pognon Palace | Chapter 3: Behind the scenes of the Pognon Palace |
 | chapter.4.title | Chapitre 4 : La chambre des trois gardiens | Chapter 4: The chamber of the three guardians |
+| goal.light | Trouver de quoi éclairer la galerie sous le lavoir | Find something to light the gallery under the lavoir |
+| goal.enter | Passer le cadenas du lavoir | Get past the padlock of the lavoir |
+| line.padlockLavoir | Une chaîne et un cadenas tout neufs barrent le passage : « Chantier Pognon – Défense d'entrer ». Posés ce soir. Quelqu'un de chez Pognon doit avoir la clé. | A brand new chain and padlock bar the passage: "Pognon works - Keep out". Put there tonight. Someone working for Pognon must have the key. |
+| dlg.bernard.padlock.a1 | Le patron a fait cadenasser le lavoir ce soir. Il a peur qu'on lui pique son trésor. Et moi, je garde sa voiture toute la nuit. | The boss had the lavoir padlocked tonight. He is afraid someone will pinch his treasure. And I get to guard his car all night. |
+| line.tunnelsLost | Trois tunnels, tous pareils dans le noir. Sans savoir lequel prendre, je vais me perdre. Il me faudrait une carte… et le nord. | Three tunnels, all alike in the dark. Without knowing which one to take, I will get lost. I would need a map… and north. |
+| line.oriented | Nord-est : le tunnel de droite ! Je marque son entrée d'une croix, avec un caillou. | North-east: the right tunnel! I mark its entrance with a cross, scratched with a pebble. |
+| goal.way | Trouver le chemin de la chambre des gardiens | Find the way to the chamber of the guardians |
+| line.trapped | Pognon a refermé la porte des gardiens derrière lui. Avant de penser à la ville, il faut trouver une sortie. | Pognon shut the door of the guardians behind him. Before thinking about the town, I have to find a way out. |
+| cut08.archibald2 | Un seau… Non, attendez. Les anciens n'auraient pas caché un simple seau. Fouillez un peu plus là-bas. | A pail… No, wait. The ancients would not have hidden a mere pail. Search a little further over there. |
+| cut09.5 | Et maintenant, il faut sortir d'ici : Pognon a refermé la porte. Vous sentez ce courant d'air, derrière la grille de la source ? | And now we have to get out of here: Pognon shut the door. Can you feel that draught, behind the grille of the spring? |
+| goal.out | Sortir de sous la ville | Get out from under the town |
+| cut11.2 | Sol, mi, do… Je savais bien que c'était le début de cet air ! Qu'est-ce que vous fabriquez sous l'église, à cette heure-ci ? | G, E, C… I knew it was the beginning of that tune! What on earth are you doing under the church at this hour? |
+| bernard.code | Trois chiffres. Il s'en vante tout le temps : les buts du match du stade, les paniers d'avance de sa coupe et les jours qu'il lui a fallu pour sa ceinture noire. Dans cet ordre. | Three digits. He brags about them all the time: the goals of the stadium match, the baskets ahead in his cup and the days it took him to get his black belt. In that order. |
+| line.briefcaseWrong | La serrure ne bouge pas. Trois chiffres : le stade, le gymnase, le dojo. | The lock does not budge. Three digits: the stadium, the gym, the dojo. |
 | chapter.5.title | Épilogue : Le dernier coup de Pognon | Epilogue: Pognon's last move |
 | end.title | Fin | The end |
 | end.total | Temps de jeu total : {time} | Total play time: {time} |

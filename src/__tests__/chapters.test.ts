@@ -187,7 +187,8 @@ describe('chapter 2: the lake (AC-62, AC-64)', () => {
     // The ribbon and the rake are in the town of chapter 1: the roll of ribbon at the town hall, the rake at the church.
     expect(verbsOfIds(at(s, 'park'), 'park.stakes')).toEqual(['look']);
     expect(apply(at(s, 'park'), verb('look', 'park.stakes')).state.clues).toContain('ribbonMairie');
-    expect([seen(at(until('e19'), 'mairie'), 'mairie.ribbon'), seen(at(until('e19'), 'church'), 'church.rake')]).toEqual([false, false]);
+    // The ribbon is at the town hall from the start of the game, the rake at the church from chapter 2.
+    expect([seen(at(newGame(), 'mairie'), 'mairie.ribbon'), seen(at(until('e19'), 'church'), 'church.rake')]).toEqual([true, false]);
     s = apply(at(s, 'mairie'), verb('take', 'mairie.ribbon')).state;
     s = at(apply(at(s, 'church'), verb('take', 'church.rake')).state, 'bellevue');
     expect(s.inventory).toEqual(expect.arrayContaining(['pole', 'ribbon', 'rake']));
@@ -339,27 +340,31 @@ describe('chapter 2: the old photo, the board and the island (AC-65, AC-66)', ()
 
 describe('the town of chapter 1 in chapters 2 and 3 (AC-84)', () => {
   // Each object: where it comes from (a thing to take or a character's topic), where it is used, the event before its chapter.
-  const FROM: readonly { item: ItemId; take?: string; topic?: [CharacterId, string]; usedIn: PlaceId; before: EventId }[] = [
+  // fromStart: in place and takeable from the start of the game (the replay of 2026-12-24/25).
+  const FROM: readonly { item: ItemId; take?: string; topic?: [CharacterId, string]; usedIn: PlaceId; before: EventId; fromStart?: true }[] = [
     { item: 'seeds', topic: ['baker', 'seeds'], usedIn: 'lake', before: 'e19' },
     { item: 'pebble', take: 'lavoir.slate', usedIn: 'lake', before: 'e19' },
     { item: 'rake', take: 'church.rake', usedIn: 'bellevue', before: 'e19' },
-    { item: 'ribbon', take: 'mairie.ribbon', usedIn: 'bellevue', before: 'e19' },
+    { item: 'ribbon', take: 'mairie.ribbon', usedIn: 'bellevue', before: 'e19', fromStart: true },
     { item: 'piece1', take: 'archives.tornPhoto', usedIn: 'bellevue', before: 'e19' },
     { item: 'pole', topic: ['balai', 'pole'], usedIn: 'bellevue', before: 'e19' },
-    { item: 'colander', take: 'home.colander', usedIn: 'stadium', before: 'e33' },
+    { item: 'colander', take: 'home.colander', usedIn: 'stadium', before: 'e33', fromStart: true },
     { item: 'ball', topic: ['balai', 'ball'], usedIn: 'gym', before: 'e33' },
     { item: 'fuse', topic: ['bemol', 'fuse'], usedIn: 'stadium', before: 'e33' },
   ];
   const chapter1 = new Set<PlaceId>(PLACES1.map((p) => p.id));
   const whoIn = (who: CharacterId): PlaceId => (HOTSPOTS.find((h) => h.who === who && chapter1.has(h.place)) as Hotspot).place;
   for (const o of FROM) {
-    it(`${o.item}: from a place of chapter 1, not where it is used, not before its chapter`, () => {
+    it(`${o.item}: from a place of chapter 1, not where it is used, ${o.fromStart ? 'there from the start' : 'not before its chapter'}`, () => {
       const from = o.take ? (hotspotOf(o.take) as Hotspot).place : whoIn((o.topic as [CharacterId, string])[0]);
       expect([o.item, chapter1.has(from), from === o.usedIn]).toEqual([o.item, true, false]);
       const early = until(o.before);
       if (o.take) {
         expect((hotspotOf(o.take) as Hotspot).take).toBe(o.item);
-        expect(seen(at(early, from), o.take)).toBe(false);
+        if (o.fromStart) {
+          const first = at(newGame(), from);
+          expect([seen(first, o.take), hasItem(apply(first, verb('take', o.take)).state, o.item)]).toEqual([true, true]);
+        } else expect(seen(at(early, from), o.take)).toBe(false);
       } else {
         const [who, topic] = o.topic as [CharacterId, string];
         expect(topics(early, who)).not.toContain(topic);
@@ -395,8 +400,8 @@ describe('chapter 3 (AC-67 to AC-72)', () => {
     let s = at(until('e34'), 'stadium');
     refused(s, verb('use', 'stadium.mic'), 'line.noPower');
     expect(apply(s, verb('look', 'stadium.scoreboard')).state.clues).not.toContain('score70');
-    // The sand is sifted with the colander of Nico's kitchen, there from chapter 3 on.
-    expect(seen(at(until('e33'), 'home'), 'home.colander')).toBe(false);
+    // The sand is sifted with the colander of Nico's kitchen, there from the start of the game.
+    expect(seen(at(newGame(), 'home'), 'home.colander')).toBe(true);
     s = apply(at(s, 'home'), verb('take', 'home.colander')).state;
     s = apply(at(s, 'stadium'), give('colander', 'stadium.sandpit')).state;
     expect([hasItem(s, 'whistle'), hasItem(s, 'colander')]).toEqual([true, false]);
@@ -520,23 +525,56 @@ describe('chapter 3 (AC-67 to AC-72)', () => {
   });
 });
 
-describe('chapter 4 (AC-73 to AC-75)', () => {
+describe('chapter 4 (AC-73 to AC-75, AC-86 to AC-89)', () => {
   const start = () => until('e45');
   const valve = (name: 'Tower' | 'Board' | 'Star') => verb('use', `gallery.valve${name}`);
-  const inGallery = () => run(start(), [travel('stadium'), verb('take', 'stadium.megaphone'), combine('megaphone', 'torch'), travel('lavoir'), exit('lavoir.passage')]);
-  const inGuardians = () => run(inGallery(), [valve('Board'), valve('Star'), valve('Tower'), exit('gallery.passage')]);
+  const rope = (name: 'Large' | 'Medium' | 'Small') => verb('use', `crypt.rope${name}`);
+  const lit = () => run(start(), [travel('stadium'), verb('take', 'stadium.megaphone'), combine('megaphone', 'torch'), travel('street'), exit('street.door'), verb('use', 'home.alarm'), combine('battery', 'torchHalf')]);
+  const opened = () => run(lit(), [travel('xeraco'), ask('bernard', 'padlock'), travel('lavoir'), give('padlockKey', 'lavoir.passage')]);
+  const inGallery = () => apply(opened(), exit('lavoir.passage')).state;
+  const inJunction = () => run(inGallery(), [valve('Board'), valve('Star'), valve('Tower'), exit('gallery.passage')]);
+  const inRubble = () => run(inJunction(), [give('planFull', 'junction.rose'), give('compass', 'junction.rose'), exit('junction.tunnelRight')]);
+  const inGuardians = () => run(inRubble(), [give('longRake', 'rubble.stones'), exit('rubble.passage')]);
+  const inCrypt = () => run(drain(apply(until('e50'), give('loupe', 'chamber.base')).state), [exit('chamber.gate')]);
 
-  it('E46: megaphone and torch give the lit torch; without it the passage is refused', () => {
+  it('E46: two batteries, from the megaphone and from the alarm clock, in either order (AC-73)', () => {
     let s = at(start(), 'lavoir');
     expect(seen(s, 'lavoir.passage')).toBe(true);
-    expect(apply(s, exit('lavoir.passage')).state.place).toBe('lavoir');
-    refused(s, give('torch', 'lavoir.passage'), 'line.torchDead');
-    s = apply(at(s, 'stadium'), verb('take', 'stadium.megaphone')).state;
-    s = apply(s, combine('torch', 'megaphone')).state;
-    expect([hasFlag(s, 'e46'), hasItem(s, 'torchLit'), hasItem(s, 'torch'), hasItem(s, 'megaphone')]).toEqual([true, true, false, true]);
-    expect(apply(at(s, 'lavoir'), exit('lavoir.passage')).state.place).toBe('gallery');
     // Before the end of chapter 3 there is no passage.
     expect(seen(at(until('e44'), 'lavoir'), 'lavoir.passage')).toBe(false);
+    s = run(at(s, 'stadium'), [verb('take', 'stadium.megaphone'), travel('street'), exit('street.door')]);
+    expect(s.place).toBe('home');
+    const mega = apply(s, combine('torch', 'megaphone')).state;
+    expect([hasItem(mega, 'torchHalf'), hasItem(mega, 'torch'), hasItem(mega, 'megaphone'), hasFlag(mega, 'e46')]).toEqual([true, false, true, false]);
+    refused(mega, combine('megaphone', 'torchHalf'), 'line.megaEmpty');
+    const alarm = apply(s, verb('use', 'home.alarm')).state;
+    expect(hasItem(alarm, 'battery')).toBe(true);
+    expect(sceneKey(alarm)).not.toBe(sceneKey(s));
+    refused(alarm, verb('use', 'home.alarm'), 'line.alarmEmpty');
+    const orders: Action[][] = [
+      [combine('megaphone', 'torch'), verb('use', 'home.alarm'), combine('battery', 'torchHalf')],
+      [verb('use', 'home.alarm'), combine('battery', 'torch'), combine('megaphone', 'torchHalf')],
+    ];
+    for (const order of orders) {
+      const done = run(s, order);
+      expect([hasFlag(done, 'e46'), hasItem(done, 'torchLit'), hasItem(done, 'torchHalf'), hasItem(done, 'battery'), hasItem(done, 'megaphone')]).toEqual([true, true, false, false, true]);
+    }
+  });
+  it('the padlock of the passage opens with the key of Bernard, who guards the car in front of the Xéraco (AC-73)', () => {
+    const s = lit();
+    expect([seen(at(s, 'stadium'), 'stadium.bernard'), seen(at(s, 'xeraco'), 'xeraco.bernard')]).toEqual([false, true]);
+    expect(seen(at(until('e44'), 'xeraco'), 'xeraco.bernard')).toBe(false);
+    const locked = apply(at(s, 'lavoir'), exit('lavoir.passage'));
+    expect([locked.state.place, lines(locked.out), locked.state.clues.includes('padlock')]).toEqual(['lavoir', ['line.padlockLavoir'], true]);
+    let k = apply(at(s, 'xeraco'), ask('bernard', 'padlock')).state;
+    expect([hasItem(k, 'padlockKey'), topics(k, 'bernard').includes('padlock')]).toEqual([true, false]);
+    k = apply(at(k, 'lavoir'), give('padlockKey', 'lavoir.passage')).state;
+    expect([hasFlag(k, 'lavoir_open'), hasItem(k, 'padlockKey')]).toEqual([true, false]);
+    expect(apply(k, exit('lavoir.passage')).state.place).toBe('gallery');
+    // Open but dark: without the lit torch the passage is refused.
+    const dark: GameState = { ...k, inventory: [...k.inventory.filter((i) => i !== 'torchLit'), 'torch'] };
+    expect(apply(dark, exit('lavoir.passage')).state.place).toBe('lavoir');
+    refused(dark, give('torch', 'lavoir.passage'), 'line.torchDead');
   });
   it('E47: chessboard, star, tower; a wrong third turn sends Nico back and starts the count again', () => {
     const s = inGallery();
@@ -565,7 +603,35 @@ describe('chapter 4 (AC-73 to AC-75)', () => {
     expect(hasFlag(run(s, [valve('Star'), valve('Board'), valve('Star'), valve('Tower')]), 'e47')).toBe(false);
     const open = run(s, [valve('Board'), valve('Star'), valve('Tower')]);
     refused(open, valve('Star'), 'line.valvesDone');
-    expect(apply(open, exit('gallery.passage')).state.place).toBe('guardians');
+    expect(apply(open, exit('gallery.passage')).state.place).toBe('junction');
+  });
+  it('the junction: the plan and the compass on the wind rose, in either order, open the right tunnel (AC-86)', () => {
+    const s = inJunction();
+    expect(s.place).toBe('junction');
+    expect(apply(s, exit('junction.tunnelRight')).state.place).toBe('junction');
+    refused(s, verb('use', 'junction.tunnelLeft'), 'line.tunnelsLost');
+    refused(s, verb('use', 'junction.tunnelMid'), 'line.tunnelsLost');
+    const half = apply(s, give('planFull', 'junction.rose')).state;
+    expect([hasFlag(half, 'oriented'), apply(half, exit('junction.tunnelRight')).state.place]).toEqual([false, 'junction']);
+    const orders: ItemId[][] = [['planFull', 'compass'], ['compass', 'planFull']];
+    for (const order of orders) {
+      const o = run(s, order.map((i) => give(i, 'junction.rose')));
+      expect([hasFlag(o, 'oriented'), hasItem(o, 'planFull'), hasItem(o, 'compass')]).toEqual([true, true, true]);
+      expect(sceneKey(o)).not.toBe(sceneKey(s));
+      refused(o, verb('use', 'junction.tunnelLeft'), 'line.tunnelLeftWrong');
+      refused(o, verb('use', 'junction.tunnelMid'), 'line.tunnelMidWrong');
+      expect(apply(o, exit('junction.tunnelRight')).state.place).toBe('rubble');
+    }
+  });
+  it('the rubble: the stones are too high for the hands, the long rake clears the way (AC-86)', () => {
+    const s = inRubble();
+    expect(s.place).toBe('rubble');
+    expect(apply(s, exit('rubble.passage')).state.place).toBe('rubble');
+    expect(apply(s, verb('look', 'rubble.stones')).state.clues).toContain('rubbleHigh');
+    const c = apply(s, give('longRake', 'rubble.stones')).state;
+    expect([hasFlag(c, 'rubble_clear'), hasItem(c, 'longRake')]).toEqual([true, true]);
+    expect(sceneKey(c)).not.toBe(sceneKey(s));
+    expect(apply(c, exit('rubble.passage')).state.place).toBe('guardians');
   });
   it('E48: each fragment in its own socket only', () => {
     let s = inGuardians();
@@ -590,7 +656,7 @@ describe('chapter 4 (AC-73 to AC-75)', () => {
     // Earlier bells do not matter: the last three count.
     expect(hasFlag(set('mmlsm', 2, 3, 8), 'e49')).toBe(true);
     // The rings stay as they were left.
-    const left = run(s, [...turn('piece', 2), ...turn('h', 3), exit('guardians.back'), exit('gallery.passage')]);
+    const left = run(s, [...turn('piece', 2), ...turn('h', 3), exit('guardians.back'), exit('rubble.passage')]);
     expect([left.place, left.puz.ringPiece, left.puz.ringClock]).toEqual(['guardians', 2, [3, 0]]);
     const open = run(left, [...turn('m', 8), bell('l'), bell('s'), bell('m')]);
     expect(hasFlag(open, 'e49')).toBe(true);
@@ -598,22 +664,79 @@ describe('chapter 4 (AC-73 to AC-75)', () => {
     refused(open, verb('use', 'guardians.rings'), 'line.ringsDone');
     expect(apply(open, bell('l')).state).toBe(open);
   });
-  it('E50 and E51: only the bucket of soapy water stands in for the copper bucket; the magnifying glass finds the deed', () => {
+  it('E50: only the bucket of soapy water stands in for the copper bucket; Pognon shuts the door; the magnifying glass finds the deed (AC-75, AC-87)', () => {
     let s = at(until('e49'), 'chamber');
     const copper = apply(s, verb('take', 'chamber.copper'));
     expect(lines(copper.out)).toEqual(['line.copperBack.a', 'line.copperBack.b']);
     expect([copper.state.flags, copper.state.inventory]).toEqual([s.flags, s.inventory]);
     for (const item of s.inventory.filter((i) => i !== 'bucketSoapy')) refused(s, give(item, 'chamber.pedestal'), 'line.tooLight');
     refused(s, give('loupe', 'chamber.base'), 'line.baseNotNow');
+    expect([seen(s, 'chamber.archibald'), seen(s, 'chamber.zoe'), seen(s, 'chamber.gate')]).toEqual([false, false, true]);
+    expect(apply(s, exit('chamber.gate')).state.place).toBe('chamber');
     s = apply(s, give('bucketSoapy', 'chamber.pedestal')).state;
-    expect([hasFlag(s, 'e50'), hasItem(s, 'bucketSoapy'), s.scenes, seen(s, 'chamber.copper'), seen(s, 'chamber.bucket')]).toEqual([true, false, ['cut08'], false, true]);
+    expect([hasFlag(s, 'e50'), hasFlag(s, 'shut'), hasItem(s, 'bucketSoapy'), s.scenes, seen(s, 'chamber.copper'), seen(s, 'chamber.bucket')]).toEqual([true, true, false, ['cut08'], false, true]);
     expect(s.inventory.some((i) => /copper/i.test(i))).toBe(false);
-    s = apply(drain(s), give('loupe', 'chamber.base')).state;
-    expect([hasFlag(s, 'e51'), hasItem(s, 'deed'), hasItem(s, 'petition'), hasItem(s, 'loupe'), s.scenes]).toEqual([true, true, true, true, ['cut09', 'end4']]);
-    expect(currentChapter(drain(s))).toBe(5);
+    s = drain(s);
+    // Trapped: the door of the guardians is shut, and the map leads nowhere.
+    const trapped = apply(s, travel('centre'));
+    expect([trapped.state.place, lines(trapped.out)]).toEqual(['chamber', ['line.trapped']]);
+    expect(apply(s, exit('chamber.door')).state.place).toBe('chamber');
+    expect(apply(s, exit('chamber.gate')).state.place).toBe('chamber');
+    // Archibald and Zoé are in the chamber; Archibald repeats his hint.
+    expect([seen(s, 'chamber.archibald'), seen(s, 'chamber.zoe')]).toEqual([true, true]);
+    expect([topics(s, 'archibald'), topics(s, 'zoe')]).toEqual([expect.arrayContaining(['search']), expect.arrayContaining(['pognon'])]);
+    expect(topicsOf(s, 'archibald').find((t) => t.id === 'search')?.lines.map((l) => l.key)).toEqual(['cut08.archibald2']);
+    s = apply(s, give('loupe', 'chamber.base')).state;
+    expect([hasFlag(s, 'deedFound'), hasFlag(s, 'e51'), hasItem(s, 'deed'), hasItem(s, 'petition'), hasItem(s, 'loupe'), s.scenes]).toEqual([true, false, true, true, true, ['cut09']]);
+    s = drain(s);
+    expect(currentChapter(s)).toBe(4);
+    expect([topics(s, 'archibald'), topics(s, 'zoe')]).toEqual([expect.arrayContaining(['way']), expect.arrayContaining(['bemol'])]);
+    expect(apply(s, ask('zoe', 'bemol')).state.clues).toContain('bemolMelody');
+    expect(apply(s, exit('chamber.gate')).state.place).toBe('crypt');
   });
-  it('the scripted way down plays chapter 4 from its start to E51', () => {
+  it('E51: in the crypt, the bells small, medium, large call Monsieur Bémol, and no other order (AC-88)', () => {
+    const s = inCrypt();
+    expect(s.place).toBe('crypt');
+    expect(apply(s, verb('look', 'crypt.hole')).state.clues).toContain('bellNotes');
+    expect(apply(s, exit('crypt.trapdoor')).state.place).toBe('crypt');
+    expect(apply(s, travel('centre')).state.place).toBe('crypt');
+    const names = ['Large', 'Medium', 'Small'] as const;
+    const firing: string[] = [];
+    for (const a of names) for (const b of names) for (const c of names) if (hasFlag(run(s, [rope(a), rope(b), rope(c)]), 'e51')) firing.push(a + b + c);
+    expect(firing).toEqual(['SmallMediumLarge']);
+    // Earlier pulls do not matter: the last three count.
+    expect(hasFlag(run(s, [rope('Large'), rope('Small'), rope('Medium'), rope('Large')]), 'e51')).toBe(true);
+    const r = apply(run(s, [rope('Small'), rope('Medium')]), rope('Large'));
+    expect([hasFlag(r.state, 'e51'), hasFlag(r.state, 'shut'), r.state.scenes]).toEqual([true, false, ['cut11', 'end4']]);
+    const out = drain(r.state);
+    expect(currentChapter(out)).toBe(5);
+    refused(out, rope('Large'), 'line.ropesDone');
+    expect(apply(out, exit('crypt.trapdoor')).state.place).toBe('church');
+  });
+  it('the model of the Pognon Palace leaves the backroom at E51 (AC-89)', () => {
+    expect(seen(at(until('e50'), 'backroom'), 'backroom.model')).toBe(true);
+    expect(seen(at(until('e51'), 'backroom'), 'backroom.model')).toBe(false);
+  });
+  it('the scripted way plays chapter 4 from its start to E51', () => {
     expect(hasFlag(run(start(), CHAPTER4), 'e51')).toBe(true);
+  });
+});
+
+describe('fixes of the replay of 2026-12-24/25 (AC-90)', () => {
+  it('the thermos fills with hot water at Loulou as at his kiosk', () => {
+    const s = apply(at(until('e34'), 'chess'), ask('gerard', 'thermos')).state;
+    for (const spot of ['park.kiosk', 'park.loulou']) {
+      const r = apply(at(s, 'park'), give('thermos', spot));
+      expect([spot, hasItem(r.state, 'thermosHot'), hasItem(r.state, 'thermos')]).toEqual([spot, true, false]);
+    }
+  });
+  it('Gérard says Loulou has hot water, the camera names its flash, the pedestal suggests no full bucket', () => {
+    expect(storyText('fr', 'dlg.gerard.thermos.a2')).toMatch(/Loulou.*eau chaude/);
+    expect(storyText('en', 'dlg.gerard.thermos.a2')).toMatch(/Loulou.*hot water/);
+    expect(storyText('fr', 'item.camera.look')).toMatch(/flash/);
+    expect(storyText('en', 'item.camera.look')).toMatch(/flash/);
+    expect(storyText('fr', 'line.copperBack.b')).not.toMatch(/seau plein/i);
+    expect(storyText('en', 'line.copperBack.b')).not.toMatch(/full (bucket|pail)/i);
   });
 });
 
@@ -756,12 +879,16 @@ describe('one day per chapter (AC-85)', () => {
 
   it.each([
     ['church.rake', /ce matin/, /this morning/],
-    ['mairie.ribbon', /hier soir/, /last night/],
     ['archives.tornPhoto', /hier soir/, /last night/],
     ['lavoir.slate', /Cette nuit/, /Last night/],
-    ['home.colander', /hier soir/, /Last night/],
   ] as const)('%s: its look line says why it is there now, in both languages', (id, fr, en) => {
     expect(storyText('fr', `look.${id}`)).toMatch(fr);
     expect(storyText('en', `look.${id}`)).toMatch(en);
+  });
+  it('the colander and the ribbon, there from the start, have look lines with no time word', () => {
+    for (const id of ['mairie.ribbon', 'home.colander']) {
+      expect(storyText('fr', `look.${id}`)).not.toMatch(/hier|ce matin|cette nuit|ce soir/i);
+      expect(storyText('en', `look.${id}`)).not.toMatch(/last night|yesterday|this morning|tonight/i);
+    }
   });
 });

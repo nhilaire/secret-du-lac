@@ -168,7 +168,7 @@ export const DIALOGUES2: readonly Dialogue[] = [
       { id: 'who', lines: answer('zoe', 'who') },
       { id: 'proof', if: { not: ['e25'] }, lines: answer('zoe', 'proof'), do: [{ clue: 'zoeProof' }] },
       { id: 'cavity', if: { flags: ['e25'] }, lines: answer('zoe', 'cavity'), do: [{ clue: 'cavity' }] },
-      { id: 'camera', if: { flags: ['e25'] }, lines: [t('zoe', 'dlg.zoe.camera.a1'), t('zoe', 'zoe.photo')], do: [{ clue: 'photoProof' }] },
+      { id: 'camera', if: { flags: ['e25'], not: ['e50'] }, lines: [t('zoe', 'dlg.zoe.camera.a1'), t('zoe', 'zoe.photo')], do: [{ clue: 'photoProof' }] },
     ],
   },
 ];

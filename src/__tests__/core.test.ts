@@ -46,8 +46,8 @@ function refusedWith(s: GameState, a: Action, line: string) {
 const inCentre = () => play(until('e05'), [{ type: 'travel', place: 'centre' }, { type: 'sceneDone' }]).state;
 
 describe('data', () => {
-  it('has 28 places and unique hotspot ids', () => {
-    expect(PLACES).toHaveLength(28);
+  it('has 31 places and unique hotspot ids', () => {
+    expect(PLACES).toHaveLength(31);
     expect(new Set(HOTSPOTS.map((h) => h.id)).size).toBe(HOTSPOTS.length);
   });
   it('every rule names an existing hotspot', () => {
@@ -553,7 +553,7 @@ describe('dialogues (AC-22, AC-23)', () => {
   it('with every character, in every state of the solution: no choice loses a flag, an item or a clue, and every clue topic stays available (AC-23)', () => {
     // A topic that hands an object over or signs the petition is an action: it is offered until it is done.
     // The coffee topic sends Monsieur Niveau away for good (AC-64).
-    const ONE_SHOT = ['pole', 'thermos', 'sign', 'coffee', 'seeds', 'ball', 'fuse'];
+    const ONE_SHOT = ['pole', 'thermos', 'sign', 'coffee', 'seeds', 'ball', 'fuse', 'padlock'];
     const met = new Set<string>();
     let walk = newGame();
     for (const a of SOLUTION) {
@@ -621,7 +621,7 @@ describe('notebook goals and tutorial', () => {
     // The end of a chapter opens the objectives of the next one.
     expect(open(until('e20'))).toEqual(['gerard', 'zoe', 'kiosk', 'island']);
     expect(open(until('e34'))).toEqual(['sender', 'power', 'third']);
-    expect(open(until('e45'))).toEqual(['light']);
+    expect(open(until('e45'))).toEqual(['light', 'enter']);
     expect(open(until('e51'))).toEqual(['petition', 'stop']);
     expect(goalsOf(until('e55')).every((g) => g.done)).toBe(true);
   });

@@ -236,7 +236,10 @@ describe('no dead end, chapter by chapter (AC-45)', () => {
     expect(three).toEqual(expect.arrayContaining(['stadium', 'gym', 'dojo', 'bruyeres', 'xeraco']));
     expect(three).not.toContain('backroom');
     expect(reachablePlaces(chapter4())).not.toContain('gallery');
-    expect(reachablePlaces(until('e46'))).toContain('gallery');
+    expect(reachablePlaces(until('e46'))).not.toContain('gallery');
+    expect(reachablePlaces(until('e47'))).toEqual(expect.arrayContaining(['gallery', 'junction']));
+    // Shut in the chamber by Pognon: no map, and the gate opens only with the deed.
+    expect(reachablePlaces(watched(until('e50')))).toEqual(['chamber']);
     expect(reachablePlaces(epilogue())).toContain('hall');
   });
 });
@@ -541,9 +544,10 @@ describe('clues of chapters 2 to 4 come before the puzzle they serve (AC-79)', (
     ['e43', chapter3, ['limo'], []],
     ['e44', () => three('tea', 'power', 'cup', 'belts'), ['codeOrder', 'score70', 'cup4', 'diploma2'], []],
     ['e46', chapter4, ['torchBatteries', 'megaBatteries'], [...go('stadium'), { type: 'verb', verb: 'take', hotspot: 'stadium.megaphone' }]],
-    ['e47', () => until('e46'), ['gallerySentenceA', 'gallerySentenceB'], [...go('lavoir', 'lavoir.passage'), give('loupe', 'gallery.wall')]],
+    ['e47', () => until('e46'), ['gallerySentenceA', 'gallerySentenceB', 'padlock'], [...go('lavoir', 'lavoir.passage'), ...go('xeraco'), { type: 'topic', who: 'bernard', topic: 'padlock' }, ...go('lavoir'), give('padlockKey', 'lavoir.passage'), { type: 'exit', hotspot: 'lavoir.passage' }, give('loupe', 'gallery.wall')]],
     ['e49', () => until('e48'), ['drawing', 'inscBottom', 'chessNote', 'register'], []],
-    ['e50', () => until('e49'), ['pedestal'], [...go('lavoir', 'lavoir.passage', 'gallery.passage', 'guardians.door'), { type: 'verb', verb: 'take', hotspot: 'chamber.copper' }]],
+    ['e50', () => until('e49'), ['pedestal'], [...go('lavoir', 'lavoir.passage', 'gallery.passage', 'junction.tunnelRight', 'rubble.passage', 'guardians.door'), { type: 'verb', verb: 'take', hotspot: 'chamber.copper' }]],
+    ['e51', () => watched(play(watched(until('e50')), [give('loupe', 'chamber.base')])), ['bellNotes', 'bemolMelody'], []],
   ];
   it.each(cases)('%s: its clues can be seen before it', (event, from, clues, actions) => {
     const s = learn(from(), actions);

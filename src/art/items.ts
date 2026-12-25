@@ -222,6 +222,12 @@ function torch(lit: boolean): Draw {
   };
 }
 
+// A big round battery standing up: copper top, black body, a white plus sign.
+function battery(b: PixelBuffer, x: number, y: number) {
+  b.rect(x, y + 2, 5, 9, C.iron0).vline(x, y + 2, y + 10, C.iron2).rect(x + 1, y, 3, 2, C.brass).set(x + 1, y, C.brassHi);
+  b.rect(x, y + 2, 5, 3, C.rust2).vline(x, y + 2, y + 4, C.dusk4).set(x + 2, y + 7, C.white).hline(x + 1, x + 3, y + 8, C.white).set(x + 2, y + 9, C.white);
+}
+
 const DRAW: Record<ItemId, Draw> = {
   envelope: (b) => {
     b.rect(1, 4, 14, 9, C.white).hline(1, 14, 12, C.paperShade);
@@ -639,6 +645,17 @@ const DRAW: Record<ItemId, Draw> = {
   },
   // ---------- chapter 4 and the epilogue ----------
   torchLit: torch(true),
+  // The torch with one battery only: a dark lens and the empty slot shown by a small battery outline beside it.
+  torchHalf: (b) => {
+    torch(false)(b);
+    b.frame(11, 9, 4, 6, C.iron3).set(12, 8, C.iron3).set(13, 8, C.iron3);
+  },
+  battery: (b) => battery(b, 5, 2),
+  padlockKey: (b) => {
+    key(C.gold2, C.gold3, false)(b);
+    // The label tied to its bow: "Lavoir".
+    b.rect(9, 1, 6, 4, C.cream).frame(9, 1, 6, 4, C.wood2).hline(10, 13, 3, C.ink).line(5, 3, 9, 2, C.wood2);
+  },
   deed: (b) => {
     // An old deed: parchment, a red wax seal and its ribbon.
     b.rect(2, 2, 11, 12, C.sepia3).vline(12, 3, 13, C.sepia2).rect(1, 1, 13, 2, C.sepia3).hline(1, 13, 2, C.sepia2);

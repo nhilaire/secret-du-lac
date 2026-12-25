@@ -237,7 +237,8 @@ describe('both languages, chapters 2 to 4 and the epilogue (AC-82)', () => {
       expect(s['stadium.score']).toMatch(/7 - 0/);
       expect(s['gym.cup']).toMatch(/\b4\b/);
       expect(s['dojo.diploma']).toMatch(/\b2\b/);
-      expect(s['bernard.code']).toMatch(/(stade|stadium).*(gymnase|gym).*dojo/);
+      expect(s['bernard.code']).toMatch(/(stade|stadium).*(coupe|cup).*(ceinture|belt)/);
+      expect(s['line.briefcaseWrong']).toMatch(/(stade|stadium).*(gymnase|gym).*dojo/);
       // Twenty to four.
       expect(s['register.line']).toMatch(/quatre heures moins vingt|twenty to four/);
       // The belts: leaf, sun, moon, mountain between the wave and the crane.

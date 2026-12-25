@@ -20,7 +20,7 @@ export const PLACES1: readonly Place[] = [
   { id: 'mediaIn', walk: floor(124), entry: { map: { x: 60, y: 136 }, mediaOut: { x: 40, y: 130 } } },
   { id: 'music', pin: { x: 262, y: 84 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
   { id: 'school', pin: { x: 276, y: 40 }, walk: floor(124), entry: { map: { x: 20, y: 140 } } },
-  { id: 'church', pin: { x: 118, y: 104 }, walk: floor(122), entry: { map: { x: 20, y: 140 }, belfry: { x: 222, y: 128 } } },
+  { id: 'church', pin: { x: 118, y: 104 }, walk: floor(122), entry: { map: { x: 20, y: 140 }, belfry: { x: 222, y: 128 }, crypt: { x: 156, y: 130 } } },
   { id: 'belfry', walk: floor(124), entry: { map: { x: 60, y: 136 }, church: { x: 40, y: 132 } } },
 ];
 
@@ -43,6 +43,8 @@ const HOTSPOTS1: readonly Hotspot[] = [
   thing('home', 'tv', 254, 56, 32, 30, 270, 128, USE),
   thing('home', 'magnet', 292, 50, 22, 24, 300, 128, take('magnet')),
   thing('home', 'fridge', 290, 76, 26, 40, 300, 128, USE),
+  // Nico's alarm clock: one big round battery, the second one the torch of chapter 4 needs.
+  thing('home', 'alarm', 186, 60, 24, 22, 198, 128, USE),
 
   // Centre-ville
   exit('centre', 'bakeryDoor', 'bakery', 8, 54, 36, 62, 28, 126),
@@ -92,7 +94,8 @@ const HOTSPOTS1: readonly Hotspot[] = [
   thing('lavoir', 'basin', 180, 96, 70, 24, 214, 132),
   thing('lavoir', 'sluice', 262, 72, 30, 36, 276, 130, USE),
   // Chapter 4: the passage found by the survey (E45), dark without the lit torch.
-  exit('lavoir', 'passage', 'gallery', 294, 70, 24, 50, 302, 132, { has: ['torchLit'] }, { flags: ['e45'] }),
+  // Chapter 4: padlocked by Pognon's crew for the night (Bernard has the key), and dark (the lit torch).
+  exit('lavoir', 'passage', 'gallery', 294, 70, 24, 50, 302, 132, { flags: ['lavoir_open'], has: ['torchLit'] }, { flags: ['e45'] }),
 
   // Devant la médiathèque
   thing('mediaOut', 'bikeRack', 12, 96, 36, 24, 30, 132),

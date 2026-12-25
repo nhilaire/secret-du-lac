@@ -680,7 +680,7 @@ const lateProps: Record<string, Prop> = {
     b.set(x + 5, y, C.red);
   },
   // Behind the sluice, a low dark passage and the first steps going down under the wash-house.
-  'lavoir.passage': (b, r) => {
+  'lavoir.passage': (b, r, s) => {
     const x0 = r.x + 1;
     const w = 16;
     const top = r.y + 4;
@@ -696,6 +696,11 @@ const lateProps: Record<string, Prop> = {
     trap(b, floorY, r.y + r.h - 6, x0 + 1, x0 + w - 2, x0 - 1, x0 + w, C.stone1);
     b.hline(x0 + 1, x0 + w - 2, floorY, C.black).hline(x0, x0 + w - 1, floorY + 5, C.stone0).hline(x0 - 1, x0 + w, r.y + r.h - 5, C.outline);
     b.hline(x0 + 3, x0 + 8, floorY + 3, C.water2).hline(x0 + 5, x0 + 11, floorY + 9, C.water2).set(x0 + 6, floorY + 2, C.waterHi);
+    // Chapter 4: a new chain across the opening and Pognon's padlock, until Bernard's key opens it.
+    if (!on(s, 'lavoir_open')) {
+      for (let i = 0; i < w; i += 2) b.set(x0 + i, top + 8 + i, C.chrome).set(x0 + i + 1, top + 9 + i, C.iron2).set(x0 + w - 1 - i, top + 8 + i, C.chrome).set(x0 + w - 2 - i, top + 9 + i, C.iron2);
+      b.rect(x0 + w / 2 - 3, top + 14, 7, 6, C.gold2).frame(x0 + w / 2 - 3, top + 14, 7, 6, C.outline).ellipse(x0 + w / 2, top + 13, 2, 2, C.chrome).set(x0 + w / 2, top + 17, C.ink);
+    }
   },
 };
 

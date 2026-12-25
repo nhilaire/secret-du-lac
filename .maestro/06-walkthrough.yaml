@@ -2904,6 +2904,41 @@ tags:
       id: "map"
     timeout: 5000
 - tapOn:
+    id: "pin-street"
+- tapOn:
+    id: "pin-street"
+- extendedWaitUntil:
+    visible:
+      id: "place-street"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-street.door"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-home.alarm"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
     id: "pin-stadium"
 - tapOn:
     id: "pin-stadium"
@@ -2944,6 +2979,69 @@ tags:
       - tapOn:
           point: "50%,99%"
 - tapOn:
+    id: "inv-battery"
+- extendedWaitUntil:
+    visible:
+      id: "selected-battery"
+    timeout: 5000
+- tapOn:
+    id: "inv-torchHalf"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "game-map"
+- extendedWaitUntil:
+    visible:
+      id: "map"
+    timeout: 5000
+- tapOn:
+    id: "pin-xeraco"
+- tapOn:
+    id: "pin-xeraco"
+- extendedWaitUntil:
+    visible:
+      id: "place-xeraco"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-xeraco.bernard"
+- tapOn:
+    id: "verb-talk"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- extendedWaitUntil:
+    visible:
+      id: "dialogue"
+    timeout: 5000
+- tapOn:
+    id: "topic-padlock"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "topic-bye"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
     id: "game-map"
 - extendedWaitUntil:
     visible:
@@ -2961,6 +3059,23 @@ tags:
     visible:
       id: "scene-calm"
     timeout: 20000
+- tapOn:
+    id: "inv-more"
+- tapOn:
+    id: "inv-padlockKey"
+- extendedWaitUntil:
+    visible:
+      id: "selected-padlockKey"
+    timeout: 5000
+- tapOn:
+    id: "exit-lavoir.passage"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
 - tapOn:
     id: "exit-lavoir.passage"
 - extendedWaitUntil:
@@ -3002,6 +3117,63 @@ tags:
           point: "50%,99%"
 - tapOn:
     id: "exit-gallery.passage"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-planFull"
+- extendedWaitUntil:
+    visible:
+      id: "selected-planFull"
+    timeout: 5000
+- tapOn:
+    id: "hs-junction.rose"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "inv-compass"
+- extendedWaitUntil:
+    visible:
+      id: "selected-compass"
+    timeout: 5000
+- tapOn:
+    id: "hs-junction.rose"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-junction.tunnelRight"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "inv-longRake"
+- extendedWaitUntil:
+    visible:
+      id: "selected-longRake"
+    timeout: 5000
+- tapOn:
+    id: "hs-rubble.stones"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "exit-rubble.passage"
 - extendedWaitUntil:
     visible:
       id: "scene-calm"
@@ -3202,6 +3374,45 @@ tags:
     commands:
       - tapOn:
           point: "50%,99%"
+- tapOn:
+    id: "exit-chamber.gate"
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "hs-crypt.ropeSmall"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-crypt.ropeMedium"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
+- tapOn:
+    id: "hs-crypt.ropeLarge"
+- tapOn:
+    id: "verb-use"
+- repeat:
+    while:
+      notVisible:
+        id: "scene-calm"
+    commands:
+      - tapOn:
+          point: "50%,99%"
 - extendedWaitUntil:
     visible:
       id: "chapter-end-4"
@@ -3217,6 +3428,12 @@ tags:
     visible:
       id: "game-pause"
     timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "scene-calm"
+    timeout: 20000
+- tapOn:
+    id: "exit-crypt.trapdoor"
 - extendedWaitUntil:
     visible:
       id: "scene-calm"

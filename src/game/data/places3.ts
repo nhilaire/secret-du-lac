@@ -23,7 +23,8 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   person('stadium', 'gazon', 176, 68, 166, 132),
   thing('stadium', 'sandpit', 104, 126, 60, 22, 134, 124, USE),
   thing('stadium', 'caravan', 214, 44, 72, 60, 250, 126),
-  person('stadium', 'bernard', 222, 62, 234, 126),
+  // On the night of chapter 4 Bernard guards Pognon's limousine in front of the village hall.
+  person('stadium', 'bernard', 222, 62, 234, 126, { not: ['e45'] }),
   thing('stadium', 'megaphone', 258, 106, 22, 22, 268, 134, take('megaphone')),
   thing('stadium', 'cone', 292, 112, 22, 24, 300, 140, take('cone')),
 
@@ -64,14 +65,16 @@ export const HOTSPOTS3: readonly Hotspot[] = [
   thing('xeraco', 'pen', 222, 112, 22, 22, 232, 138, take('goldPen')),
   exit('xeraco', 'stageDoor', 'backroom', 268, 56, 30, 62, 284, 128, { flags: ['stage_open'] }),
   person('xeraco', 'pognon', 244, 70, 234, 134, { flags: ['e34'], not: ['e43'] }),
+  person('xeraco', 'bernard', 236, 70, 228, 134, { flags: ['e45'], not: ['e51'] }),
 
   // La loge
   exit('backroom', 'door', 'xeraco', 8, 50, 30, 70, 30, 128),
   thing('backroom', 'rail', 50, 40, 50, 70, 76, 128, USE),
-  thing('backroom', 'model', 112, 70, 70, 46, 146, 132, USE),
+  // Carried into the hall for the presentation (E51).
+  thing('backroom', 'model', 112, 70, 70, 46, 146, 132, { use: true, if: { not: ['e51'] } }),
   thing('backroom', 'briefcase', 194, 92, 36, 24, 212, 134, USE),
   thing('backroom', 'mirror', 244, 34, 36, 60, 262, 128, USE),
 
-  // What chapter 3 needs from the town of chapter 1: the colander of Nico's kitchen.
-  thing('home', 'colander', 258, 92, 22, 22, 266, 130, take('colander', { if: { flags: ['e34'] } })),
+  // What chapter 3 needs from the town of chapter 1: the colander of Nico's kitchen, there from the start.
+  thing('home', 'colander', 258, 92, 22, 22, 266, 130, take('colander')),
 ];

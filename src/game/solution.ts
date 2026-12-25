@@ -1,7 +1,7 @@
 // One complete solution of the game, chapter by chapter, as engine actions. Used by the tests and to generate the Maestro
 // walkthrough, so that the scripted player and the engine can never drift apart.
 import { apply, newGame } from './core';
-import { BELTS, VALVES } from './data/story';
+import { BELTS, CHIME, VALVES } from './data/story';
 import { Action, CharacterId, ItemId, PlaceId, RopeId, TrayPiece } from './types';
 
 const exit = (hotspot: string): Action => ({ type: 'exit', hotspot });
@@ -230,15 +230,31 @@ export const LEAD_ORDER3 = ['tea', 'power', 'cup', 'belts', 'clock', 'briefcase'
 // E45: the dossier for Archibald.
 export const ENDING3: readonly Action[] = [travel('mediaOut'), exit('mediaOut.entrance'), give('dossier', 'mediaIn.archibald'), done, done];
 
-// Chapter 4 (E46 to E51): one way down.
-export const CHAPTER4: readonly Action[] = [
+// Chapter 4 (E46 to E51): the night in town (two batteries, the key of the padlock), then the way down, the
+// chamber and the way out through the crypt under the church.
+export const CHAPTER4_NIGHT: readonly Action[] = [
+  travel('street'),
+  exit('street.door'),
+  open('home.alarm'),
   travel('stadium'),
   take('stadium.megaphone'),
   combine('megaphone', 'torch'),
+  combine('battery', 'torchHalf'),
+  travel('xeraco'),
+  ask('bernard', 'padlock'),
+];
+export const CHAPTER4: readonly Action[] = [
+  ...CHAPTER4_NIGHT,
   travel('lavoir'),
+  give('padlockKey', 'lavoir.passage'),
   exit('lavoir.passage'),
   ...VALVES.map((v): Action => open(`gallery.valve${v[0].toUpperCase()}${v.slice(1)}`)),
   exit('gallery.passage'),
+  give('planFull', 'junction.rose'),
+  give('compass', 'junction.rose'),
+  exit('junction.tunnelRight'),
+  give('longRake', 'rubble.stones'),
+  exit('rubble.passage'),
   give('fragmentTower', 'guardians.socketTower'),
   give('fragmentBoard', 'guardians.socketBoard'),
   give('fragmentStar', 'guardians.socketStar'),
@@ -254,7 +270,11 @@ export const CHAPTER4: readonly Action[] = [
   done, // CUT08
   give('loupe', 'chamber.base'),
   done, // CUT09
+  exit('chamber.gate'),
+  ...CHIME.map((bell): Action => open(`crypt.rope${bell[0].toUpperCase()}${bell.slice(1)}`)),
+  done, // CUT11
   done, // end screen
+  exit('crypt.trapdoor'),
 ];
 
 // The epilogue (E52 to E55): five signatures, then the three claims.

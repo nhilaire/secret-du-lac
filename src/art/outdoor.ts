@@ -326,7 +326,7 @@ const centreProps: Record<string, Prop> = {
 
 // ---------- lavoir: the old wash-house ----------
 
-const lavoir: Backdrop = (b) => {
+const lavoir: Backdrop = (b, s) => {
   const g = 98;
   sky(b, 46, 3);
   tree(b, 56, 60, 16, 14, 2);
@@ -356,6 +356,11 @@ const lavoir: Backdrop = (b) => {
   const ba = rectOf('lavoir.basin');
   b.rect(ba.x + 30, ba.y - 12, 8, 4, C.stone2).frame(ba.x + 30, ba.y - 12, 8, 4, C.outline).rect(ba.x + 33, ba.y - 8, 2, 3, C.iron1);
   b.vline(ba.x + 33, ba.y - 5, ba.y + 6, C.water3).vline(ba.x + 34, ba.y - 5, ba.y + 5, C.waterHi);
+  // Chapter 4: the chain of Pognon's padlock, dropped on the paving once Bernard's key has opened it.
+  if (on(s, 'lavoir_open')) {
+    for (let i = 0; i < 16; i += 2) b.set(272 + i, 131 + (i % 4 === 0 ? 0 : 1), C.chrome).set(273 + i, 132, C.iron2);
+    b.rect(288, 129, 5, 4, C.gold2).frame(288, 129, 5, 4, C.outline).set(289, 128, C.chrome).set(291, 127, C.chrome);
+  }
 };
 
 // The trough at the foot of the engraved stone: full to the brim until the sluice is opened (E15), then nearly dry,

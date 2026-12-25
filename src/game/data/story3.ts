@@ -16,6 +16,9 @@ export const RULES3: readonly Rule[] = [
   { on: { verb: 'look', on: 'stadium.bernard' }, if: { flags: ['hiccup'] }, do: [say('look.stadium.bernard.hiccup')] },
   { on: { use: 'thermos', on: 'park.kiosk' }, if: { flags: ['e29'] }, do: [{ drop: 'thermos' }, { give: 'thermosHot' }, { sound: 'water' }, say('line.thermosFilled')] },
   { on: { use: 'thermos', on: 'park.kiosk' }, do: [say('line.kioskClosed')] },
+  // Giving the flask to Loulou himself does the same as putting it on his counter.
+  { on: { use: 'thermos', on: 'park.loulou' }, if: { flags: ['e29'] }, do: [{ drop: 'thermos' }, { give: 'thermosHot' }, { sound: 'water' }, say('line.thermosFilled')] },
+  { on: { use: 'thermos', on: 'park.loulou' }, do: [say('line.kioskClosed')] },
   { on: { verb: 'look', on: 'bellevue.lime' }, if: { not: ['taken.bellevue.lime'] }, do: [{ clue: 'limeTree' }, say('look.bellevue.lime')] },
   { on: { combine: ['thermosHot', 'limeBlossom'] }, do: [{ drop: 'thermosHot' }, { drop: 'limeBlossom' }, { give: 'tea' }, { sound: 'water' }, say('line.teaMade')] },
   { on: { combine: ['thermos', 'limeBlossom'] }, do: [say('line.teaNoWater')] },
@@ -100,7 +103,6 @@ export const RULES3: readonly Rule[] = [
   // E45: the dossier for Archibald, with the three fragments (he hands it back)
   { on: { use: 'dossier', on: 'mediaIn.archibald' }, if: { has: FRAGMENTS, not: ['e45'] }, do: thirdAct },
   { on: { use: 'dossier', on: 'mediaIn.archibald' }, if: { not: ['e45'] }, do: [say('line.archNeedStar', 'archibald')] },
-  { on: { inspect: 'megaphone' }, do: [{ clue: 'megaBatteries' }, say('item.megaphone.look')] },
 
   // ---- Decoys ----
   { on: { use: 'cone', on: 'stadium.gazon' }, do: [say('line.gag.cone', 'gazon')] },
@@ -111,7 +113,7 @@ export const RULES3: readonly Rule[] = [
 
 export const TOPICS3: Partial<Record<CharacterId, readonly Topic[]>> = {
   bernard: [
-    { id: 'envelope', if: { flags: ['e35'] }, lines: answer('bernard', 'envelope') },
+    { id: 'envelope', if: { flags: ['e35'], not: ['e45'] }, lines: answer('bernard', 'envelope') },
     { id: 'code', if: { flags: ['e35'] }, lines: [t('bernard', 'dlg.bernard.code.a1'), t('bernard', 'bernard.code')], do: [{ clue: 'codeOrder' }] },
   ],
   // The empty thermos, lent once.

@@ -95,6 +95,8 @@ export function verbsOf(s: GameState, h: Hotspot): Verb[] {
 // ---- Story progress ----
 
 export const mapVisible = (s: GameState) => hasFlag(s, 'e05');
+// The places Nico is shut in once Pognon has closed the door of the guardians behind him.
+export const TRAPPED: readonly PlaceId[] = ['chamber', 'crypt'];
 export const mapPins = (s: GameState): PlaceId[] => (mapVisible(s) ? s.unlocked.filter((p) => placeOf(p).pin) : []);
 // The chapter being played: the one after the last chapter end reached (5 is the epilogue, also after the end).
 export function currentChapter(s: GameState): Chapter {
@@ -348,14 +350,21 @@ function step(s: GameState, a: Action): Result {
       const h = here(s, a.hotspot);
       if (!h || h.kind !== 'exit' || !h.to) return { state: s, out };
       if (!holds(s, h.openIf)) {
-        out.push({ t: 'line', who: 'hero', key: `locked.${h.id}` });
-        return { state: s, out };
+        // `locked:<exit>` answers a closed exit with its own line when one is ruled (the padlock of the wash-house).
+        const ruled = fire(s, { special: `locked:${h.id}` }, out);
+        if (!ruled) out.push({ t: 'line', who: 'hero', key: `locked.${h.id}` });
+        return { state: ruled ?? s, out };
       }
       out.push({ t: 'sound', id: 'door' });
       return { state: enter(s, h.to, s.place, out), out };
     }
     case 'travel': {
       if (!mapPins(s).includes(a.place) || a.place === s.place) return { state: s, out };
+      // Shut in under the town by Pognon (E50 until E51): the map takes Nico nowhere.
+      if (hasFlag(s, 'shut') && TRAPPED.includes(s.place)) {
+        out.push({ t: 'line', who: 'hero', key: 'line.trapped' });
+        return { state: s, out };
+      }
       return { state: enter(s, a.place, 'map', out), out };
     }
     case 'topic': {

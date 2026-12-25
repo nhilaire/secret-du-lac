@@ -16,9 +16,9 @@
 //
 // The game is searched chapter by chapter: a search stops at the states that end its chapter, and the next search
 // starts from every one of them, whatever the player carried over.
-import { apply, dialogueOf, hasFlag, holds, mapPins, newPuzzles, topicsOf, visibleHotspots } from './core';
+import { apply, dialogueOf, hasFlag, holds, mapPins, newPuzzles, topicsOf, TRAPPED, visibleHotspots } from './core';
 import { HOTSPOTS } from './data/places';
-import { AUTOS, BELL_ORDER, BELTS, CHAPTER_END, CLOCK_TARGET, CODES, DECOYS, DIALOGUES, DRAWERS, FIRST_ENTRY, MELODY, RING_PIECE, RING_PIECES, RULES, SEQUENCES, TRAY_TARGET, VALVES } from './data/story';
+import { AUTOS, BELL_ORDER, BELTS, CHAPTER_END, CHIME, CLOCK_TARGET, CODES, DECOYS, DIALOGUES, DRAWERS, FIRST_ENTRY, MELODY, RING_PIECE, RING_PIECES, RULES, SEQUENCES, TRAY_TARGET, VALVES } from './data/story';
 import { Action, Cond, EventId, Fx, GameState, Hotspot, ItemId, PlaceId, Rule, TrayPiece } from './types';
 
 const isDecoy = (item: ItemId) => DECOYS.includes(item);
@@ -123,9 +123,10 @@ const COMBOS = RULES.flatMap((r) => ('combine' in r.on ? [r.on.combine] : []));
 const INSPECTS = [...new Set(RULES.flatMap((r) => ('inspect' in r.on ? [r.on.inspect] : [])))];
 const VERBS = RULES.flatMap((r) => ('verb' in r.on ? [{ verb: r.on.verb, on: r.on.on }] : []));
 
-// Places the player can walk or travel to from where they are.
+// Places the player can walk or travel to from where they are (shut under the town, the map leads nowhere).
 export function reachablePlaces(s: GameState): PlaceId[] {
-  const seen = new Set<PlaceId>([s.place, ...mapPins(s)]);
+  const trapped = hasFlag(s, 'shut') && TRAPPED.includes(s.place);
+  const seen = new Set<PlaceId>([s.place, ...(trapped ? [] : mapPins(s))]);
   const queue = [...seen];
   while (queue.length) {
     const place = queue.pop() as PlaceId;
@@ -200,6 +201,8 @@ const PUZZLES: Partial<Record<PlaceId, readonly (readonly Action[])[]>> = {
   gallery: [VALVES.map((id): Action => ({ type: 'seq', id })), [VALVES[1], VALVES[0], VALVES[1]].map((id): Action => ({ type: 'seq', id }))],
   bruyeres: [[{ type: 'clock', hand: 'm' }], [...times(CLOCK_TARGET[0], { type: 'clock', hand: 'h' }), ...times(CLOCK_TARGET[1], { type: 'clock', hand: 'm' })]],
   backroom: [[{ type: 'padlock', code: (CODES.backroom as { code: string }).code }], [{ type: 'padlock', code: '000' }]],
+  // The bells of the church pulled from the crypt.
+  crypt: [CHIME.map((id): Action => ({ type: 'seq', id }))],
   guardians: [
     [{ type: 'ring', part: 'piece' }],
     [

@@ -21,7 +21,7 @@ const PROPS: Record<string, Prop> = { ...OUTDOOR_PROPS, ...INDOOR_PROPS, ...OUTD
 export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   street: [],
   // The glint under the wardrobe (E03), the chest open (E04).
-  home: ['e03', 'e04'],
+  home: ['e03', 'e04', 'got_battery'],
   // The key glinting at the bottom of the fountain, until it is fished out (E17); from chapter 2 on (E20), the
   // businessman's stand is gone and the caretaker's crate stands by the fountain; the band pasted on the billboard
   // counts the days to Pognon's presentation (orange from E20, red from E34).
@@ -34,7 +34,8 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   archives: ['e08', 'e09'],
   // The moss scrubbed off (E11); the sluice open, the trough drained, the lower line and the two stones (E15).
   // After chapter 3 (E45) the passage behind the sluice shows.
-  lavoir: ['e11', 'e15', 'e45'],
+  // Chapter 4: the padlock opened, its chain dropped on the paving.
+  lavoir: ['e11', 'e15', 'e45', 'lavoir_open'],
   mediaOut: [],
   mediaIn: [],
   // The professor's locker open (E14).
@@ -69,13 +70,20 @@ export const VISUAL_FLAGS: Record<PlaceId, readonly string[]> = {
   // The stage door open; the evening of the vote (E51).
   xeraco: ['stage_open', 'e51'],
   // The briefcase open (E44).
-  backroom: ['e44'],
+  // The model of the Pognon Palace carried into the hall (E51).
+  backroom: ['e44', 'e51'],
   // The three valves turned in order: the water out of the gallery (E47).
   gallery: ['e47'],
   // The three fragments in their sockets, the door of the guardians open (E49).
   guardians: ['socket.tower', 'socket.board', 'socket.star', 'e49'],
-  // The pedestal turned (E50), the deed taken (E51).
-  chamber: ['e50', 'e51'],
+  // The pedestal turned (E50), the deed taken and the stairs behind the gate found.
+  chamber: ['e50', 'deedFound', 'shut'],
+  // The right tunnel marked once the way is known.
+  junction: ['oriented'],
+  // The stones brought down.
+  rubble: ['rubble_clear'],
+  // The trapdoor opened by Monsieur Bémol (E51).
+  crypt: ['e51'],
   hall: [],
 };
 

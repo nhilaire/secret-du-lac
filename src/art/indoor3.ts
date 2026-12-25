@@ -517,10 +517,16 @@ function pail(p: PixelBuffer, body: Color, hi: Color, shade: Color, hoop: Color)
 }
 
 const chamberProps: Record<string, Prop> = gloomy(CHAMBER_GLOOM, {
-  'chamber.door': (b, r) => {
-    sideArch(b, r, FLOOR.chamber, light(ROCK, 0.2), (x, y, v) => (v > 0.8 && (x + y) % 2 === 0 ? C.stone0 : C.black));
+  'chamber.door': (b, r, s) => {
+    // Once Pognon has gone, the slab of the guardians has dropped back: the way shows its back, rough stone.
+    const shut = on(s, 'shut');
+    sideArch(b, r, FLOOR.chamber, light(ROCK, 0.2), (x, y, v) => {
+      if (shut) return (x * 3 + y) % 13 === 0 ? ROCK_JOINT : y % 9 === 0 ? dark(C.stone3, 0.15) : C.stone3;
+      return v > 0.8 && (x + y) % 2 === 0 ? C.stone0 : C.black;
+    });
   },
-  'chamber.gate': (b, r) => {
+  'chamber.gate': (b, r, s) => {
+    const way = on(s, 'deedFound');
     // The way the water leaves by: a stone arch, and a heavy iron gate held up above it, spikes down.
     for (let y = r.y; y < r.y + r.h; y++) {
       for (let x = r.x; x < r.x + r.w; x++) {
@@ -528,6 +534,7 @@ const chamberProps: Record<string, Prop> = gloomy(CHAMBER_GLOOM, {
         if (!inArch(r, x, y, 1) || x === r.x || x === r.x + r.w - 1) b.set(x, y, C.outline);
         else if (!inArch(r, x, y, 5)) b.set(x, y, (x + y * 2) % 9 === 0 ? ROCK_JOINT : light(ROCK, 0.3));
         else if (!inArch(r, x, y, 6)) b.set(x, y, C.outline);
+        else if (way && y < r.y + r.h - 14) b.set(x, y, Math.floor((y - r.y) / 5) % 2 === 0 ? C.stone2 : C.stone0);
         else b.set(x, y, y > r.y + r.h - 8 ? ((x * 2 + y) % 7 === 0 ? C.water3 : C.water1) : y > r.y + r.h - 14 && (x + y) % 2 === 0 ? C.water0 : C.black);
       }
     }
@@ -596,7 +603,7 @@ const chamberProps: Record<string, Prop> = gloomy(CHAMBER_GLOOM, {
       p.rect(1, 7, 38, 13, C.stone3).hline(1, 38, 7, C.stone5).vline(1, 7, 19, C.stone4).vline(38, 7, 19, C.stone1).hline(1, 38, 19, C.stone1);
       for (let x = 3; x < 37; x += 2) p.set(x, 10, C.stone0).set(x + (x % 3 === 0 ? 1 : 0), 11, C.stone1);
       p.vline(13, 13, 18, C.stone1).vline(26, 13, 18, C.stone1);
-      if (on(s, 'e51')) {
+      if (on(s, 'deedFound')) {
         // One stone has come out: the hole where the lead tube slept, the stone left in front.
         p.rect(14, 13, 12, 6, C.black).hline(15, 24, 18, C.stone0);
         p.rect(20, 16, 13, 5, C.stone5).hline(20, 32, 20, C.stone2).vline(32, 16, 20, C.stone2).frame(19, 15, 15, 7, C.outline);
@@ -606,5 +613,214 @@ const chamberProps: Record<string, Prop> = gloomy(CHAMBER_GLOOM, {
   },
 });
 
-export const UNDER_BACKDROPS: Partial<Record<PlaceId, Backdrop>> = { gallery, guardians, chamber };
-export const UNDER_PROPS: Record<string, Prop> = { ...galleryProps, ...guardiansProps, ...chamberProps };
+// ---------- junction: three tunnels meet; a worn wind rose on the floor ----------
+
+const JUNCTION_STONE = mix(C.stone2, C.wood3, 0.14);
+const JUNCTION_GLOOM: Gloom = {
+  lights: [
+    { x: 150, y: 110, near: 58, far: 205 },
+    { x: 22, y: 84, near: 14, far: 66 },
+  ],
+  deep: 0.66,
+};
+
+// A low vault: a band of dark arch stones across the top of a gallery.
+function vault(b: PixelBuffer, stone: Color) {
+  b.rect(0, 0, W, 10, dark(stone, 0.45)).hline(0, W - 1, 10, C.outline).hline(0, W - 1, 11, C.stone0);
+  for (let x = 6; x < W; x += 15) b.vline(x, 0, 9, C.stone0);
+}
+
+const junction: Backdrop = (b) => {
+  const f = FLOOR.gallery;
+  pavement(b, f, mix(C.stone2, C.wood3, 0.2), C.stone0, 61);
+  cave(b, f, { seed: 62, base: JUNCTION_STONE, joint: C.stone0, rowH: 8, right: true });
+  vault(b, JUNCTION_STONE);
+  speckle(b, SIDE + 1, f - 12, W - 2 * SIDE - 2, 11, C.moss0, 0.1, 63);
+  // Old wooden props holding the vault between the tunnels.
+  for (const x of [112, 182, 252]) b.rect(x, 12, 5, f - 12, C.wood2).vline(x, 12, f - 1, C.wood3).vline(x + 5, 12, f - 1, C.outline).vline(x - 1, 12, f - 1, C.outline);
+  darken(b, JUNCTION_GLOOM);
+};
+
+// A dark tunnel in the back wall: a round head, a few steps of floor going in.
+function tunnel(b: PixelBuffer, r: Rect, frame: Color) {
+  for (let y = r.y; y < r.y + r.h; y++) {
+    for (let x = r.x; x < r.x + r.w; x++) {
+      if (!inArch(r, x, y, 0)) continue;
+      if (!inArch(r, x, y, 1)) b.set(x, y, C.outline);
+      else if (!inArch(r, x, y, 4)) b.set(x, y, (x + y * 2) % 7 === 0 ? dark(frame, 0.25) : frame);
+      else b.set(x, y, y > r.y + r.h - 8 ? ((x + y) % 3 === 0 ? C.stone1 : C.stone0) : C.black);
+    }
+  }
+}
+
+const junctionProps: Record<string, Prop> = gloomy(JUNCTION_GLOOM, {
+  'junction.back': (b, r) => {
+    sideArch(b, r, FLOOR.gallery, C.stone3, (x, y, v) => (v > 0.6 && (x + y) % 3 === 0 ? C.water1 : v > 0.7 ? C.stone1 : C.black));
+  },
+  'junction.tunnelLeft': (b, r) => tunnel(b, r, light(JUNCTION_STONE, 0.2)),
+  'junction.tunnelMid': (b, r) => tunnel(b, r, light(JUNCTION_STONE, 0.2)),
+  'junction.tunnelRight': (b, r, s) => {
+    tunnel(b, r, light(JUNCTION_STONE, 0.2));
+    // The cross Nico scratched by the right tunnel once he knew the way.
+    if (on(s, 'oriented')) b.line(r.x + 3, r.y + 26, r.x + 9, r.y + 32, C.white).line(r.x + 9, r.y + 26, r.x + 3, r.y + 32, C.white);
+  },
+  'junction.rose': (b, r) => {
+    // A wind rose carved in a round slab, its letters worn away.
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    b.ellipse(cx, cy, r.w / 2 - 2, r.h / 2 - 2, C.stone4).ellipse(cx, cy, r.w / 2 - 5, r.h / 2 - 4, C.stone3);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const len = i % 2 === 0 ? 1 : 0.55;
+      b.line(cx, cy, Math.round(cx + Math.cos(a) * (r.w / 2 - 6) * len), Math.round(cy + Math.sin(a) * (r.h / 2 - 5) * len), i % 2 === 0 ? C.stone1 : C.stone2);
+    }
+    b.ellipse(cx, cy, 3, 2, C.stone5);
+    for (const [dx, dy] of [[0, -9], [36, 0], [0, 9], [-36, 0]] as const) b.rect(cx + dx - 1, cy + dy - 1, 3, 2, C.stone2);
+  },
+  'junction.sign': (b, r) => {
+    // An old wooden sign fallen against the wall, the end of its word rotted away.
+    b.line(r.x + 4, r.y + r.h - 2, r.x + r.w - 8, r.y + 10, C.wood1);
+    box(b, r.x + 2, r.y + 14, r.w - 4, 14, C.wood3);
+    scribble(b, r.x + 6, r.y + 19, r.w - 16, 3, C.ink, 2, 64);
+    b.rect(r.x + r.w - 9, r.y + 15, 6, 12, C.wood1).set(r.x + r.w - 6, r.y + 18, C.moss1);
+    shadow(b, r.x + 2, r.x + r.w - 2, r.y + r.h - 1, 2);
+  },
+});
+
+// ---------- rubble: a rockfall blocks the gallery ----------
+
+const RUBBLE_STONE = mix(C.stone2, C.wood3, 0.22);
+const RUBBLE_GLOOM: Gloom = {
+  lights: [
+    { x: 170, y: 100, near: 60, far: 210 },
+    { x: 22, y: 84, near: 14, far: 66 },
+  ],
+  deep: 0.66,
+};
+
+const rubble: Backdrop = (b) => {
+  const f = FLOOR.gallery;
+  pavement(b, f, mix(C.stone2, C.wood3, 0.26), C.stone0, 71);
+  cave(b, f, { seed: 72, base: RUBBLE_STONE, joint: C.stone0, rowH: 7, right: true });
+  vault(b, RUBBLE_STONE);
+  // Dust and grit everywhere on the floor.
+  speckle(b, SIDE, f + 1, W - 2 * SIDE, SH - f - 1, C.stone4, 0.08, 73);
+  darken(b, RUBBLE_GLOOM);
+};
+
+// A heap of stones: rounded blocks in rows, smaller towards the top.
+function heap(b: PixelBuffer, x0: number, x1: number, top: number, bottom: number, seed: number) {
+  for (let y = bottom; y > top; y -= 6) {
+    const t = (bottom - y) / Math.max(1, bottom - top);
+    const half = ((x1 - x0) / 2) * (1 - t * 0.7);
+    const cx = (x0 + x1) / 2;
+    for (let x = Math.round(cx - half); x < cx + half; x += 9) {
+      const w = 6 + Math.round(rnd(x, y, seed) * 4);
+      const c = rnd(x, y, seed + 1) < 0.5 ? C.stone3 : C.stone4;
+      b.ellipse(x + 4, y - 3, Math.round(w / 2), 3, c).hline(x + 2, x + w - 2, y - 5, light(c, 0.3)).hline(x + 2, x + w - 2, y - 1, C.stone1);
+    }
+  }
+}
+
+const rubbleProps: Record<string, Prop> = gloomy(RUBBLE_GLOOM, {
+  'rubble.back': (b, r) => {
+    sideArch(b, r, FLOOR.gallery, C.stone3, (x, y, v) => (v > 0.7 ? C.stone1 : C.black));
+  },
+  'rubble.beam': (b, r) => {
+    // A mine post and its crossbeam, bent but holding.
+    b.rect(r.x + 16, r.y + 8, 6, r.h - 8, C.wood2).vline(r.x + 16, r.y + 8, r.y + r.h - 1, C.wood3).frame(r.x + 15, r.y + 7, 8, r.h - 7, C.outline);
+    b.rect(r.x + 2, r.y + 2, r.w - 4, 6, C.wood2).hline(r.x + 2, r.x + r.w - 3, r.y + 2, C.wood3).frame(r.x + 1, r.y + 1, r.w - 2, 8, C.outline);
+    b.line(r.x + 22, r.y + 30, r.x + 34, r.y + 9, C.wood1);
+    shadow(b, r.x + 10, r.x + 28, r.y + r.h - 1, 2);
+  },
+  'rubble.stones': (b, r, s) => {
+    if (on(s, 'rubble_clear')) {
+      // Brought down: a low spread of stones on the floor.
+      heap(b, r.x + 4, r.x + r.w - 4, r.y + r.h - 22, r.y + r.h - 2, 74);
+    } else {
+      // Right up to the vault, the top stones barely holding.
+      heap(b, r.x, r.x + r.w, r.y, r.y + r.h - 2, 75);
+      b.ellipse(r.x + r.w / 2 - 6, r.y + 6, 6, 4, C.stone4).ellipse(r.x + r.w / 2 + 8, r.y + 4, 5, 3, C.stone3);
+    }
+    shadow(b, r.x + 4, r.x + r.w - 4, r.y + r.h - 1, 2);
+  },
+  'rubble.passage': (b, r, s) => {
+    const clear = on(s, 'rubble_clear');
+    sideArch(b, r, FLOOR.gallery, C.stone3, (x, y, v) => {
+      if (clear) return v > 0.7 ? C.stone1 : C.black;
+      // Blocked: fallen stones fill the opening, in rough staggered rows, lit from above.
+      const row = Math.floor(y / 6);
+      const cx = (x + (row % 2) * 4) % 8;
+      const cy = y % 6;
+      if (cx === 0 || cy === 0) return C.stone0;
+      if (cy === 1) return C.stone4;
+      if (cy >= 4) return C.stone1;
+      return rnd(Math.floor((x + (row % 2) * 4) / 8), row, 76) < 0.5 ? C.stone3 : C.stone2;
+    });
+  },
+});
+
+// ---------- crypt: under the church, the ropes of the bells come down through the vault ----------
+
+const CRYPT_STONE = mix(C.stone3, C.wallPeach, 0.1);
+const CRYPT_GLOOM: Gloom = {
+  lights: [
+    { x: 180, y: 90, near: 60, far: 210 },
+    { x: 276, y: 40, near: 10, far: 70 },
+  ],
+  deep: 0.62,
+};
+
+const crypt: Backdrop = (b) => {
+  const f = FLOOR.gallery;
+  pavement(b, f, mix(C.stone3, C.wallPeach, 0.12), C.stone1, 81);
+  cave(b, f, { seed: 82, base: CRYPT_STONE, joint: C.stone1, rowH: 9, right: true });
+  // A vaulted ceiling: ribs coming down between the bays.
+  b.rect(0, 0, W, 6, dark(CRYPT_STONE, 0.4)).hline(0, W - 1, 6, C.outline);
+  for (const x of [60, 130, 240]) b.line(x, 6, x + 10, 30, dark(CRYPT_STONE, 0.3)).line(x + 1, 6, x + 11, 30, light(CRYPT_STONE, 0.2));
+  // The stairs going up along the right wall to the trapdoor.
+  for (let i = 0; i < 9; i++) {
+    const y = f - 6 - i * 10;
+    b.rect(232 + i * 6, y, W - SIDE - (232 + i * 6), 5, C.stone4).hline(232 + i * 6, W - SIDE - 1, y, C.stone5).hline(232 + i * 6, W - SIDE - 1, y + 5, C.outline);
+  }
+  darken(b, CRYPT_GLOOM);
+};
+
+// A bell rope hanging through the vault, its woollen grip near the bottom.
+function rope(grip: Color): Prop {
+  return (b, r) => {
+    const x = r.x + r.w / 2;
+    b.vline(x, r.y - 4, r.y + r.h - 6, C.wood4).vline(x + 1, r.y - 4, r.y + r.h - 6, C.wood2);
+    for (let y = r.y; y < r.y + r.h - 6; y += 3) b.set(x, y, C.wood1);
+    b.rect(x - 2, r.y + r.h - 24, 6, 12, grip).vline(x - 2, r.y + r.h - 24, r.y + r.h - 13, light(grip, 0.3)).frame(x - 3, r.y + r.h - 25, 8, 14, C.outline);
+  };
+}
+
+const cryptProps: Record<string, Prop> = gloomy(CRYPT_GLOOM, {
+  'crypt.back': (b, r) => {
+    sideArch(b, r, FLOOR.gallery, C.stone3, (x, y, v) => (v > 0.7 && (x + y) % 3 === 0 ? C.water1 : C.black));
+  },
+  'crypt.hole': (b, r) => {
+    // A hole in the vault: the undersides of the three bells, dimly bronze.
+    b.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 - 1, r.h / 2 - 1, C.outline).ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 - 3, r.h / 2 - 3, C.black);
+    for (const [dx, rx] of [[16, 9], [40, 7], [62, 5]] as const) b.ellipse(r.x + dx, r.y + 10, rx, 4, C.bronze1).ellipse(r.x + dx, r.y + 10, rx - 2, 2, C.bronze2).set(r.x + dx, r.y + 13, C.ink);
+  },
+  'crypt.ropeLarge': rope(C.red),
+  'crypt.ropeMedium': rope(C.green4),
+  'crypt.ropeSmall': rope(C.blue),
+  'crypt.trapdoor': (b, r, s) => {
+    // The wooden trapdoor at the top of the stairs; once opened, candlelight pours down.
+    const open = on(s, 'e51');
+    if (open) {
+      b.rect(r.x + 6, r.y + 2, r.w - 12, 14, C.lamp).rect(r.x + 10, r.y + 4, r.w - 20, 10, C.dusk4).frame(r.x + 5, r.y + 1, r.w - 10, 16, C.outline);
+      for (let y = r.y + 17; y < r.y + r.h; y += 2) b.hline(r.x + 8 + (y - r.y) / 4, r.x + r.w - 8 - (y - r.y) / 4, y, mix(C.lamp, C.stone4, 0.6));
+    } else {
+      b.rect(r.x + 6, r.y + 2, r.w - 12, 14, C.wood2).frame(r.x + 5, r.y + 1, r.w - 10, 16, C.outline);
+      for (let x = r.x + 12; x < r.x + r.w - 8; x += 7) b.vline(x, r.y + 2, r.y + 15, C.wood1);
+      b.rect(r.x + r.w / 2 - 2, r.y + 13, 5, 2, C.iron2);
+    }
+  },
+});
+
+export const UNDER_BACKDROPS: Partial<Record<PlaceId, Backdrop>> = { gallery, guardians, chamber, junction, rubble, crypt };
+export const UNDER_PROPS: Record<string, Prop> = { ...galleryProps, ...guardiansProps, ...chamberProps, ...junctionProps, ...rubbleProps, ...cryptProps };

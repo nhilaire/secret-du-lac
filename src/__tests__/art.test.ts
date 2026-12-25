@@ -102,6 +102,9 @@ const ITEMS: ItemId[] = [
   'goldPen',
   // Chapter 4 and the epilogue
   'torchLit',
+  'torchHalf',
+  'battery',
+  'padlockKey',
   'deed',
   'petition',
 ];
@@ -201,10 +204,10 @@ describe('scenes and touch areas (AC-20)', () => {
     }
   });
 
-  it('painting is deterministic and the 28 scenes all differ', () => {
+  it('painting is deterministic and the 31 scenes all differ', () => {
     const prints = PLACES.map((p) => fingerprint(paintScene(at(p.id))));
     expect(PLACES.map((p) => fingerprint(paintScene(at(p.id))))).toEqual(prints);
-    expect(new Set(prints).size).toBe(28);
+    expect(new Set(prints).size).toBe(31);
     expect(Object.keys(VISUAL_FLAGS).sort()).toEqual(PLACES.map((p) => p.id).sort());
   });
 
@@ -257,7 +260,7 @@ describe('scenes and touch areas (AC-20)', () => {
     // Different keys: different images.
     expect(new Set(byKey.values()).size).toBe(byKey.size);
     // The solution walks through every place and changes most of them at least once.
-    expect(new Set([...byKey.keys()].map((k) => k.split('|')[0])).size).toBe(28);
+    expect(new Set([...byKey.keys()].map((k) => k.split('|')[0])).size).toBe(31);
     expect(byKey.size).toBeGreaterThan(30);
   });
 });
@@ -304,16 +307,16 @@ describe('town map, title and document close-ups', () => {
 });
 
 describe('item icons', () => {
-  it('has a non-empty 16x16 icon for each of the 89 items, all different', () => {
+  it('has a non-empty 16x16 icon for each of the 92 items, all different', () => {
     const icons = allItemIcons();
     expect(Object.keys(icons).sort()).toEqual([...ITEMS].sort());
-    expect(ITEMS).toHaveLength(89);
+    expect(ITEMS).toHaveLength(92);
     for (const item of ITEMS) {
       const icon = itemIcon(item);
       expect([item, icon.w, icon.h, opaquePixels(icon) > 20]).toEqual([item, 16, 16, true]);
       expect(itemIcon(item)).toBe(icon);
     }
-    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(89);
+    expect(new Set(ITEMS.map((i) => fingerprint(itemIcon(i)))).size).toBe(92);
   });
 });
 

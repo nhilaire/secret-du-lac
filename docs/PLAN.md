@@ -78,3 +78,8 @@ Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-
 - Risk: no hint system. T-09 (clue reachability) and T-10 (solver) are the guard.
 - 0.2.0 risks: the size of the art (15 more scenes) and the length of the generated walkthrough on the emulator
   (more than an hour: raise `maestroTimeoutMin` in factory-app.json before /verify-app).
+- [x] T-41 Fixes of the replay of 2026-12-24/25: thermos at Loulou's, Gérard's hint, camera flash, Bernard's code rule and the briefcase reminder, colander and ribbon there from the start, no hint on the pedestal (AC-84, AC-85, AC-90) - proof: unit
+- [x] T-42 Night in town: the second battery in the alarm clock at home, Bernard in front of the Xéraco with the key of the new padlock of the lavoir passage (AC-73, AC-78) - proof: unit
+- [x] T-43 Small labyrinth under the lake: junction (plan of 1850 and compass on the wind rose), rubble (long rake), scenes and pictures (AC-86) - proof: unit
+- [x] T-44 Escape: the door shut by Pognon, Archibald and Zoé in the chamber, the deed opens the gate to the crypt, the bells small, medium, large call M. Bémol (CUT11), the model leaves the backroom (AC-75, AC-87, AC-88, AC-89) - proof: unit
+- [x] T-45 Walkthrough flow regenerated with the new chapter 4 (AC-35, AC-46, AC-83) - proof: e2e

@@ -198,6 +198,15 @@ const homeProps: Record<string, Prop> = {
     b.set(r.x + 13, r.y + 5, C.red).set(r.x + 14, r.y + 5, C.red);
     b.hline(r.x + 5, r.x + 20, r.y + 30, C.stone4).hline(r.x + 5, r.x + 20, r.y + 33, C.stone4);
   },
+  'home.alarm': (b, r, s) => {
+    // Nico's alarm clock on a little wall shelf: red digits, two bells on top; its battery taken, the screen goes dark.
+    b.rect(r.x, r.y + r.h - 3, r.w, 3, C.wood3).frame(r.x, r.y + r.h - 3, r.w, 3, C.outline);
+    box(b, r.x + 4, r.y + 6, r.w - 8, r.h - 9, C.blue);
+    b.rect(r.x + 6, r.y + 8, r.w - 12, 6, C.ink);
+    if (!on(s, 'got_battery')) b.hline(r.x + 7, r.x + 9, r.y + 11, C.red).hline(r.x + 11, r.x + 13, r.y + 11, C.red).vline(r.x + 10, r.y + 9, r.y + 12, C.red).set(r.x + 15, r.y + 10, C.red).set(r.x + 15, r.y + 12, C.red);
+    else b.rect(r.x + r.w - 8, r.y + 15, 4, 3, C.black);
+    b.ellipse(r.x + 6, r.y + 4, 3, 2, C.chrome).ellipse(r.x + r.w - 7, r.y + 4, 3, 2, C.chrome);
+  },
 };
 
 // ---------- bakery ----------

@@ -95,6 +95,9 @@ export const ITEMS: readonly ItemId[] = [
   'goldPen',
   // Chapter 4 and the epilogue
   'torchLit',
+  'torchHalf',
+  'battery',
+  'padlockKey',
   'deed',
   'petition',
 ];
@@ -165,6 +168,12 @@ export const CLUES: readonly ClueId[] = [
   'gallerySentenceA',
   'gallerySentenceB',
   'pedestal',
+  'padlock',
+  'junctionPlan',
+  'junctionCompass',
+  'rubbleHigh',
+  'bellNotes',
+  'bemolMelody',
 ];
 
 export const SPEAKERS: readonly Speaker[] = ['hero', 'pognon', 'bernard', 'baker', 'tampon', 'archibald', 'bemol', 'balai', 'zoe', 'gerard', 'loulou', 'niveau', 'sifflet', 'tatami', 'gazon', 'narrator'];
@@ -246,6 +255,7 @@ export const EXTRA_KEYS = [
   'item.brush.wet.look',
   'item.brush.soapy.name',
   'line.drawerTooHigh',
+  'line.trapped',
   'tutorial.walk',
   'tutorial.look',
   'tutorial.take',

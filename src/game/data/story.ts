@@ -39,9 +39,12 @@ export const CODES: Partial<Record<PlaceId, { code: string; done: EventId; speci
 // is cleared, with `<special>:fail`, when a full sequence is wrong.
 export const BELTS = ['wave', 'leaf', 'sun', 'moon', 'mountain', 'crane'] as const;
 export const VALVES = ['board', 'star', 'tower'] as const;
+export const CHIME = ['small', 'medium', 'large'] as const;
 export const SEQUENCES: Partial<Record<PlaceId, { order: readonly string[]; done: EventId; special: string; strict?: boolean; sound?: SoundId }>> = {
   dojo: { order: BELTS, done: 'e40', special: 'belts' },
   gallery: { order: VALVES, done: 'e47', special: 'valves', strict: true, sound: 'valve' },
+  // The beginning of the melody of the score, sol mi do, on the bells: small, medium, large.
+  crypt: { order: CHIME, done: 'e51', special: 'chime' },
 };
 // Twenty to four: the hour hand on 3, the minute hand on 8 (twelve steps each).
 export const CLOCK_TARGET: readonly [number, number] = [3, 8];

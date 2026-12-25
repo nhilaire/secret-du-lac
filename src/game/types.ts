@@ -45,7 +45,11 @@ export type PlaceId =
   | 'gallery'
   | 'guardians'
   | 'chamber'
-  | 'hall';
+  | 'hall'
+  // Chapter 4: the junction of the galleries, the rockfall, the crypt under the church
+  | 'junction'
+  | 'rubble'
+  | 'crypt';
 
 export type CharacterId = 'pognon' | 'bernard' | 'baker' | 'tampon' | 'archibald' | 'bemol' | 'balai' | 'zoe' | 'gerard' | 'loulou' | 'niveau' | 'sifflet' | 'tatami' | 'gazon';
 
@@ -142,6 +146,9 @@ export type ItemId =
   | 'goldPen'
   // Chapter 4 and the epilogue
   | 'torchLit'
+  | 'torchHalf'
+  | 'battery'
+  | 'padlockKey'
   | 'deed'
   | 'petition';
 
@@ -234,7 +241,13 @@ export type ClueId =
   | 'megaBatteries'
   | 'gallerySentenceA'
   | 'gallerySentenceB'
-  | 'pedestal';
+  | 'pedestal'
+  | 'padlock'
+  | 'junctionPlan'
+  | 'junctionCompass'
+  | 'rubbleHigh'
+  | 'bellNotes'
+  | 'bemolMelody';
 
 export type Verb = 'look' | 'take' | 'use' | 'talk';
 
@@ -274,7 +287,7 @@ export type ViewId =
   | 'deed';
 
 // Blocking scenes: cutscenes and chapter end screens. Queued in the state so that an unfinished one is replayed.
-export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'cut05' | 'cut06' | 'cut07' | 'cut08' | 'cut09' | 'cut10' | 'end1' | 'end2' | 'end3' | 'end4' | 'end5';
+export type SceneId = 'cut02' | 'cut03' | 'cut04' | 'cut05' | 'cut06' | 'cut07' | 'cut08' | 'cut09' | 'cut10' | 'cut11' | 'end1' | 'end2' | 'end3' | 'end4' | 'end5';
 
 export type Chapter = 1 | 2 | 3 | 4 | 5;
 
@@ -382,8 +395,8 @@ export interface Dialogue {
 export interface Goal {
   id: string;
   // Shown from this event on (from the start when absent) and struck through at `done`.
-  from?: EventId;
-  done: EventId;
+  from?: string;
+  done: string;
 }
 
 export interface GameState {
