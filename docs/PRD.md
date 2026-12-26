@@ -5,7 +5,7 @@ Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
-Last updated: 2026-12-25 (phone test of 2026-12-26: AC-46 amended and AC-95 added, the story ends with a short animation and a button « Fin » that returns to the home screen; phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
+Last updated: 2026-12-25 (2026-12-26: Pause overlay aligned with the game, no « Paramètres » there; phone test of 2026-12-26: AC-46 amended and AC-95 added, the story ends with a short animation and a button « Fin » that returns to the home screen; phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
 2 and 3 come from places already visited, AC-84; then, during the replay of 2026-12-22: one day per chapter with a
 countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85; then,
 after the replay of 2026-12-24/25, approved by the user on 2026-12-25: a fuller chapter 4 (a night in town, a small
@@ -87,7 +87,7 @@ touched piece may go, and Gérard explains what a checkmate is. Text is drawn by
 - **Dialogue** (overlay on the scene): the character's line, then 2 to 4 choices.
 - **Town map** (overlay): one pin per unlocked place.
 - **Notebook** (overlay): objectives and clues.
-- **Pause** (overlay): « Reprendre », « Paramètres », « Quitter vers l'accueil ».
+- **Pause** (overlay): « Reprendre », « Quitter vers l'accueil ». The settings are reached from the home screen.
 - **Chapter end** (after E20, E34, E45 and E51): chapter title, the play time of that chapter alone (since the
   previous chapter end, or since the start for chapter 1), the « À suivre » card, the line of the next day
   (`chapter.N.day`, one day per chapter, counting down to Pognon's presentation at the village hall) and the line
@@ -113,7 +113,6 @@ flowchart LR
   Game --> Map --> Game
   Game --> Notebook --> Game
   Game --> Pause --> Home
-  Pause --> Settings
   Game --> ChapterEnd --> Game
   ChapterEnd --> Home
 ```
