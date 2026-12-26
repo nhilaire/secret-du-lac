@@ -129,8 +129,8 @@ code.
 - Logical resolution 320x180 px per scene, scaled with nearest-neighbour to the screen height, letterboxed if
   needed. Scenes do not scroll.
 - Pixel art. The real places are redrawn by hand after the user's own photos when they are provided: same main
-  layout, colours and characteristic elements, simplified. The photos never enter the repository (`photos/` is
-  git-ignored) and no photo pixel is copied. A scene whose photo is not available yet is drawn from imagination and
+  layout, colours and characteristic elements, simplified. The photos never enter the repository (they are kept outside it, or in a
+  locally ignored `photos/` folder) and no photo pixel is copied. A scene whose photo is not available yet is drawn from imagination and
   redrawn later; this does not block 0.1.0. No web image is used.
 - Each scene has a walkable area. A tap on the floor makes Nico walk along the shortest path inside it to the
   tapped point, or to the nearest walkable point. Speed 60 logical px/s.

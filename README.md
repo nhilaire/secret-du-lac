@@ -23,6 +23,7 @@ Android phone (allow installation from unknown sources).
 - No account, no ads, no personal data.
 - Anonymous usage statistics and crash reports (Firebase) are sent **only if you accept** on first launch.
   You can change your choice at any time in *Paramètres*.
+- The current release is built without Firebase: nothing is sent at all.
 
 ## Build from source
 
