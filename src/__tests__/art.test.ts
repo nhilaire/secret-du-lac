@@ -4,6 +4,7 @@ import { heroFrame, personFrame, SPECS, spriteSet, walkSet } from '../art/cast';
 import { allItemIcons, itemIcon } from '../art/items';
 import { C } from '../art/palette';
 import { drawPerson, SPRITE_H, SPRITE_W } from '../art/people';
+import { ENDING_SPRITES } from '../art/ending';
 import { CLEAR, PixelBuffer } from '../art/pixels';
 import { PAINTED_HOTSPOTS, paintScene, paintTitle, paintTown, paintView, sceneKey, VISUAL_FLAGS } from '../art/scenes';
 import { apply, isVisible, newGame, verbsOf, visibleHotspots } from '../game/core';
@@ -364,5 +365,23 @@ describe('cast', () => {
     for (const awake of [set.idle[0], set.talk]) expect(same(asleep, awake)).toBe(false);
     expect(same(set.idle[0], set.idle[1])).toBe(false);
     expect(same(set.idle[0], set.talk)).toBe(false);
+  });
+});
+
+describe('the sprites of the ending animation (AC-95)', () => {
+  it.each(['pedalo', 'ducks'] as const)('the %s is painted at its declared size on a clear background, and swims across the whole lake picture', (id) => {
+    const sp = ENDING_SPRITES[id];
+    const b = sp.paint();
+    expect([b.w, b.h]).toEqual([sp.w, sp.h]);
+    let painted = 0;
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.get(x, y) !== CLEAR) painted++;
+    expect(painted).toBeGreaterThan(40);
+    expect(painted).toBeLessThan(b.w * b.h * 0.7);
+    expect(b.get(0, 0)).toBe(CLEAR);
+    // It enters from one side of the 320 pixel wide picture and leaves by the other, over the water (below the shore).
+    expect(Math.min(sp.from, sp.to)).toBeLessThanOrEqual(-sp.w);
+    expect(Math.max(sp.from, sp.to)).toBeGreaterThanOrEqual(320);
+    expect(sp.y).toBeGreaterThan(110);
+    expect(sp.y + sp.h).toBeLessThan(180);
   });
 });

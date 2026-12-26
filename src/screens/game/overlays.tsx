@@ -1,13 +1,14 @@
 // Everything shown over the scene: the verb menu, the line banner, dialogue choices, the town map, the notebook,
 // the pause menu, close views of documents and the four small mechanisms (archive cabinet, piano, padlock, ropes).
 // Presentation only: every rule is in src/game. Touch targets are at least 44 dp.
-import { ReactNode, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ReactNode, useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ENDING_SPRITES } from '../../art/ending';
 import { DRAWERS } from '../../game/data/story';
 import { RopeId, Verb, ViewId } from '../../game/types';
-import { Picture } from '../../render/Scene';
-import { Box } from '../../render/transform';
+import { Picture, SpriteCanvas } from '../../render/Scene';
+import { Box, SCENE_H, SCENE_W } from '../../render/transform';
 
 const INK = '#2b2118';
 const PAPER = '#efe2c0';
@@ -454,6 +455,102 @@ export function ChapterEnd({ chapter, heading, title, time, notes, button, width
   );
 }
 
+// ---------- the end of the story ----------
+
+// The texts fade in while the lake lives; the button comes last. A tap anywhere shows everything at once.
+export const ENDING_TEXT_MS = 2500;
+export const ENDING_BUTTON_MS = 7000;
+
+// The last screen: the lake at dusk, the pedalo crossing it and a duck leading her ducklings home; then the thanks,
+// the total play time and the button « Fin », which returns to the home screen.
+export function Ending({ thanks, time, button, width, height, onEnd }: {
+  thanks: string;
+  time: string;
+  button: string;
+  width: number;
+  height: number;
+  onEnd: () => void;
+}) {
+  const [ready, setReady] = useState(false);
+  const [anim] = useState(() => ({ pedalo: new Animated.Value(0), ducks: new Animated.Value(0), bob: new Animated.Value(0), text: new Animated.Value(0) }));
+  useEffect(() => {
+    const linear = { easing: Easing.linear, useNativeDriver: true } as const;
+    const running = [
+      Animated.loop(Animated.timing(anim.pedalo, { toValue: 1, duration: ENDING_SPRITES.pedalo.ms, ...linear })),
+      Animated.loop(Animated.timing(anim.ducks, { toValue: 1, duration: ENDING_SPRITES.ducks.ms, ...linear })),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(anim.bob, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(anim.bob, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ]),
+      ),
+      Animated.timing(anim.text, { toValue: 1, duration: 2000, delay: ENDING_TEXT_MS, useNativeDriver: true }),
+    ];
+    for (const a of running) a.start();
+    const timer = setTimeout(() => setReady(true), ENDING_BUTTON_MS);
+    return () => {
+      clearTimeout(timer);
+      for (const a of running) a.stop();
+    };
+  }, [anim]);
+  const skip = () => {
+    anim.text.stopAnimation();
+    anim.text.setValue(1);
+    setReady(true);
+  };
+  // The sprites live in the coordinates of the title picture, fitted to the screen like it.
+  const scale = Math.min(width / SCENE_W, height / SCENE_H);
+  const left = (width - SCENE_W * scale) / 2;
+  const top = (height - SCENE_H * scale) / 2;
+  const swim = (id: keyof typeof ENDING_SPRITES, value: Animated.Value, bob: number) => {
+    const sp = ENDING_SPRITES[id];
+    return (
+      <Animated.View
+        key={id}
+        testID={`ending-${id}`}
+        pointerEvents="none"
+        style={[
+          styles.abs0,
+          {
+            top: top + sp.y * scale,
+            transform: [
+              { translateX: value.interpolate({ inputRange: [0, 1], outputRange: [left + sp.from * scale, left + sp.to * scale] }) },
+              { translateY: anim.bob.interpolate({ inputRange: [0, 1], outputRange: [0, bob * scale] }) },
+            ],
+          },
+        ]}
+      >
+        <SpriteCanvas id={id} paint={sp.paint} w={sp.w} h={sp.h} scale={scale} />
+      </Animated.View>
+    );
+  };
+  return (
+    <View testID="chapter-end-5" style={[StyleSheet.absoluteFill, styles.ending]}>
+      <View style={StyleSheet.absoluteFill}>
+        <Picture name="title" width={width} height={height} />
+      </View>
+      {swim('pedalo', anim.pedalo, 1)}
+      {swim('ducks', anim.ducks, 0.5)}
+      <Pressable testID="ending-skip" accessible={false} style={StyleSheet.absoluteFill} onPress={skip} />
+      <Animated.View pointerEvents="none" style={[styles.endingTexts, { opacity: anim.text }]}>
+        <Text testID="chapter-note-0" style={styles.endingThanks} accessibilityRole="header">
+          {thanks}
+        </Text>
+        <Text testID="chapter-time" style={styles.chapterText}>
+          {time}
+        </Text>
+      </Animated.View>
+      {ready && (
+        <View style={styles.endingButton}>
+          <Pressable testID="chapter-next" accessibilityRole="button" accessibilityLabel={button} onPress={onEnd} style={({ pressed }) => [styles.bigButton, styles.endingButtonSize, pressed && styles.pressed]}>
+            <Text style={styles.bigButtonText}>{button}</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   lightText: { color: LIGHT },
@@ -551,4 +648,11 @@ const styles = StyleSheet.create({
   chapterHeading: { color: GOLD, fontSize: 15, fontWeight: '800' },
   chapterTitle: { color: LIGHT, fontSize: 22, fontWeight: '800', textAlign: 'center' },
   chapterText: { color: LIGHT, fontSize: 16, textAlign: 'center' },
+
+  ending: { backgroundColor: '#0b1220' },
+  abs0: { position: 'absolute', left: 0 },
+  endingTexts: { position: 'absolute', top: 14, alignSelf: 'center', maxWidth: '80%', backgroundColor: 'rgba(16,12,24,0.6)', borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10, gap: 4, alignItems: 'center' },
+  endingThanks: { color: LIGHT, fontSize: 20, fontWeight: '800', textAlign: 'center' },
+  endingButton: { position: 'absolute', bottom: 14, left: 0, right: 0, alignItems: 'center' },
+  endingButtonSize: { minWidth: 160 },
 });

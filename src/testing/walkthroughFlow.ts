@@ -153,11 +153,13 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
       if (chapter) {
         steps.push(
           waitFor(`chapter-end-${chapter}`),
+          // The ending animation shows its button « Fin » last.
+          ...(chapter === '5' ? [waitFor('chapter-next')] : []),
           '- assertVisible:\n    id: "chapter-time"',
           '- assertVisible:\n    id: "chapter-note-0"',
           shot(chapter === '5' ? 'readme-3-the-end' : `walk-end-${chapter}`),
           tap('chapter-next'),
-          // The end of the story returns to the home screen; « Continuer » goes back to the town.
+          // « Fin » returns to the home screen; « Continuer » goes back to the town.
           ...(chapter === '5' ? [waitFor('home-screen'), '- assertVisible:\n    id: "home-continue"', shot('walk-after-end-home'), tap('home-continue')] : []),
           waitFor('game-pause'),
           state.scenes.length > 1 && CUTSCENES[state.scenes[1]] !== undefined ? readLines() : calm(),

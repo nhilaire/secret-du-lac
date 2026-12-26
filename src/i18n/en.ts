@@ -69,7 +69,6 @@ export const en: Strings = {
   },
   end: {
     total: (h: number, min: number) => `Total play time: ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`,
-    next: 'Back to the home screen',
   },
   rings: {
     bell: { l: 'Big bell', m: 'Middle bell', s: 'Small bell' },

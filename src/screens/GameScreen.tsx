@@ -20,7 +20,7 @@ import { HeroPose, Scene } from '../render/Scene';
 import { sceneRect, sceneTransform, toLogical, toScreen, toScreenRect } from '../render/transform';
 import { eventsFor } from '../telemetry/gameTelemetry';
 import { track } from '../telemetry/telemetry';
-import { ActionMenu, CabinetView, ChapterEnd, Choice, DialogueChoices, Doc, DocumentView, LineBanner, MapOverlay, NotebookOverlay, PadlockView, PauseMenu, PianoView, RopesView, TopBanner } from './game/overlays';
+import { ActionMenu, CabinetView, ChapterEnd, Choice, DialogueChoices, Doc, DocumentView, Ending, LineBanner, MapOverlay, NotebookOverlay, PadlockView, PauseMenu, PianoView, RopesView, TopBanner } from './game/overlays';
 import { BeltsView, ChessView, ClockView, RingsView, StoneView, TRAY } from './game/puzzles';
 
 interface Line {
@@ -362,7 +362,7 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     setPicked(place);
   };
 
-  // The end of a chapter: the game goes on in the town. The end of the story: back to the home screen, from where
+  // The end of a chapter: the game goes on in the town. The end of the story (button « Fin »): back to the home screen, from where
   // « Continuer » returns to the town, every place open.
   const endChapter = () => {
     const last = gameRef.current.scenes[0] === 'end5';
@@ -625,14 +625,16 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
         />
       )}
 
-      {ending && (
+      {ending && endingChapter === 5 && <Ending thanks={s('end.thanks')} time={t.end.total(time.h, time.min)} button={s('end.title')} width={width} height={height} onEnd={endChapter} />}
+
+      {ending && endingChapter !== 5 && (
         <ChapterEnd
           chapter={endingChapter}
-          heading={endingChapter === 5 ? s('end.title') : t.chapter.done}
+          heading={t.chapter.done}
           title={s(`chapter.${endingChapter}.title`)}
-          time={endingChapter === 5 ? t.end.total(time.h, time.min) : t.chapter.time(time.h, time.min)}
-          notes={endingChapter === 5 ? [s('end.thanks')] : [s('chapter.toBeContinued'), s(`chapter.${endingChapter}.day`), s(`chapter.${endingChapter}.next`)]}
-          button={endingChapter === 5 ? t.end.next : t.chapter.next}
+          time={t.chapter.time(time.h, time.min)}
+          notes={[s('chapter.toBeContinued'), s(`chapter.${endingChapter}.day`), s(`chapter.${endingChapter}.next`)]}
+          button={t.chapter.next}
           width={width}
           height={height}
           onNext={endChapter}

@@ -10,7 +10,7 @@ import { SOLUTION } from '../game/solution';
 import { EventId, GameState, SceneId } from '../game/types';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { documentOf, GameScreen } from '../screens/GameScreen';
-import { PadlockView } from '../screens/game/overlays';
+import { ENDING_BUTTON_MS, PadlockView } from '../screens/game/overlays';
 import { BELT_DISPLAY, BeltsView, ChessView, ClockView, RingsView, StoneView } from '../screens/game/puzzles';
 import { BELTS } from '../game/data/story';
 
@@ -263,15 +263,23 @@ describe('in the game', () => {
     expect(screen.getByTestId('game-pause')).toBeTruthy();
   });
 
-  it('the last screen shows « Fin », the total play time and the thanks; its button returns to the home screen with the town saved open, twelve pins (AC-46)', async () => {
+  it('the last screen is the ending animation: the thanks and the total play time, then the button « Fin », which returns to the home screen with the town saved open, twelve pins (AC-46, AC-95)', async () => {
     const s: GameState = { ...until('e55'), scenes: ['end5'], playMs: 185 * 60000, lastChapterMs: 12 * 60000 };
     const { last, onHome } = await start(s);
     expect(screen.getByTestId('chapter-end-5')).toBeTruthy();
-    expect(screen.getByText(fr('end.title'))).toBeTruthy();
+    // The lake lives: the pedalo and the ducks swim. The button comes last, once the texts are shown.
+    expect(screen.getByTestId('ending-pedalo')).toBeTruthy();
+    expect(screen.getByTestId('ending-ducks')).toBeTruthy();
     expect(screen.getByTestId('chapter-time').props.children).toMatch(/^Temps de jeu total\u00a0?: 3 h 05 min$/);
     expect(screen.getByText(fr('end.thanks'))).toBeTruthy();
     expect(screen.queryByText(fr('chapter.toBeContinued'))).toBeNull();
-    expect(screen.getByText("Retour à l'accueil")).toBeTruthy();
+    expect(screen.queryByTestId('game-pause')).toBeNull();
+    await wait(ENDING_BUTTON_MS - 100);
+    expect(screen.queryByTestId('chapter-next')).toBeNull();
+    expect(onHome).not.toHaveBeenCalled();
+    await wait(100);
+    expect(screen.getByText('Fin')).toBeTruthy();
+    expect(screen.getByTestId('chapter-next').props.accessibilityLabel).toBe(fr('end.title'));
     await fireEvent.press(screen.getByTestId('chapter-next'));
     // The game handed to the home screen is the one « Continuer » resumes: the last screen is closed in it.
     expect(onHome).toHaveBeenCalledTimes(1);
@@ -284,9 +292,12 @@ describe('in the game', () => {
   it('the end screens are in English too', async () => {
     const s: GameState = { ...until('e55'), scenes: ['end5'], playMs: 185 * 60000 };
     await start(s, 'en');
-    expect(screen.getByText('The end')).toBeTruthy();
-    expect(screen.getByText('Back to the home screen')).toBeTruthy();
     expect(screen.getByTestId('chapter-time').props.children).toBe('Total play time: 3 h 05 min');
     expect(screen.getByText(en('end.thanks'))).toBeTruthy();
+    // A tap anywhere shows the button at once.
+    expect(screen.queryByText('The end')).toBeNull();
+    await fireEvent.press(screen.getByTestId('ending-skip'));
+    expect(screen.getByText('The end')).toBeTruthy();
+    expect(screen.getByTestId('chapter-next')).toBeTruthy();
   });
 });

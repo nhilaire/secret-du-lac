@@ -3864,6 +3864,10 @@ tags:
     visible:
       id: "chapter-end-5"
     timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "chapter-next"
+    timeout: 20000
 - assertVisible:
     id: "chapter-time"
 - assertVisible:

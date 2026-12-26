@@ -27,7 +27,8 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     expect(yaml.match(/id: "chapter-end-\d"/g)).toEqual([1, 2, 3, 4, 5].map((n) => `id: "chapter-end-${n}"`));
     expect(yaml.match(/id: "chapter-time"/g)).toHaveLength(5);
     expect(yaml.match(/id: "chapter-note-0"/g)).toHaveLength(5);
-    expect(yaml.match(/id: "chapter-next"/g)).toHaveLength(5);
+    // One tap per screen, and the wait for the button of the ending animation.
+    expect(yaml.match(/id: "chapter-next"/g)).toHaveLength(6);
     expect(yaml.match(/takeScreenshot: readme-\d-/g)).toEqual(['takeScreenshot: readme-2-', 'takeScreenshot: readme-3-']);
     // The codes are dialled wheel by wheel: 5 + 3 + 1 + 6 taps for the padlock, 7 + 4 + 2 for the briefcase.
     expect(yaml.match(/padlock-up-/g)).toHaveLength(15 + 13);

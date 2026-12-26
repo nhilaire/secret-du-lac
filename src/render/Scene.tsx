@@ -109,6 +109,17 @@ const PICTURES = {
   title: paintTitle,
 } as const;
 
+// A small painted sprite on its own canvas, for the pictures that move over a full-screen picture (the ending).
+export function SpriteCanvas({ id, paint, w, h, scale }: { id: string; paint: () => PixelBuffer; w: number; h: number; scale: number }) {
+  const image = cachedImage(`sprite:${id}`, paint);
+  if (!image) return null;
+  return (
+    <Canvas style={{ width: w * scale, height: h * scale }} pointerEvents="none">
+      <Image image={image} x={0} y={0} width={w * scale} height={h * scale} sampling={SAMPLING} />
+    </Canvas>
+  );
+}
+
 export function Picture({ name, view, width, height }: { name?: keyof typeof PICTURES; view?: ViewId; width: number; height: number }) {
   const image = name ? cachedImage(`picture:${name}`, PICTURES[name]) : view ? cachedImage(`view:${view}`, () => paintView(view) ?? new PixelBuffer(1, 1)) : null;
   if (!image) return null;
