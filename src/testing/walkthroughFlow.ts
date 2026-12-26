@@ -157,6 +157,8 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
           '- assertVisible:\n    id: "chapter-note-0"',
           shot(chapter === '5' ? 'readme-3-the-end' : `walk-end-${chapter}`),
           tap('chapter-next'),
+          // The end of the story returns to the home screen; « Continuer » goes back to the town.
+          ...(chapter === '5' ? [waitFor('home-screen'), '- assertVisible:\n    id: "home-continue"', shot('walk-after-end-home'), tap('home-continue')] : []),
           waitFor('game-pause'),
           state.scenes.length > 1 && CUTSCENES[state.scenes[1]] !== undefined ? readLines() : calm(),
         );
@@ -228,7 +230,7 @@ export function walkthroughYaml(): string {
     '---',
     ...opening('refuse'),
     ...walkthroughSteps(),
-    // After the end, « Continuer » has returned to the game with every place still open.
+    // After the end, « Continuer » on the home screen has returned to the game with every place still open.
     tap('game-map'),
     waitFor('map', 5000),
     ...mapPins(SOLUTION.reduce((s, a) => apply(s, a).state, newGame())).map((p) => `- assertVisible:\n    id: "pin-${p}"`),

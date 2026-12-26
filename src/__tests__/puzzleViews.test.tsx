@@ -263,7 +263,7 @@ describe('in the game', () => {
     expect(screen.getByTestId('game-pause')).toBeTruthy();
   });
 
-  it('the last screen shows « Fin », the total play time and the thanks; Continue returns to the town with twelve pins (AC-46)', async () => {
+  it('the last screen shows « Fin », the total play time and the thanks; its button returns to the home screen with the town saved open, twelve pins (AC-46)', async () => {
     const s: GameState = { ...until('e55'), scenes: ['end5'], playMs: 185 * 60000, lastChapterMs: 12 * 60000 };
     const { last, onHome } = await start(s);
     expect(screen.getByTestId('chapter-end-5')).toBeTruthy();
@@ -271,8 +271,11 @@ describe('in the game', () => {
     expect(screen.getByTestId('chapter-time').props.children).toMatch(/^Temps de jeu total\u00a0?: 3 h 05 min$/);
     expect(screen.getByText(fr('end.thanks'))).toBeTruthy();
     expect(screen.queryByText(fr('chapter.toBeContinued'))).toBeNull();
+    expect(screen.getByText("Retour à l'accueil")).toBeTruthy();
     await fireEvent.press(screen.getByTestId('chapter-next'));
-    expect(onHome).not.toHaveBeenCalled();
+    // The game handed to the home screen is the one « Continuer » resumes: the last screen is closed in it.
+    expect(onHome).toHaveBeenCalledTimes(1);
+    expect(onHome.mock.calls[0][0].scenes).toEqual([]);
     expect(last().scenes).toEqual([]);
     await fireEvent.press(screen.getByTestId('game-map'));
     expect(screen.getAllByTestId(/^pin-/)).toHaveLength(12);
@@ -282,6 +285,7 @@ describe('in the game', () => {
     const s: GameState = { ...until('e55'), scenes: ['end5'], playMs: 185 * 60000 };
     await start(s, 'en');
     expect(screen.getByText('The end')).toBeTruthy();
+    expect(screen.getByText('Back to the home screen')).toBeTruthy();
     expect(screen.getByTestId('chapter-time').props.children).toBe('Total play time: 3 h 05 min');
     expect(screen.getByText(en('end.thanks'))).toBeTruthy();
   });

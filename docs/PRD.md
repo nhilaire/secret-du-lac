@@ -5,7 +5,7 @@ Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
-Last updated: 2026-12-25 (phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
+Last updated: 2026-12-25 (phone test of 2026-12-26: AC-46 amended, the end of the story returns to the home screen; phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
 2 and 3 come from places already visited, AC-84; then, during the replay of 2026-12-22: one day per chapter with a
 countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85; then,
 after the replay of 2026-12-24/25, approved by the user on 2026-12-25: a fuller chapter 4 (a night in town, a small
@@ -92,8 +92,9 @@ touched piece may go, and Gérard explains what a checkmate is. Text is drawn by
   previous chapter end, or since the start for chapter 1), the « À suivre » card, the line of the next day
   (`chapter.N.day`, one day per chapter, counting down to Pognon's presentation at the village hall) and the line
   that names where the story goes on. After E55 the same screen is the **end of the game**: « Fin », the total play time since the start
-  of the game and a thank-you line. This screen replaces the usual "game over" screen: the game has no failure. After the
-  end, « Continuer » returns to the town, every place open.
+  of the game and a thank-you line. This screen replaces the usual "game over" screen: the game has no failure. Its button
+  is « Retour à l'accueil »: the story is over, the game returns to the home screen. From there « Continuer » returns
+  to the town, every place open.
 - **Settings**: language (Automatique / Français / English), sound on or off, anonymous statistics on or off,
   « Recommencer l'aventure » (with confirmation).
 - **About** (« À propos »): the story from the brief, « un jeu fait par un développeur indépendant passionné », a
@@ -669,7 +670,7 @@ Rules:
 - The main doors of `xeraco` open at E51. In the hall Pognon states one claim at a time. An object that does
   not answer the current claim gets a line of Pognon and stays in the inventory; the petition with fewer than
   five signatures answers that signatures are missing.
-- After E55, « Continuer » returns to the town with every place open.
+- After E55, the last screen returns to the home screen; « Continuer » there returns to the town with every place open.
 
 ## Look, sound and feel
 
@@ -853,7 +854,8 @@ The open town
   (E55) is reachable.
 - AC-46 [e2e] Given a new game, when the scripted walkthrough is played to its end (E55), then each chapter end
   screen was shown with its « À suivre » card and the play time of its chapter, the last screen shows « Fin »
-  and the total play time, and « Continuer » afterwards returns to the game with the twelve pins on the map.
+  and the total play time, its button « Retour à l'accueil » returns to the home screen, and « Continuer » there
+  returns to the game with the twelve pins on the map.
 - AC-56 [unit] The six decoys (flower pot, flyer, stale baguette, ink pad, chess pawn, tuning fork) can be taken,
   each has a look line and one dedicated gag line, no rule that changes the state uses them and the scripted
   solution never takes them.

@@ -78,9 +78,15 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     // Before any travel, and before the first event of the town.
     expect(open).toBeLessThan(firstTravel);
     expect(visible(yaml.slice(0, open)).sort()).toEqual([...pins].sort());
-    // After the last screen « Continuer » returns to the game: the twelve pins are on the map.
-    expect(visible(yaml.slice(end)).sort()).toEqual([...pins, 'park', 'bellevue', 'stadium', 'bruyeres', 'xeraco'].sort());
-    expect(yaml.slice(end)).not.toContain('home-');
+    // The last screen returns to the home screen; « Continuer » goes back to the game: the twelve pins are on the map.
+    const after = yaml.slice(end);
+    expect(after.indexOf('id: "home-screen"')).toBeGreaterThan(after.indexOf('id: "chapter-next"'));
+    expect(after.indexOf('id: "home-continue"')).toBeGreaterThan(after.indexOf('id: "home-screen"'));
+    expect(after.indexOf('id: "pin-')).toBeGreaterThan(after.lastIndexOf('id: "home-continue"'));
+    expect(visible(after).sort()).toEqual([...pins, 'park', 'bellevue', 'stadium', 'bruyeres', 'xeraco'].sort());
+    expect(after).not.toContain('home-new');
+    // No other chapter screen leaves the game.
+    expect(yaml.slice(0, end)).not.toContain('home-continue');
   });
 
   it('the telemetry flow accepts the statistics and stops once the tutorial is over', () => {

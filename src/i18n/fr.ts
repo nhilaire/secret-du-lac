@@ -72,7 +72,7 @@ export const fr = {
   },
   end: {
     total: (h: number, min: number) => f(`Temps de jeu total : ${h > 0 ? `${h} h ${String(min).padStart(2, '0')} min` : `${min} min`}`),
-    next: 'Continuer',
+    next: "Retour à l'accueil",
   },
   rings: {
     bell: { l: 'Grosse cloche', m: 'Cloche moyenne', s: 'Petite cloche' },

@@ -3873,6 +3873,15 @@ tags:
     id: "chapter-next"
 - extendedWaitUntil:
     visible:
+      id: "home-screen"
+    timeout: 20000
+- assertVisible:
+    id: "home-continue"
+- takeScreenshot: walk-after-end-home
+- tapOn:
+    id: "home-continue"
+- extendedWaitUntil:
+    visible:
       id: "game-pause"
     timeout: 20000
 - extendedWaitUntil:

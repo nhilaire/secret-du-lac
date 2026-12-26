@@ -362,8 +362,13 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     setPicked(place);
   };
 
-  // The end of a chapter, and of the story: the game goes on in the town.
-  const endChapter = () => act({ type: 'sceneDone' });
+  // The end of a chapter: the game goes on in the town. The end of the story: back to the home screen, from where
+  // « Continuer » returns to the town, every place open.
+  const endChapter = () => {
+    const last = gameRef.current.scenes[0] === 'end5';
+    act({ type: 'sceneDone' });
+    if (last) onHome(gameRef.current);
+  };
 
   const herePin = PIN_OF[game.place] ?? game.place;
   const choices: Choice[] = talking ? topicsOf(game, talking).map((topic) => ({ id: topic.id, text: s(`dlg.${talking}.${topic.id}.q`), heard: isHeard(game, talking, topic.id) })) : [];
