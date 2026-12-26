@@ -9,7 +9,7 @@ you can change it in the settings).
 <p>
   <img src="docs/screenshots/readme-1-home.png" width="480" alt="home">
   <img src="docs/screenshots/readme-2-centre.png" width="480" alt="centre">
-  <img src="docs/screenshots/readme-3-chapter-end.png" width="480" alt="chapter end">
+  <img src="docs/screenshots/readme-3-the-end.png" width="480" alt="the end">
 </p>
 <!-- factory:screenshots:end -->
 
