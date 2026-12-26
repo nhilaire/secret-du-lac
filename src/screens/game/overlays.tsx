@@ -498,7 +498,8 @@ export function Ending({ thanks, time, button, width, height, onEnd }: {
     anim.text.setValue(1);
     setReady(true);
   };
-  // The sprites live in the coordinates of the title picture, fitted to the screen like it.
+  // The sprites live in the coordinates of the title picture, fitted to the screen like it, and are cut at its edges
+  // (they never swim over the side bands of a wider screen).
   const scale = Math.min(width / SCENE_W, height / SCENE_H);
   const left = (width - SCENE_W * scale) / 2;
   const top = (height - SCENE_H * scale) / 2;
@@ -512,9 +513,9 @@ export function Ending({ thanks, time, button, width, height, onEnd }: {
         style={[
           styles.abs0,
           {
-            top: top + sp.y * scale,
+            top: sp.y * scale,
             transform: [
-              { translateX: value.interpolate({ inputRange: [0, 1], outputRange: [left + sp.from * scale, left + sp.to * scale] }) },
+              { translateX: value.interpolate({ inputRange: [0, 1], outputRange: [sp.from * scale, sp.to * scale] }) },
               { translateY: anim.bob.interpolate({ inputRange: [0, 1], outputRange: [0, bob * scale] }) },
             ],
           },
@@ -529,8 +530,10 @@ export function Ending({ thanks, time, button, width, height, onEnd }: {
       <View style={StyleSheet.absoluteFill}>
         <Picture name="title" width={width} height={height} />
       </View>
-      {swim('pedalo', anim.pedalo, 1)}
-      {swim('ducks', anim.ducks, 0.5)}
+      <View testID="ending-lake" pointerEvents="none" style={[styles.endingLake, { left, top, width: SCENE_W * scale, height: SCENE_H * scale }]}>
+        {swim('pedalo', anim.pedalo, 1)}
+        {swim('ducks', anim.ducks, 0.5)}
+      </View>
       <Pressable testID="ending-skip" accessible={false} style={StyleSheet.absoluteFill} onPress={skip} />
       <Animated.View pointerEvents="none" style={[styles.endingTexts, { opacity: anim.text }]}>
         <Text testID="chapter-note-0" style={styles.endingThanks} accessibilityRole="header">
@@ -651,6 +654,7 @@ const styles = StyleSheet.create({
 
   ending: { backgroundColor: '#0b1220' },
   abs0: { position: 'absolute', left: 0 },
+  endingLake: { position: 'absolute', overflow: 'hidden' },
   endingTexts: { position: 'absolute', top: 14, alignSelf: 'center', maxWidth: '80%', backgroundColor: 'rgba(16,12,24,0.6)', borderRadius: 12, paddingHorizontal: 18, paddingVertical: 10, gap: 4, alignItems: 'center' },
   endingThanks: { color: LIGHT, fontSize: 20, fontWeight: '800', textAlign: 'center' },
   endingButton: { position: 'absolute', bottom: 14, left: 0, right: 0, alignItems: 'center' },

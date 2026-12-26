@@ -270,6 +270,9 @@ describe('in the game', () => {
     // The lake lives: the pedalo and the ducks swim. The button comes last, once the texts are shown.
     expect(screen.getByTestId('ending-pedalo')).toBeTruthy();
     expect(screen.getByTestId('ending-ducks')).toBeTruthy();
+    // They are cut at the edges of the lake picture: nothing swims over the side bands of a wide screen.
+    expect(styleOf('ending-lake').overflow).toBe('hidden');
+    expect(styleOf('ending-lake').width / styleOf('ending-lake').height).toBeCloseTo(320 / 180, 5);
     expect(screen.getByTestId('chapter-time').props.children).toMatch(/^Temps de jeu total\u00a0?: 3 h 05 min$/);
     expect(screen.getByText(fr('end.thanks'))).toBeTruthy();
     expect(screen.queryByText(fr('chapter.toBeContinued'))).toBeNull();

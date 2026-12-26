@@ -1010,7 +1010,7 @@ Chapters 2 to 4 and the epilogue (0.2.0)
   themselves play where the chapter ended; flags, inventory and map are unchanged. After chapter 3 (the same
   night) and chapter 4 he stays where he is.
 - AC-95 [unit] The last screen (after E55) is the ending animation: the pedalo and the ducks swim across the
-  whole lake picture, over the water; the thanks and the total play time are on the screen; the button « Fin »
+  whole lake picture, over the water, cut at its edges; the thanks and the total play time are on the screen; the button « Fin »
   (« The end » in English) is not there before 7 s, is there after, and a tap anywhere shows it at once; the pause
   button is hidden meanwhile.
 
