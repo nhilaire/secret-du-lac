@@ -5,7 +5,7 @@ Project slug: secret-du-lac
 Final app name: Secret du Lac
 Android package: io.github.nhilaire.secretdulac
 Version target: 0.2.0
-Last updated: 2026-12-25 (2026-12-26: Pause overlay aligned with the game, no « Paramètres » there; phone test of 2026-12-26: AC-46 amended and AC-95 added, the story ends with a short animation and a button « Fin » that returns to the home screen; phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
+Last updated: 2026-12-27 (phone test of 2026-12-27: AC-09 and AC-46 amended, a finished story cannot be continued, the home screen then offers a new game only; 2026-12-26: Pause overlay aligned with the game, no « Paramètres » there; phone test of 2026-12-26: AC-46 amended and AC-95 added, the story ends with a short animation and a button « Fin » that returns to the home screen; phone test of 2026-12-25: AC-94 and AC-61, AC-62, AC-84, AC-85 amended; before: amendment after the phone test of 2026-12-21, approved by the user: the objects of chapters
 2 and 3 come from places already visited, AC-84; then, during the replay of 2026-12-22: one day per chapter with a
 countdown to Pognon's presentation, and a visible reason for each object that appears with its chapter, AC-85; then,
 after the replay of 2026-12-24/25, approved by the user on 2026-12-25: a fuller chapter 4 (a night in town, a small
@@ -76,8 +76,8 @@ touched piece may go, and Gérard explains what a checkmate is. Text is drawn by
 
 - **Consent** (first launch only): explains the anonymous statistics; « Accepter » and « Refuser » have the same
   size, colour weight and style. Then Home.
-- **Home**: full title, « Nouvelle partie » (asks for confirmation when a save exists), « Continuer » (only when a
-  save exists), « Paramètres », « À propos ».
+- **Home**: full title, « Nouvelle partie » (asks for confirmation when an unfinished game is saved), « Continuer » (only
+  when an unfinished game is saved: once the story is over there is nothing to continue), « Paramètres », « À propos ».
 - **Game** (landscape): the scene; the line banner; top-right buttons Map (after E05), Notebook, Pause; the
   inventory bar at the bottom. Sub-views opened from hotspots: archive cabinet, piano, padlock, bell ropes, and the
   close view of a document (photo, letter, old plan, inscription, score, wall poster of the notes, drawing).
@@ -96,8 +96,7 @@ touched piece may go, and Gérard explains what a checkmate is. Text is drawn by
   ducklings; the thank-you line and the total play time since the start of the game fade in after 2.5 s, and the
   button « Fin » comes last, 7 s after the start (a tap anywhere shows the texts and the button at once; the lake
   keeps living until the button is pressed). This screen replaces the usual "game over" screen: the game has no
-  failure. « Fin » returns to the home screen: the story is over. From there « Continuer » returns to the town,
-  every place open.
+  failure. « Fin » returns to the home screen: the story is over, and the home screen offers « Nouvelle partie » only.
 - **Settings**: language (Automatique / Français / English), sound on or off, anonymous statistics on or off,
   « Recommencer l'aventure » (with confirmation).
 - **About** (« À propos »): the story from the brief, « un jeu fait par un développeur indépendant passionné », a
@@ -672,7 +671,9 @@ Rules:
 - The main doors of `xeraco` open at E51. In the hall Pognon states one claim at a time. An object that does
   not answer the current claim gets a line of Pognon and stays in the inventory; the petition with fewer than
   five signatures answers that signatures are missing.
-- After E55, the last screen returns to the home screen; « Continuer » there returns to the town with every place open.
+- After E55, the last screen returns to the home screen. The story is over once that screen is closed: no
+  « Continuer », no « Recommencer l'aventure » in the settings, and « Nouvelle partie » starts without a question. If
+  the app is closed before « Fin » is pressed, « Continuer » shows the last screen again.
 
 ## Look, sound and feel
 
@@ -754,7 +755,8 @@ Launch, consent, languages
 Home, navigation, persistence
 
 - AC-09 [e2e] Given no save, then Home shows « Nouvelle partie » and no « Continuer »; given a save, then
-  « Continuer » resumes in the saved place with the same inventory.
+  « Continuer » resumes in the saved place with the same inventory; given a finished story (last screen closed),
+  then Home shows « Nouvelle partie » and no « Continuer », and a new game starts without a confirmation.
 - AC-10 [e2e] Given a save, when the player taps « Nouvelle partie » or « Recommencer l'aventure », then a
   confirmation is asked; confirmed, the game restarts at CUT01 with an empty inventory; cancelled, nothing changes.
 - AC-11 [unit] Given any event, item taken, place change or dialogue end, then the saved state equals the current
@@ -856,8 +858,8 @@ The open town
   (E55) is reachable.
 - AC-46 [e2e] Given a new game, when the scripted walkthrough is played to its end (E55), then each chapter end
   screen was shown with its « À suivre » card and the play time of its chapter, the last screen (the ending
-  animation) shows the thanks and the total play time, its button « Fin » returns to the home screen, and « Continuer » there
-  returns to the game with the twelve pins on the map.
+  animation) shows the thanks and the total play time, its button « Fin » returns to the home screen, which shows
+  « Nouvelle partie » and no « Continuer ».
 - AC-56 [unit] The six decoys (flower pot, flyer, stale baguette, ink pad, chess pawn, tuning fork) can be taken,
   each has a look line and one dedicated gag line, no rule that changes the state uses them and the scripted
   solution never takes them.

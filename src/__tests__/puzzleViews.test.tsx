@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 
 import { storyText } from '../content';
 import { PROBLEMS } from '../game/chess';
-import { apply, hasFlag, newGame } from '../game/core';
+import { apply, hasFlag, isStoryOver, mapPins, newGame } from '../game/core';
 import { boardCell } from '../game/layout';
 import { SOLUTION } from '../game/solution';
 import { EventId, GameState, SceneId } from '../game/types';
@@ -263,7 +263,7 @@ describe('in the game', () => {
     expect(screen.getByTestId('game-pause')).toBeTruthy();
   });
 
-  it('the last screen is the ending animation: the thanks and the total play time, then the button « Fin », which returns to the home screen with the town saved open, twelve pins (AC-46, AC-95)', async () => {
+  it('the last screen is the ending animation: the thanks and the total play time, then the button « Fin », which returns to the home screen with the story over (AC-46, AC-95)', async () => {
     const s: GameState = { ...until('e55'), scenes: ['end5'], playMs: 185 * 60000, lastChapterMs: 12 * 60000 };
     const { last, onHome } = await start(s);
     expect(screen.getByTestId('chapter-end-5')).toBeTruthy();
@@ -284,12 +284,13 @@ describe('in the game', () => {
     expect(screen.getByText('Fin')).toBeTruthy();
     expect(screen.getByTestId('chapter-next').props.accessibilityLabel).toBe(fr('end.title'));
     await fireEvent.press(screen.getByTestId('chapter-next'));
-    // The game handed to the home screen is the one « Continuer » resumes: the last screen is closed in it.
+    // The game handed to the home screen has its last screen closed: the story is over, the whole town was open.
     expect(onHome).toHaveBeenCalledTimes(1);
     expect(onHome.mock.calls[0][0].scenes).toEqual([]);
+    expect(isStoryOver(onHome.mock.calls[0][0])).toBe(true);
+    expect(isStoryOver(s)).toBe(false);
+    expect(mapPins(onHome.mock.calls[0][0])).toHaveLength(12);
     expect(last().scenes).toEqual([]);
-    await fireEvent.press(screen.getByTestId('game-map'));
-    expect(screen.getAllByTestId(/^pin-/)).toHaveLength(12);
   });
 
   it('the end screens are in English too', async () => {

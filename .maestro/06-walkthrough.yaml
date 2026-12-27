@@ -3880,46 +3880,7 @@ tags:
       id: "home-screen"
     timeout: 20000
 - assertVisible:
+    id: "home-new"
+- assertNotVisible:
     id: "home-continue"
 - takeScreenshot: walk-after-end-home
-- tapOn:
-    id: "home-continue"
-- extendedWaitUntil:
-    visible:
-      id: "game-pause"
-    timeout: 20000
-- extendedWaitUntil:
-    visible:
-      id: "scene-calm"
-    timeout: 20000
-- tapOn:
-    id: "game-map"
-- extendedWaitUntil:
-    visible:
-      id: "map"
-    timeout: 5000
-- assertVisible:
-    id: "pin-street"
-- assertVisible:
-    id: "pin-centre"
-- assertVisible:
-    id: "pin-lavoir"
-- assertVisible:
-    id: "pin-mediaOut"
-- assertVisible:
-    id: "pin-music"
-- assertVisible:
-    id: "pin-school"
-- assertVisible:
-    id: "pin-church"
-- assertVisible:
-    id: "pin-park"
-- assertVisible:
-    id: "pin-bellevue"
-- assertVisible:
-    id: "pin-stadium"
-- assertVisible:
-    id: "pin-bruyeres"
-- assertVisible:
-    id: "pin-xeraco"
-- takeScreenshot: walk-after-end-map

@@ -362,8 +362,8 @@ export function GameScreen({ initialState, onChange, onHome }: Props) {
     setPicked(place);
   };
 
-  // The end of a chapter: the game goes on in the town. The end of the story (button « Fin »): back to the home screen, from where
-  // « Continuer » returns to the town, every place open.
+  // The end of a chapter: the game goes on in the town. The end of the story (button « Fin »): back to the home screen, which
+  // then offers a new game only.
   const endChapter = () => {
     const last = gameRef.current.scenes[0] === 'end5';
     act({ type: 'sceneDone' });

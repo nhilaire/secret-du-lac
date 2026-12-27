@@ -159,10 +159,10 @@ export function walkthroughSteps(stopAt?: EventId): string[] {
           '- assertVisible:\n    id: "chapter-note-0"',
           shot(chapter === '5' ? 'readme-3-the-end' : `walk-end-${chapter}`),
           tap('chapter-next'),
-          // « Fin » returns to the home screen; « Continuer » goes back to the town.
-          ...(chapter === '5' ? [waitFor('home-screen'), '- assertVisible:\n    id: "home-continue"', shot('walk-after-end-home'), tap('home-continue')] : []),
-          waitFor('game-pause'),
-          state.scenes.length > 1 && CUTSCENES[state.scenes[1]] !== undefined ? readLines() : calm(),
+          // « Fin » returns to the home screen, where the finished story cannot be continued.
+          ...(chapter === '5'
+            ? [waitFor('home-screen'), '- assertVisible:\n    id: "home-new"', '- assertNotVisible:\n    id: "home-continue"', shot('walk-after-end-home')]
+            : [waitFor('game-pause'), state.scenes.length > 1 && CUTSCENES[state.scenes[1]] !== undefined ? readLines() : calm()]),
         );
       }
       state = apply(state, a).state;
@@ -232,11 +232,6 @@ export function walkthroughYaml(): string {
     '---',
     ...opening('refuse'),
     ...walkthroughSteps(),
-    // After the end, « Continuer » on the home screen has returned to the game with every place still open.
-    tap('game-map'),
-    waitFor('map', 5000),
-    ...mapPins(SOLUTION.reduce((s, a) => apply(s, a).state, newGame())).map((p) => `- assertVisible:\n    id: "pin-${p}"`),
-    shot('walk-after-end-map'),
     '',
   ].join('\n');
 }

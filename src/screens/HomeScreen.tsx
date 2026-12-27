@@ -10,8 +10,8 @@ import { font, spacing } from '../ui/theme';
 
 type Props = { hasSave: boolean; onNew: () => void; onContinue: () => void; onSettings: () => void; onAbout: () => void };
 
-// Home: the full title over the lake, « Continuer » only when a game is saved, and a confirmation before a new
-// game replaces it.
+// Home: the full title over the lake, « Continuer » only when an unfinished game is saved, and a confirmation before
+// a new game replaces it.
 export function HomeScreen({ hasSave, onNew, onContinue, onSettings, onAbout }: Props) {
   const { t } = useI18n();
   const { width, height } = useWindowDimensions();

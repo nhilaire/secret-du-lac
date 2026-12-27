@@ -138,6 +138,29 @@ describe('App', () => {
     expect(await AsyncStorage.getItem(SAVE_KEY)).toBe(serialize(newGame()));
   });
 
+  it('a finished story cannot be continued: new game only, started without a question; an ending left half-way can (AC-09)', async () => {
+    await refused();
+    const over = { ...newGame(), flags: ['e55'], playMs: 61000 };
+    await AsyncStorage.setItem(SAVE_KEY, serialize(over));
+    await render(<App />);
+    expect(await screen.findByTestId('home-new')).toBeTruthy();
+    expect(screen.queryByTestId('home-continue')).toBeNull();
+    // Nothing to restart from the settings either.
+    await fireEvent.press(screen.getByTestId('home-settings'));
+    expect(screen.queryByTestId('settings-restart')).toBeNull();
+    await fireEvent.press(screen.getByTestId('settings-back'));
+    await fireEvent.press(await screen.findByTestId('home-new'));
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(await screen.findByTestId('intro-screen')).toBeTruthy();
+    expect(await AsyncStorage.getItem(SAVE_KEY)).toBe(serialize(newGame()));
+    await screen.unmount();
+
+    // The app was closed during the ending: the last screen is still to be seen.
+    await AsyncStorage.setItem(SAVE_KEY, serialize({ ...over, scenes: ['end5'] }));
+    await render(<App />);
+    expect(await screen.findByTestId('home-continue')).toBeTruthy();
+  });
+
   it('restarting from the settings asks first (AC-10)', async () => {
     await refused();
     await withSave();

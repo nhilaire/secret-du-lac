@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { sounds } from './audio/sound';
-import { newGame } from './game/core';
+import { isStoryOver, newGame } from './game/core';
 import { GameState } from './game/types';
 import { LanguageSetting } from './i18n';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -101,6 +101,8 @@ export default function App() {
   );
 
   const back = useCallback(() => setRoute('home'), []);
+  // A finished story cannot be resumed: only a new game is offered, and nothing is lost by starting it.
+  const resumable = save !== null && !isStoryOver(save);
 
   let content: React.ReactNode;
   if (consent === 'loading') {
@@ -113,16 +115,16 @@ export default function App() {
     content = <ConsentScreen onDecision={decide} />;
   } else if (route === 'intro') {
     content = <IntroScreen onDone={() => setRoute('game')} />;
-  } else if (route === 'game' && save) {
+  } else if (route === 'game' && save && resumable) {
     content = <GameScreen key={run} initialState={save} onChange={keep} onHome={toHome} />;
   } else if (route === 'about') {
     content = <AboutScreen onBack={back} />;
   } else if (route === 'settings') {
     content = (
-      <SettingsScreen telemetryEnabled={consent === 'granted'} onToggleTelemetry={decide} soundOn={soundOn} onToggleSound={toggleSound} hasSave={save !== null} onRestart={startNew} onBack={back} />
+      <SettingsScreen telemetryEnabled={consent === 'granted'} onToggleTelemetry={decide} soundOn={soundOn} onToggleSound={toggleSound} hasSave={resumable} onRestart={startNew} onBack={back} />
     );
   } else {
-    content = <HomeScreen hasSave={save !== null} onNew={startNew} onContinue={() => setRoute('game')} onSettings={() => setRoute('settings')} onAbout={() => setRoute('about')} />;
+    content = <HomeScreen hasSave={resumable} onNew={startNew} onContinue={() => setRoute('game')} onSettings={() => setRoute('settings')} onAbout={() => setRoute('about')} />;
   }
 
   return (

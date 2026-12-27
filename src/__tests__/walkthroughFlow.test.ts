@@ -68,7 +68,7 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     }
   });
 
-  it('checks the seven pins right after the tutorial, and the twelve after the end (AC-35, AC-46)', () => {
+  it('checks the seven pins right after the tutorial; after the end the home screen offers no « Continuer » (AC-35, AC-46)', () => {
     const yaml = walkthroughYaml();
     const pins = ['street', 'centre', 'lavoir', 'mediaOut', 'music', 'school', 'church'];
     const visible = (text: string) => [...text.matchAll(/- assertVisible:\n {4}id: "pin-(\w+)"/g)].map((m) => m[1]);
@@ -79,13 +79,14 @@ describe('Maestro flows generated from the solution (AC-35, AC-46)', () => {
     // Before any travel, and before the first event of the town.
     expect(open).toBeLessThan(firstTravel);
     expect(visible(yaml.slice(0, open)).sort()).toEqual([...pins].sort());
-    // The last screen returns to the home screen; « Continuer » goes back to the game: the twelve pins are on the map.
+    // The last screen returns to the home screen, and the flow ends there: a new game only, nothing to continue.
     const after = yaml.slice(end);
     expect(after.indexOf('id: "home-screen"')).toBeGreaterThan(after.indexOf('id: "chapter-next"'));
-    expect(after.indexOf('id: "home-continue"')).toBeGreaterThan(after.indexOf('id: "home-screen"'));
-    expect(after.indexOf('id: "pin-')).toBeGreaterThan(after.lastIndexOf('id: "home-continue"'));
-    expect(visible(after).sort()).toEqual([...pins, 'park', 'bellevue', 'stadium', 'bruyeres', 'xeraco'].sort());
-    expect(after).not.toContain('home-new');
+    expect(after).toContain('- assertVisible:\n    id: "home-new"');
+    expect(after).toContain('- assertNotVisible:\n    id: "home-continue"');
+    expect(after).not.toContain('- tapOn:\n    id: "home-');
+    expect(after).not.toContain('game-pause');
+    expect(after.trimEnd().endsWith('takeScreenshot: walk-after-end-home')).toBe(true);
     // No other chapter screen leaves the game.
     expect(yaml.slice(0, end)).not.toContain('home-continue');
   });

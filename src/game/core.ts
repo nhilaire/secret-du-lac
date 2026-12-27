@@ -108,6 +108,9 @@ export function currentChapter(s: GameState): Chapter {
   return hasFlag(s, 'e20') ? 2 : 1;
 }
 export const isFinished = (s: GameState) => hasFlag(s, 'e55');
+// The story is over once its last screen is closed: nothing is left to play, the home screen offers no « Continuer ».
+// An ending left half-way (app closed during it) is still to be seen.
+export const isStoryOver = (s: GameState) => isFinished(s) && s.scenes.length === 0;
 
 // ---- The chess table (chapter 2) ----
 

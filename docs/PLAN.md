@@ -91,3 +91,4 @@ Version 0.2.0: chapters 2 to 4 and the epilogue (PRD amendment approved on 2026-
 - [x] T-51 Phone test of 2026-12-25: the flat stone of the lavoir is there from the start; the baker gives the seeds only once Gérard has spoken of the birds; the queen put on the chess table counts as given to Gérard (AC-61, AC-62, AC-84, AC-85) - proof: unit
 - [x] T-52 Phone test of 2026-12-26: the last screen returns to the home screen with its button « Fin »; « Continuer » there goes back to the open town (AC-46) - proof: unit, e2e
 - [x] T-53 Ending animation on the last screen: the lake at dusk, the pedalo and the ducks swimming, the thanks and the total time fading in, then the button « Fin » (AC-95) - proof: unit, e2e
+- [x] T-54 Phone test of 2026-12-27: a finished story cannot be continued, the home screen offers a new game only (AC-09, AC-46) - proof: unit, e2e
